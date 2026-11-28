@@ -120,8 +120,13 @@ function RowMenu:Show(row)
     local Fold, snap = ns:GetModule("Fold"), nil
     if Fold:Foldable(entry) then
         snap = { id = entryID, providerID = providerID, state = entry.state, clickToComplete = entry.clickToComplete }
-        local DB = ns:GetModule("DB")
-        scratch[#scratch + 1] = Fold:IsFolded(snap, DB and DB:Tracker()) and MAXIMIZE or MINIMIZE
+        local DB  = ns:GetModule("DB")
+        local cfg = DB and DB:Tracker()
+        if Fold:IsFolded(snap, cfg) then
+            scratch[#scratch + 1] = MAXIMIZE
+        elseif Fold:CanFold(snap, cfg) then
+            scratch[#scratch + 1] = MINIMIZE
+        end
     end
     table.sort(scratch, byOrder)
 

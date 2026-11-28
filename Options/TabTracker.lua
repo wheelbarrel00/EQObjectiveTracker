@@ -697,7 +697,7 @@ Options:RegisterTab({
         local foldCheck = self:CreateCheckbox(content, L["Show a +/- on each quest"], rowSetting("showFoldButtons"))
         questRows:Add(foldCheck)
         self:AttachTooltip(foldCheck, L["Show a +/- on each quest"],
-            L["Puts a - at the end of each quest's title line. Click it to fold the quest to its title, and click the + to open it again. A folded quest always shows its +. Shift-click a zone or section header to fold or open every quest under it."])
+            L["Puts a - at the end of each quest's title line. Click it to fold the quest to its title, and click the + to open it again. Shift-click a zone or section header to fold or open every quest under it. Turn it off to open every quest you folded, and they fold again when you turn it back on."])
 
         local newTagCheck = self:CreateCheckbox(content,
             L["Show NEW tag on recently accepted quests"],

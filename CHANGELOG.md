@@ -5,6 +5,12 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.26.2] - 2026-11-28
+
+### Bug Fixes
+
+- Turning off Show a +/- on each quest now opens every quest you folded, at once and after a reload too. Before, each folded quest kept its + until you clicked it, so the box seemed to do nothing. Your folds are kept, so ticking the box again folds those quests again. With the box off, Shift-clicking a zone or section header collapses it as a plain click does, and the right-click menu offers Minimize Quest only on a finished quest that Auto minimize finished quests would fold. Auto minimize finished quests works as before, with or without the box.
+
 ## [2.26.1] - 2026-11-28
 
 ### Bug Fixes

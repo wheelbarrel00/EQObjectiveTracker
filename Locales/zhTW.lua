@@ -224,7 +224,7 @@ L["Adds how far away each quest is after its title, in gray, such as (120 yd), u
 L["Show usable quest item buttons"] = "顯示可使用任務物品按鈕"
 L["Puts a button on the tracker row of any quest that carries a usable item, so you can use it without opening your bags."] = "任務行增加可使用任務物品按鈕，無需打開背包。"
 L["Show a +/- on each quest"] = "在每個任務上顯示 +/-"
-L["Puts a - at the end of each quest's title line. Click it to fold the quest to its title, and click the + to open it again. A folded quest always shows its +. Shift-click a zone or section header to fold or open every quest under it."] = "在每個任務標題行末尾顯示 -，點擊即可將任務折疊為僅顯示標題，點擊 + 則重新展開。已折疊的任務始終顯示 +。Shift+點擊區域標題或板塊標題，可折疊或展開其下所有任務。"
+L["Puts a - at the end of each quest's title line. Click it to fold the quest to its title, and click the + to open it again. Shift-click a zone or section header to fold or open every quest under it. Turn it off to open every quest you folded, and they fold again when you turn it back on."] = "在每個任務標題行末尾顯示 -，點擊即可將任務折疊為僅顯示標題，點擊 + 則重新展開。Shift+點擊區域標題或板塊標題，可折疊或展開其下所有任務。關閉此項即可展開你折疊的所有任務，重新開啟後它們會再次折疊。"
 L["Show NEW tag on recently accepted quests"] = "新接取任務顯示【新】標簽"
 L["For about an hour after accepting."] = "接受任務後持續約一小時。"
 L["Show the quest text in its tooltip"] = "滑鼠提示中顯示任務文本"

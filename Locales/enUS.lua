@@ -221,7 +221,7 @@ L["Adds how far away each quest is after its title, in gray, such as (120 yd), u
 L["Show usable quest item buttons"] = true
 L["Puts a button on the tracker row of any quest that carries a usable item, so you can use it without opening your bags."] = true
 L["Show a +/- on each quest"] = true
-L["Puts a - at the end of each quest's title line. Click it to fold the quest to its title, and click the + to open it again. A folded quest always shows its +. Shift-click a zone or section header to fold or open every quest under it."] = true
+L["Puts a - at the end of each quest's title line. Click it to fold the quest to its title, and click the + to open it again. Shift-click a zone or section header to fold or open every quest under it. Turn it off to open every quest you folded, and they fold again when you turn it back on."] = true
 L["Show NEW tag on recently accepted quests"] = true
 L["For about an hour after accepting."] = true
 L["Show the quest text in its tooltip"] = true

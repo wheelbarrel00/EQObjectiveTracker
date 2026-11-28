@@ -215,12 +215,13 @@ end
 
 -- A Shift-click on a section or zone header (zone nil for a section) folds every foldable row the
 -- last render drew under it, or opens them all when every one is folded already. False when there
--- was nothing to fold, so the click collapses the header instead.
+-- was nothing to fold or the +/- box is off, so the click collapses the header instead.
 local drawnRows, underHeader = {}, {}
 function Sections:ShiftFold(groupID, zone)
     local Fold = ns:GetModule("Fold")
     local DB   = ns:GetModule("DB")
     local cfg  = DB and DB:Tracker()
+    if not Fold:HandFolds(cfg) then return false end
     local ZoneGroups = ns:GetModule("ZoneGroups")
     wipe(drawnRows)
     wipe(underHeader)

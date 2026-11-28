@@ -49,11 +49,21 @@ function Fold:AutoFolds(entry, cfg)
        and not entry.clickToComplete and questSpace(entry.providerID)
 end
 
+-- Folds made by hand count only while the +/- box is on. Off, they are kept for when it is ticked again.
+function Fold:HandFolds(cfg)
+    return cfg ~= nil and cfg.showFoldButtons == true
+end
+
 function Fold:IsFolded(entry, cfg)
     local v = stored(entry)
-    if v == true then return true end
     if v == false then return false end
+    if v == true and self:HandFolds(cfg) then return true end
     return self:AutoFolds(entry, cfg)
+end
+
+-- Whether a new fold would hold, so the menu never offers one that reads open.
+function Fold:CanFold(entry, cfg)
+    return self:HandFolds(cfg) or self:AutoFolds(entry, cfg)
 end
 
 function Fold:Foldable(entry)
