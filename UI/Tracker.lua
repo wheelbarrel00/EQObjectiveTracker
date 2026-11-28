@@ -2814,9 +2814,9 @@ function Tracker:OnEnable()
     local Distance = ns:GetModule("Distance")
     if Distance then Distance:OnDirty(function() self:Refresh() end) end
 
-    -- A ding changes no entry field. GetQuestDifficultyColor is player-level relative, so it
-    -- is the COMPARISON BASE that moved and no memoized field can see that - the repaint gate
-    -- has to be cleared before a render will redraw a single title.
+    -- The level-gap title color (Era and TBC, and any quest without the game's answer) is
+    -- player-level relative, so on a ding it is the COMPARISON BASE that moved and no memoized
+    -- field can see that - the repaint gate has to be cleared before a render will redraw it.
     ns:GetModule("Events"):On("PLAYER_LEVEL_UP", function()
         ns:GetModule("Row"):Invalidate()
         self:Refresh()

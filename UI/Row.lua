@@ -277,9 +277,11 @@ local function titleColor(entry, cfg)
         return 0.27, 0.85, 0.27, false
     end
     if r then return r, g, b, Util.TitleColorMode(cfg) == "original" end
-    if Util.TitleColorMode(cfg) == "difficulty" and entry.level and GetQuestDifficultyColor then
-        local c = GetQuestDifficultyColor(entry.level)
-        return c.r, c.g, c.b, false
+    if Util.TitleColorMode(cfg) == "difficulty" then
+        -- Blizzard's quest log draws the game's answer, so the level gap is only the fallback.
+        local c = entry.difficulty and GetDifficultyColor and GetDifficultyColor(entry.difficulty)
+        if not c and entry.level and GetQuestDifficultyColor then c = GetQuestDifficultyColor(entry.level) end
+        if c then return c.r, c.g, c.b, false end
     end
     return 0.92, 0.72, 0.02, false
 end
@@ -994,7 +996,7 @@ function Row:Reset(row)
     row._sTitle, row._sSub, row._sState  = nil, nil, nil
     row._sFocus, row._sWidth, row._sText = nil, nil, nil
     row._sTime, row._sGen, row._sCardBg  = nil, nil, nil
-    row._sGroup, row._sIcon, row._sItem, row._sFold = nil, nil, nil, nil
+    row._sGroup, row._sIcon, row._sItem, row._sFold, row._sDiff = nil, nil, nil, nil, nil
     row._mStr, row._mText, row._mTries = nil, nil, nil
     hideBlocks(row, 1, 1)
     ns:GetModule("Card"):Clear(row)
@@ -1099,6 +1101,7 @@ function Row:Render(row, entry, width, cfg, sample)
        and row._sItem  == hasItem
        and row._sGen   == self.generation
        and row._sFold  == sign
+       and row._sDiff  == entry.difficulty
     if unchanged then return row:GetHeight() end
 
     applyIcon(row, entry)
@@ -1266,6 +1269,7 @@ function Row:Render(row, entry, width, cfg, sample)
     row._sItem = hasItem
     row._sGen = self.generation
     row._sFold = sign
+    row._sDiff = entry.difficulty
 
     return row:GetHeight()
 end

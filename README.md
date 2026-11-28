@@ -107,8 +107,8 @@ tooltips on the Tracker tab.
 ### Everything Quests, the companion addon
 
 Everything Quests adds the other half of the picture, map pins and a TomTom waypoint arrow
-among them. It carries the quest database, so it is what turns a focused row into an arrow, and
-on WoW Forever it is what counts a zone's quests for the zone progress bar. On Classic Era and
+among them. It carries the quest database, so it is what turns a focused row into an arrow (on
+retail once you tick its TomTom arrow for the focused quest box), and on WoW Forever it is what counts a zone's quests for the zone progress bar. On Classic Era and
 TBC Anniversary it is what tells the Distance sort order, and the distance after a quest's title,
 how far away each quest is.
 Its Classic support is still growing - check its own page for what it covers today.
@@ -126,7 +126,7 @@ the top of the General tab. Everything Quests has the same checkbox in the Track
 own General tab. The interface reloads, the EQ Objective Tracker window is gone, and the game's
 tracker is back. The parts of this addon that do not need the window keep working, including the
 quest sounds, the flight point highlight, the zone progress bar, which floats on its own then, and
-on WoW Forever the TomTom arrow Everything Quests draws for the quest you follow. Settings for the
+the TomTom arrow Everything Quests draws for the quest you follow. Settings for the
 window itself, such as its hide rules, the bonus objectives HUD and hiding Questie's tracker, wait
 until you switch back, and so do Keep focused quest after relog and Focus newly accepted quests, so
 the game focuses each quest you accept as usual. Untick it to get the window back, again after a

@@ -177,6 +177,16 @@ local function questXP(id)
     return nil
 end
 
+-- Blizzard's quest log colors a title by this answer. The level gap disagrees with it on Forever:
+-- at level 19 a level 16 quest answers Easy (green, measured 2026-11-28) where the gap draws yellow.
+local function questDifficulty(id)
+    if not ns.Has.QuestDifficulty then return nil end
+    local d = C_PlayerInfo.GetContentDifficultyQuestForPlayer(id)
+    local secret = _G.issecretvalue
+    if type(d) ~= "number" or (secret and secret(d)) then return nil end
+    return d
+end
+
 local function fillLines(e, id)
     Entry.BeginLines(e)
     local objs = ns.Has.QuestObjectives and C_QuestLog.GetQuestObjectives(id) or nil
@@ -447,6 +457,7 @@ local function fullRebuild()
                 e.subtitle  = currentHeader
                 e.zone      = currentHeader
                 e.level     = info.level
+                e.difficulty = questDifficulty(id)
                 e.addedAt   = fs
                 e.state     = questState(id)
                 e.isFocused = (focused == id)
@@ -503,6 +514,7 @@ local function refreshDynamic()
         e.isTracked = isWatched(id)
         e.isFocused = (focused == id)
         e.state     = questState(id)
+        e.difficulty = questDifficulty(id)
         -- Refreshed on the cheap path too. A quest's special item arrives after the
         -- quest does, so caching it only on full rebuild leaves the gutter missing.
         e.hasItem   = QuestItems:Has(id)

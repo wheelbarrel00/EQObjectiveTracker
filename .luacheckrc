@@ -28,7 +28,7 @@ read_globals = {
     "InCombatLockdown", "IsModifiedClick", "GetCursorPosition", "GetTime", "hooksecurefunc",
     -- UISpecialFrames is deliberately NOT here. Putting a frame name in that list taints
     -- Blizzard's panel manager on every Escape press - see CloseOnEscape in Libs/EverythingUI/Kit.lua.
-    "RAID_CLASS_COLORS", "GetQuestDifficultyColor", "CreateColor",
+    "RAID_CLASS_COLORS", "GetQuestDifficultyColor", "GetDifficultyColor", "CreateColor",
     "STANDARD_TEXT_FONT",
     "UnitClass", "UnitName", "UnitLevel", "GetRealmName", "GetZoneText", "PlaySound", "ReloadUI",
     -- Locales/*.lua gate on the client language before touching ns.L
@@ -56,7 +56,7 @@ read_globals = {
 
     -- Namespaced API
     "C_Timer", "C_Map", "C_QuestLog", "C_QuestInfoSystem", "C_CampaignInfo",
-    "C_SuperTrack", "C_TaskQuest", "C_ContentTracking", "C_PerksActivities",
+    "C_SuperTrack", "C_TaskQuest", "C_ContentTracking", "C_PerksActivities", "C_PlayerInfo",
     -- The Midnight neighborhood initiative, which is what Blizzard draws under its own
     -- ENDEAVORS header. A different system from the Traveler's Log above it.
     "C_NeighborhoodInitiative",

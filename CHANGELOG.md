@@ -5,6 +5,12 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.26.1] - 2026-11-28
+
+### Bug Fixes
+
+- Quest titles colored By difficulty now match the game's own quest log on retail and WoW Forever. The tracker worked each color out from the gap between the quest's level and yours, so on WoW Forever a quest a few levels below you could show yellow where the quest log shows it green, and on retail a few quests showed yellow where the quest log shows them gray. It now asks the game how hard each quest is for you, as Blizzard's quest log does. Classic Era and TBC Anniversary are unchanged. Reported by saltbite.
+
 ## [2.26.0] - 2026-11-27
 
 ### New Features
