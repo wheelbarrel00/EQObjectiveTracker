@@ -20,11 +20,11 @@ local function normalizeTrackerPosition(db)
     t.positionInScreenUnits = true
 end
 
--- Keys whose name and meaning are identical on both sides. EQOT's defaults match EQ's value
--- for value, and AceDB strips defaults at logout, so whatever survives in EQ's saved variables
--- IS the user's deviation - copying it onto EQOT's defaults reproduces their tracker without
--- needing to reason about defaults at all.
--- Two keys deliberately no longer match EQ: autoListZoneWorldQuests defaults to true here and
+-- Keys whose name and meaning are identical on both sides. AceDB strips defaults at logout, so
+-- whatever survives in EQ's saved variables IS the user's deviation from EQ's defaults, which matched
+-- EQOT's value for value before 2.27.0. The look keys' defaults moved then, so ImportFromEQ fills the
+-- old look back in under a styled EQ tracker, and an unstyled one takes the new look.
+-- Two more keys deliberately no longer match EQ: autoListZoneWorldQuests defaults to true here and
 -- worldQuestsHeight to 200. An EQ user who left either alone therefore gets EQOT's value, not
 -- EQ's, which is the intent - EQ's tracker no longer exists to be reproduced faithfully.
 local TRACKER_KEYS = {
@@ -220,6 +220,7 @@ end
 function Migrate:ImportFromEQ(db)
     local src = eqProfile()
     local p = db and db.profile
+    local written = {}
     if not (src and p) then return 0 end
 
     local n = 0
@@ -228,7 +229,11 @@ function Migrate:ImportFromEQ(db)
         local t = p.tracker
         for i = 1, #TRACKER_KEYS do
             local k = TRACKER_KEYS[i]
-            if st[k] ~= nil then t[k] = copyValue(st[k]); n = n + 1 end
+            if st[k] ~= nil then
+                t[k] = copyValue(st[k])
+                written[k] = true
+                n = n + 1
+            end
         end
 
         if type(st.filters) == "table" then
@@ -279,7 +284,66 @@ function Migrate:ImportFromEQ(db)
     end
 
     if db.global then db.global.eqConfigImported = true end
+    -- EQ's saved look is a diff from the defaults EQOT shipped before 2.27.0, so the first run and /eqot importeq
+    -- both put those back under it.
+    if self:IsStyled(written) then self:FillOldLook(p.tracker, written) end
     return n
+end
+
+-- Any style key a raw saved table or an import's written set holds is one the player changed, all but
+-- a re-picked By difficulty: titleColorMode has no default, so picking it saves what an unset profile reads already.
+function Migrate:IsStyled(t)
+    local P = ns:GetModule("Presets")
+    if type(t) ~= "table" or not P then return false end
+    for k in pairs(P.STYLE_KEYS) do
+        local v = t[k]
+        if v ~= nil and not (k == "titleColorMode" and v == "difficulty") then return true end
+    end
+    return false
+end
+
+-- Puts back the look before 2.27.0 for every key whose default moved. written is the set an import wrote
+-- over a live profile, whose other keys already hold the new defaults. Without it, a key the raw table does
+-- not hold is one the profile never changed. A partly saved color would otherwise take today's channels.
+function Migrate:FillOldLook(t, written)
+    local P = ns:GetModule("Presets")
+    if type(t) ~= "table" or not P then return end
+    for _, k in ipairs(P.CHANGED) do
+        if k ~= "difficultyFinishedColor" then
+            local base, v = P.BASE[k], t[k]
+            local own
+            if written then own = written[k] == true else own = v ~= nil end
+            if not own then
+                t[k] = copyValue(base)
+            elseif type(v) == "table" and type(base) == "table" then
+                for c, x in pairs(base) do
+                    if v[c] == nil then v[c] = x end
+                end
+            end
+        end
+    end
+    -- Before 2.27.0 a finished quest under By difficulty was green unless a Finished Quest Color was picked.
+    local keep
+    if written then keep = written.difficultyFinishedColor == true else keep = t.difficultyFinishedColor ~= nil end
+    if not keep and ns.Util and ns.Util.TitleColorMode(t) == "difficulty" then
+        t.difficultyFinishedColor = false
+    end
+end
+
+-- Runs on the raw saved variable before AceDB:New, the only moment what each profile saved can be read, over
+-- every profile at once. Migrate:Run marks it done in lookSplit, because schemaVersion reads 1 before the split and
+-- after it. A profile used on 2.26.2 after the split loses the old look the split wrote, since 2.26.2 strips it as
+-- its own defaults, and comes back on the new defaults: accepted, as features.md records.
+function Migrate:SplitLook(sv)
+    if type(sv) ~= "table" or not ns:GetModule("Presets") then return end
+    local g = sv.global
+    if type(g) == "table" and g.lookSplit == true then return end
+    if type(sv.profiles) == "table" then
+        for _, saved in pairs(sv.profiles) do
+            local t = type(saved) == "table" and saved.tracker
+            if type(t) == "table" and self:IsStyled(t) then self:FillOldLook(t) end
+        end
+    end
 end
 
 -- Once per character, tracked by its own char-scope flag. force is the manual /eqot importeq
@@ -333,6 +397,9 @@ function Migrate:Run(db, isFreshInstall)
     end
 
     g.schemaVersion = self.CURRENT_SCHEMA
+    -- Marked on every account, a fresh install too: it has nothing to split, and its profiles are saved against
+    -- today's defaults from the start.
+    g.lookSplit = true
 end
 
 function Migrate:HasEQConfig()
@@ -342,9 +409,10 @@ end
 function Migrate:DebugLine()
     local g = ns.db and ns.db.global
     local c = ns.db and ns.db.char
-    return ("eq import: config %s, char %s, profile imported %s, char imported %s")
+    return ("eq import: config %s, char %s, profile imported %s, char imported %s, look split %s")
         :format(self:HasEQConfig() and "present" or "absent",
                 eqChar() and "present" or "absent",
                 (g and g.eqConfigImported) and "yes" or "no",
-                (c and c.eqCharImported) and "yes" or "no")
+                (c and c.eqCharImported) and "yes" or "no",
+                (g and g.lookSplit == true) and "yes" or "no")
 end

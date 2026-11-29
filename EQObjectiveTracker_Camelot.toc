@@ -2,7 +2,7 @@
 ## Title: EQ Objective Tracker
 ## Notes: Standalone replacement for the default objective tracker.
 ## Author: Wheelbarrel00
-## Version: 2.26.2
+## Version: 2.27.0
 ## SavedVariables: EQObjectiveTrackerDB
 ## X-Curse-Project-ID: 1637002
 ## X-Website: https://github.com/wheelbarrel00/EQObjectiveTracker
@@ -42,6 +42,7 @@ Core\Media.lua
 Core\DB.lua
 Core\Migrate.lua
 Core\Transfer.lua
+Core\Presets.lua
 Core\Changelog.lua
 Core\Bindings.lua
 

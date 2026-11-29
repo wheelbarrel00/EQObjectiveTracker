@@ -11,6 +11,9 @@ Transfer.FORMAT     = 1
 Transfer.MAX_LENGTH = 16000
 -- A real profile unpacks to a few KB, and a short crafted string can unpack to megabytes.
 Transfer.MAX_UNPACKED = 65536
+-- The defaults a string's settings differ from. Strings from before 2.27.0 carry no look and differ from the old ones.
+-- Decode fills 2.26.2's look into any lower number, so a later default change needs a fill of its own before this rises.
+Transfer.LOOK = 2
 
 -- Which trackers run stays the importer's own choice, and a manual order is one character's quest list.
 Transfer.LEFT_OUT = {
@@ -166,11 +169,11 @@ local function libs()
     return S, D
 end
 
-function Transfer:Export()
+-- What Export sends, which a preset is built on: the current profile's settings that differ from the defaults.
+function Transfer:Snapshot()
     local DB = ns:GetModule("DB")
     local db = DB and DB.db
-    local S, D = libs()
-    if not (db and S and D) then return nil end
+    if not db then return nil end
     local defaults, profile = DB.defaults.profile, {}
     for _, section in ipairs(SECTIONS) do
         local live = db.profile[section]
@@ -179,7 +182,17 @@ function Transfer:Export()
                 self.LEFT_OUT[section])
         end
     end
-    local raw = S:Serialize({ addon = ADDON, version = ns.VERSION, name = db:GetCurrentProfile(), profile = profile })
+    return profile
+end
+
+function Transfer:Export()
+    local DB = ns:GetModule("DB")
+    local db = DB and DB.db
+    local S, D = libs()
+    if not (db and S and D) then return nil end
+    local profile = self:Snapshot()
+    local raw = S:Serialize({ addon = ADDON, version = ns.VERSION, look = self.LOOK, name = db:GetCurrentProfile(),
+                              profile = profile })
     return self.PREFIX .. D:EncodeForPrint(D:CompressDeflate(raw, { level = 9 }))
 end
 
@@ -313,16 +326,22 @@ function Transfer:Decode(text)
         profile[section] = clean(data.profile[section], defaults[section] or {}, self.NO_DEFAULT[section],
             self.MAPS[section], self.LEFT_OUT[section], section)
     end
+    local Migrate = ns:GetModule("Migrate")
+    if (type(data.look) ~= "number" or data.look < self.LOOK) and Migrate then
+        profile.tracker = profile.tracker or {}
+        Migrate:FillOldLook(profile.tracker)
+    end
     return { name = (type(data.name) == "string") and data.name or nil, profile = profile }
 end
 
 -- The left-out settings come from the profile being replaced, or for a new one the profile the player
--- is on. Only the saved table is written, never the live one, and AceDB saves it as it finds it at logout.
-function Transfer:Apply(profile, name)
+-- is on. keepCurrent takes them from the profile the player is on in every case, as a preset does.
+-- Only the saved table is written, never the live one, and AceDB saves it as it finds it at logout.
+function Transfer:Apply(profile, name, keepCurrent)
     local DB = ns:GetModule("DB")
     local db = DB and DB.db
     if not (db and type(profile) == "table" and type(name) == "string") then return end
-    local keepFrom = db.profiles[name] or db.profile
+    local keepFrom = (not keepCurrent and db.profiles[name]) or db.profile
     local out = copyTable(profile)
     for _, section in ipairs(SECTIONS) do
         out[section] = out[section] or {}

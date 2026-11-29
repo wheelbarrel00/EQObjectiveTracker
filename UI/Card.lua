@@ -7,7 +7,7 @@ local PAD_DEFAULT     = 6
 local BG_FALLBACK     = { r = 0.09, g = 0.10, b = 0.12, a = 0.73 }
 local BORDER_FALLBACK = { r = 0, g = 0, b = 0, a = 0.45 }
 
--- Block spacing defaults to 2, at which adjacent card borders touch and read as one card
+-- At a Block Spacing of 2 adjacent card borders touch and read as one card
 Card.MIN_GAP = 4
 
 local function tracker(t)

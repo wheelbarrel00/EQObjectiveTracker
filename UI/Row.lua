@@ -63,8 +63,8 @@ local CHECK_GAP   = 4
 local FOCUS_TINT = (not ns.Has.SuperTrack) and { 0.35, 0.90, 1.00 } or nil
 
 -- The width one secure quest-item button needs. Only a row that actually owns an item pays
--- for it - EQ computes this per block rather than indenting the whole list, so one item
--- quest indents one row.
+-- for it - EQ computes this per block rather than reserving it on every row, so one item
+-- quest narrows one row.
 function Row:Gutter()
     local IB = ns:GetModule("ItemButtons")
     return (IB and IB.Gutter) and IB:Gutter() or 0
@@ -239,14 +239,15 @@ function Row:TitleColorLine()
     local cr, cg, cb = Util.OriginalTitleColor(true)
     local hr, hg, hb = Util.OriginalTitleHighlight()
     return ("title color: %s | original %.2f %.2f %.2f, finished %.2f %.2f %.2f, hover %s"
-            .. " | finished quest color %s, NEW tag color %s")
+            .. " | finished keeps difficulty color %s | finished quest color %s, NEW tag color %s")
         :format(Util.TitleColorMode(cfg), r, g, b, cr, cg, cb,
                 hr and ("%.2f %.2f %.2f"):format(hr, hg, hb) or "none",
+                (cfg and cfg.difficultyFinishedColor == false) and "off" or "on",
                 picked(cfg and cfg.finishedQuestColor), picked(cfg and cfg.newTagColor))
 end
 
 -- With no finished color picked and no title color to take, a finished line follows the done
--- count's color, which defaults to the green finished lines always had, so picking one recolors it.
+-- count's color, gray by default since 2.27.0 and green before, so picking one recolors it.
 local function doneHex(cfg)
     local f = Util.Color(cfg and cfg.finishedObjectiveColor)
     if f and f.r then return Util.Hex(f.r, f.g, f.b) end
@@ -259,9 +260,16 @@ local function doneHex(cfg)
     return DEFAULT_DONE_HEX
 end
 
+-- Blizzard's quest log draws the game's answer, so the level gap is only the fallback.
+local function difficultyColor(entry)
+    local c = entry.difficulty and GetDifficultyColor and GetDifficultyColor(entry.difficulty)
+    if not c and entry.level and GetQuestDifficultyColor then c = GetQuestDifficultyColor(entry.level) end
+    return c
+end
+
 -- The fourth answer says the title is in Original Style's own color, the only one a hover
--- brightens. Recoloring a finished quest needs a color to recolor it TO, so Use title color for
--- completed quests does nothing in any mode that gives none.
+-- brightens. Under By difficulty a finished quest keeps its difficulty color behind its own key,
+-- difficultyFinishedColor. Gold, or Custom color before one is picked, gives no color to keep.
 local function titleColor(entry, cfg)
     if FOCUS_TINT and entry.isFocused then
         -- Ahead of the state colors deliberately: there is exactly one focused row, it is the
@@ -273,14 +281,17 @@ local function titleColor(entry, cfg)
     local fq = complete and Util.Color(cfg and cfg.finishedQuestColor)
     if fq and fq.r then return fq.r, fq.g, fq.b, false end
     local r, g, b = Util.EffectiveTitleColor(cfg, complete)
-    if complete and not (r and (not cfg or cfg.overrideCompleteGreen ~= false)) then
-        return 0.27, 0.85, 0.27, false
+    local byDifficulty = not r and Util.TitleColorMode(cfg) == "difficulty"
+    if complete then
+        local keep = byDifficulty and (not cfg or cfg.difficultyFinishedColor ~= false) and difficultyColor(entry)
+        if keep then return keep.r, keep.g, keep.b, false end
+        if not (r and (not cfg or cfg.overrideCompleteGreen ~= false)) then
+            return 0.27, 0.85, 0.27, false
+        end
     end
     if r then return r, g, b, Util.TitleColorMode(cfg) == "original" end
-    if Util.TitleColorMode(cfg) == "difficulty" then
-        -- Blizzard's quest log draws the game's answer, so the level gap is only the fallback.
-        local c = entry.difficulty and GetDifficultyColor and GetDifficultyColor(entry.difficulty)
-        if not c and entry.level and GetQuestDifficultyColor then c = GetQuestDifficultyColor(entry.level) end
+    if byDifficulty then
+        local c = difficultyColor(entry)
         if c then return c.r, c.g, c.b, false end
     end
     return 0.92, 0.72, 0.02, false
@@ -576,8 +587,8 @@ end
 -- same set that pays for the item-button gutter, for the same reason.
 local TITLE_META_PROVIDER = "quests"
 local NEW_WINDOW = 3600
-local NEW_TAG    = "|cff6bafffNEW|r "
--- The raid marker star texture, not U+2605, which drew as a box in the default font and most bundled ones.
+local NEW_TAG    = "|cffff2a2dNEW|r "
+-- The raid marker star texture, not U+2605, which drew as a box in GothamXNarrow Black and most bundled fonts.
 local PIN_TAG    = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:0|t "
 
 -- Rebuilt only when the picked color moves, since a NEW title is decorated again on every repaint.
@@ -1126,17 +1137,19 @@ function Row:Render(row, entry, width, cfg, sample)
     local iconW   = hasIcon and ICON_SIZE or 0
     local iconGap = hasIcon and ICON_GAP or 0
 
+    -- The item button sits at the row's right edge, as the game's own tracker has it, so the gutter is on the right.
     local gutter = hasItem and self:Gutter() or 0
+    local rightX = padX + gutter
     row.iconHolder:SetSize(math.max(1, iconW), ICON_SIZE)
     row.iconHolder:ClearAllPoints()
-    row.iconHolder:SetPoint("TOPLEFT", row, "TOPLEFT", padX + gutter, -padY)
+    row.iconHolder:SetPoint("TOPLEFT", row, "TOPLEFT", padX, -padY)
 
     local signW = 0
     if sign then
         Media:ApplyTitleFont(row.foldSign)
         row.foldSign:SetText(sign)
         row.foldSign:ClearAllPoints()
-        row.foldSign:SetPoint("TOPRIGHT", row, "TOPRIGHT", -padX, -padY + 1)
+        row.foldSign:SetPoint("TOPRIGHT", row, "TOPRIGHT", -rightX, -padY + 1)
         row.foldSign:Show()
         signW = row.foldSign:GetStringWidth() + SIGN_GAP
     else
@@ -1144,15 +1157,15 @@ function Row:Render(row, entry, width, cfg, sample)
         row.foldSign:Hide()
     end
 
-    -- The eye takes the right edge, after the fold sign, and the countdown shuffles left of it,
-    -- so a world quest that can form a group still shows how long is left on it.
+    -- The eye sits left of the fold sign and the countdown left of the eye, so a world quest
+    -- that can form a group still shows how long is left on it.
     row.groupFinder:ClearAllPoints()
-    row.groupFinder:SetPoint("TOPRIGHT", row, "TOPRIGHT", -(padX + signW), -padY)
+    row.groupFinder:SetPoint("TOPRIGHT", row, "TOPRIGHT", -(rightX + signW), -padY)
     row.groupFinder:SetShown(showEye)
     local eyeW = showEye and (GROUP_EYE_SIZE + 4) or 0
 
     row.timer:ClearAllPoints()
-    row.timer:SetPoint("TOPRIGHT", row, "TOPRIGHT", -(padX + signW + eyeW), -padY)
+    row.timer:SetPoint("TOPRIGHT", row, "TOPRIGHT", -(rightX + signW + eyeW), -padY)
     local timerW = 0
     if timeText then
         row.timer:SetText(timeText)

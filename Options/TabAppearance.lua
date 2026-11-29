@@ -210,7 +210,7 @@ Options:RegisterTab({
                     ReloadUI()
                 end,
             })
-        end, L["Restores every control on this tab to its default, except the switches for zone headers, the Dungeons header, section tabs, the zone progress bar and the bonus objectives HUD, Zone Order, Keep Dungeons at the bottom and Float as a movable bar. Where the zone bar and the HUD were dragged to is kept too. Other tabs are left alone."])
+        end, L["Restores every control on this tab to its default, except the switches for zone headers, the Dungeons header, section tabs, the zone progress bar and the bonus objectives HUD, Zone Order, Keep Dungeons at the bottom and Float as a movable bar. Where the zone bar and the HUD were dragged to is kept too. Other tabs are left alone. Since 2.27.0 the defaults look like WoW Forever's own quest tracker. The Old Default preset on the Profiles card brings back the look from before 2.27.0."])
         reset:SetPoint("RIGHT")
     end,
     preview = function(_, panel) ns:GetModule("TrackerPreview"):Build(panel) end,
@@ -262,9 +262,9 @@ Options:RegisterTab({
         look:Add(titleSizeSlider)
 
         local headerSizeSlider = self:CreateSlider(content, L["Header Size Offset"], -8, 12, 0.5,
-            function() return DB().headerSizeDelta or 4 end,
+            function() return DB().headerSizeDelta or 5 end,
             function(v) relayout("headerSizeDelta", v) end,
-            L["Sizes the section headers (Quests, Campaign, and so on) independently of the quest text. Added on top of the Font Size above: the default 4 keeps headers at their current size, lower shrinks them (handy on a low UI scale), higher enlarges them."])
+            L["Sizes the section headers (Quests, Campaign, and so on) independently of the quest text. Added on top of the Font Size above: the default is 5, lower shrinks them (handy on a low UI scale), higher enlarges them."])
         headerSize = look:Add(headerSizeSlider)
 
         look:Add(self:CreateDropdown(content, L["Font Outline"],
@@ -297,10 +297,15 @@ Options:RegisterTab({
         questColors:Add(self:CreateRadioGroup(content, L["Quest Title Color"],
             TITLE_MODES,
             function() return ns.Util.TitleColorMode(DB()) end,
-            function(v) restyle("titleColorMode", v); syncDependents() end,
+            function(v)
+                restyle("titleColorMode", v)
+                syncDependents()
+                -- The completed box reads another key under By difficulty.
+                w.recolorCheck:Refresh()
+            end,
             nil, nil,
             L["Quest Title Color"],
-            L["How quest, achievement and endeavor titles are colored. Failed quests are always red, and finished ones green unless Use title color for completed quests is on or a Finished Quest Color is picked."]))
+            L["How quest, achievement and endeavor titles are colored. Failed quests are always red, and finished ones green unless Use title color for completed quests keeps their color or a Finished Quest Color is picked."]))
 
         -- Until a known mode is saved the override is one of the switches the mode is read off, so
         -- the mode shown is saved first or the picker and its Clear would switch every title.
@@ -331,17 +336,21 @@ Options:RegisterTab({
             end)
         questColors:Add(w.titlePicker, DEPENDENT)
 
+        -- Its own key under By difficulty, so switching modes later never finds this mode's choice in the other's.
+        local function recolorKey()
+            return ns.Util.TitleColorMode(DB()) == "difficulty" and "difficultyFinishedColor" or "overrideCompleteGreen"
+        end
         w.recolorCheck = self:CreateCheckbox(content, L["Use title color for completed quests"],
-            function() return DB().overrideCompleteGreen ~= false end,
-            function(v) restyle("overrideCompleteGreen", v) end,
-            L["A finished quest's title takes the title color instead of green, and so do its finished objectives. A picked Finished Quest Color or Finished Objective Color wins over it. Only Class color, Custom color and Original Style give a title color."])
+            function() return DB()[recolorKey()] ~= false end,
+            function(v) restyle(recolorKey(), v) end,
+            L["A finished quest's title keeps the title color instead of turning green. Under By difficulty it keeps its difficulty color. A picked Finished Quest Color wins over it. Under Class color, Custom color and Original Style its finished objectives take the title color too, unless a Finished Objective Color is picked. Gold color gives no title color to keep."])
         questColors:Add(w.recolorCheck)
 
         -- Unset by default, so until one is picked a finished title keeps the rules above.
         questColors:Add(self:CreateColorPicker(content, L["Finished Quest Color"],
             function() return DB().finishedQuestColor end,
             function(v) restyle("finishedQuestColor", v) end,
-            L["Color of a quest's title once all of its objectives are done, in every Quest Title Color mode. While unset, finished quests are green, or keep the title color when Use title color for completed quests gives one."],
+            L["Color of a quest's title once all of its objectives are done, in every Quest Title Color mode. While unset, finished quests are green, or keep their title or difficulty color when Use title color for completed quests is on."],
             false,
             function() restyle("finishedQuestColor", nil) end, true))
 
@@ -513,12 +522,12 @@ Options:RegisterTab({
         headers:Add(self:CreateColorPicker(content, L["Divider Line Color"],
             function() return DB().headerDividerColor end,
             function(v) relayout("headerDividerColor", v) end,
-            L["Sets the color of the thin line under each section header. Defaults to the original gold."], true, nil, true))
+            L["Sets the color of the thin line under each section header."], true, nil, true))
 
         local hbRow = headers:Add(self:CreateCheckbox(content, L["Show header bars"],
             function() return DB().headerBar end,
             function(v) relayout("headerBar", v); syncDependents() end,
-            L["Draws a colored gradient bar behind each section header (Quests, Campaign, World Quests, and so on), for a look closer to the default Blizzard tracker. Off by default."]))
+            L["Draws a colored gradient bar behind each section header (Quests, Campaign, World Quests, and so on), for a look closer to the default Blizzard tracker. On by default."]))
 
         w.hbPicker = self:CreateColorPicker(content, L["Bar Color"],
             function() return DB().headerBarColor end,
@@ -544,7 +553,7 @@ Options:RegisterTab({
         w.hbSoftCheck = self:CreateCheckbox(content, L["Soft edges"],
             function() return DB().headerBarSoftEdges end,
             function(v) relayout("headerBarSoftEdges", v); syncDependents() end,
-            L["Feathers the top, left, and right edges of the section and zone header bars so they blend into the UI instead of sitting in a hard box. The gradient color is unchanged. Off by default."])
+            L["Feathers the top, left, and right edges of the section and zone header bars so they blend into the UI instead of sitting in a hard box. The gradient color is unchanged. On by default."])
         headers:Add(w.hbSoftCheck)
 
         w.hbSoftSlider = self:CreateSlider(content, L["Edge Softness"], 1, 10, 0.5,
@@ -708,13 +717,13 @@ Options:RegisterTab({
         local lineSpacingSlider = self:CreateSlider(content, L["Line Spacing"], 0, 12, 1,
             function() return DB().lineSpacing or 0 end,
             function(v) restyle("lineSpacing", v) end,
-            L["Adds vertical space between a quest's objective lines, across the whole tracker. 0 keeps the default spacing."])
+            L["Adds vertical space between a quest's objective lines, across the whole tracker. 0 adds none."])
         spacing:Add(lineSpacingSlider)
 
         local headerSpacingSlider = self:CreateSlider(content, L["Header Spacing"], -2, 12, 1,
             function() return DB().headerSpacing or 0 end,
             function(v) restyle("headerSpacing", v) end,
-            L["Adds or removes space around section headers and beneath each quest's title. 0 keeps the default spacing."])
+            L["Adds or removes space around section headers and beneath each quest's title. At 0 nothing is added or removed."])
         spacing:Add(headerSpacingSlider)
 
         local questRows = stack(self:CreateGroup(content, L["Quest Rows"]))
@@ -968,13 +977,13 @@ Options:RegisterTab({
         local scTitleSizeSlider = self:CreateSlider(content, L["Event Title Text Size"], -4, 12, 0.5,
             function() return DB().scenarioTitleSizeDelta or 4 end,
             function(v) relayout("scenarioTitleSizeDelta", v) end,
-            L["Grows or shrinks the event title above the scenario / delve banner, the line naming the scenario itself. This value is added to the Font Size above, so 4 is the default and keeps the title sizing like a section heading. A long title wraps rather than trailing off, so large values make the panel taller."])
+            L["Grows or shrinks the event title above the scenario / delve banner, the line naming the scenario itself. This value is added to the Font Size above, and 4 is the default. A long title wraps rather than trailing off, so large values make the panel taller."])
         scenario:Add(scTitleSizeSlider)
 
         scenario:Add(self:CreateColorPicker(content, L["Event Title Color"],
             function() return DB().scenarioTitleColor end,
             function(v) relayout("scenarioTitleColor", v) end,
-            L["Color of the event title above the scenario / delve banner. It matches the Section Header Color by default but is set separately, because the scenario panel is not one of the tracker's sections."], nil, nil, true))
+            L["Color of the event title above the scenario / delve banner. It is set apart from the Section Header Color, because the scenario panel is not one of the tracker's sections."], nil, nil, true))
 
         -- Whether the provider registered, which the TOC already decides per flavor. ns.Has
         -- is a CAPABILITY probe and reads true on Classic, where the client keeps the
@@ -1200,8 +1209,8 @@ Options:RegisterTab({
             dim(w.hbSoftSlider,   anyBar and cfg.headerBarSoftEdges)
 
             dim(w.titlePicker,  ns.Util.TitleColorMode(cfg) == "custom")
-            -- Inert until the mode gives it one color to use instead of green.
-            dim(w.recolorCheck, ns.Util.EffectiveTitleColor(cfg) ~= nil)
+            -- Inert while the mode has no color to keep instead of green: Gold, or Custom color before one is picked.
+            dim(w.recolorCheck, ns.Util.EffectiveTitleColor(cfg) ~= nil or ns.Util.TitleColorMode(cfg) == "difficulty")
             dim(w.headerPicker, not cfg.headerColorUseClass)
 
             local card = (cfg.blockLayout or "classic") == "card"

@@ -30,8 +30,8 @@ Options:RegisterTab({
                 button1  = L["Reset"],
                 button2  = L["Cancel"],
                 onAccept = function()
-                    -- Covers all three AceDB scopes. schemaVersion is deliberately left
-                    -- alone - it is migration state, not a setting, and clearing it would
+                    -- Covers all three AceDB scopes. schemaVersion and lookSplit are deliberately
+                    -- left alone - they are migration state, not settings, and clearing them would
                     -- re-run every conversion.
                     DB:ResetAll()
                     -- Resetting the stored geometry does not resize the frame already on
@@ -42,7 +42,7 @@ Options:RegisterTab({
                     ReloadUI()
                 end,
             })
-        end, L["Restores every setting on every tab to its default and reloads the interface. This also resets the Options Window Scale, where the options window sits and After an update, which every character shares, and clears this character's collapsed sections, folded quests, hidden zones and pinned entries."])
+        end, L["Restores every setting on every tab to its default and reloads the interface. This also resets the Options Window Scale, where the options window sits and After an update, which every character shares, and clears this character's collapsed sections, folded quests, hidden zones and pinned entries. Since 2.27.0 the defaults look like WoW Forever's own quest tracker. The Old Default preset on the Profiles card brings back the look from before 2.27.0."])
         resetAll:SetPoint("RIGHT")
 
         local resetPos = self:CreateButton(bar, L["Reset position and size"], nil, function()
@@ -237,7 +237,7 @@ Options:RegisterTab({
         profiles:SetPoint("TOPLEFT", updates, "BOTTOMLEFT", 0, -self:Spacing("groupGap"))
         profiles:SetPoint("TOPRIGHT", updates, "BOTTOMRIGHT", 0, -self:Spacing("groupGap"))
         self:AttachTooltip(profiles.label, L["Profiles"],
-            L["Switching profiles reloads the UI. Profiles are shared across characters. Use them to keep different setups such as raid and solo. |cffEBB706New Profile|r prompts for a name and creates it on the spot. |cffEBB706Export|r and |cffEBB706Import|r move a profile to another account or game version as a string you copy and paste."])
+            L["Switching profiles reloads the UI. Profiles are shared across characters. Use them to keep different setups such as raid and solo. |cffEBB706New Profile|r prompts for a name and creates it on the spot. |cffEBB706Presets|r make a new profile with a finished look and keep your position, size, sort and filters. The rest of the look and layout follows the preset, Tracker Growth, zone headers and the zone bar included. |cffEBB706Export|r and |cffEBB706Import|r move a profile to another account or game version as a string you copy and paste."])
 
         local function profileList()
             local names = {}
@@ -328,6 +328,49 @@ Options:RegisterTab({
             L["Prompts for a name, then creates a profile holding a copy of your current settings and switches to it. The interface reloads."])
         newProfile:SetPoint("RIGHT", profRow, "RIGHT", -self:Spacing("rowPadding"), 0)
         profDD:SetPoint("RIGHT", newProfile, "LEFT", -self:Spacing("buttonGap"), 0)
+
+        local Presets = ns:GetModule("Presets")
+        local presetPick = "forever"
+        local function presetList()
+            local out = {}
+            for _, id in ipairs(Presets.ORDER) do
+                out[#out + 1] = { value = id, label = Presets.NAMES[id], tip = Presets.TIPS[id] }
+            end
+            return out
+        end
+        local presetDD = self:CreateDropdown(content, L["Presets"], presetList,
+            function() return presetPick end,
+            function(v) presetPick = v end,
+            L["Pick a finished look, then press Apply. Each one makes a new profile named after it."])
+        local presetRow = profiles:Add(presetDD)
+
+        local applyPreset = self:CreateButton(content, L["Apply"], nil, function()
+            local Dialog = ns:GetModule("Dialog")
+            if not Dialog then return end
+            local id = presetPick
+            local name = Presets.NAMES[id]
+            Dialog:Show({
+                title    = L["Apply preset?"],
+                text     = L["Apply the %s preset? This makes a new profile with that name and that look, keeps your position, size, sort and filters, and reloads the interface. The rest of the look and layout follows the preset, Tracker Growth, zone headers and the zone bar included."]:format(name),
+                button1  = L["Apply"],
+                button2  = L["Cancel"],
+                onAccept = function()
+                    if profileExists(name) then
+                        Dialog:Show({
+                            title    = L["Overwrite profile?"],
+                            text     = L["A profile with that name already exists. Replace it with this preset?"],
+                            button1  = L["Overwrite"],
+                            button2  = L["Cancel"],
+                            onAccept = function() Presets:Apply(id, name) end,
+                        })
+                    else
+                        Presets:Apply(id, name)
+                    end
+                end,
+            })
+        end, L["Makes a new profile with the picked preset's look, keeping your position, size, sort and filters, and switches to it. The rest of the look and layout follows the preset, Tracker Growth, zone headers and the zone bar included. The interface reloads."])
+        applyPreset:SetPoint("RIGHT", presetRow, "RIGHT", -self:Spacing("rowPadding"), 0)
+        presetDD:SetPoint("RIGHT", applyPreset, "LEFT", -self:Spacing("buttonGap"), 0)
 
         local REASONS = {
             empty   = L["empty string"],

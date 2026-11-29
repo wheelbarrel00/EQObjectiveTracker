@@ -628,7 +628,7 @@ Options:RegisterTab({
         local questsProvider = Registry:Get("quests")
         local typed = questsProvider and questsProvider.HasTypeTags and questsProvider:HasTypeTags()
         local lvl = self:CreateCheckbox(content, L["Show quest level prefix"],
-            rowSetting("showLevelInTracker"))
+            rowSetting("showLevelInTracker", true))
         questRows:Add(lvl)
         self:AttachTooltip(lvl, L["Show quest level prefix"], typed
             and L["For example, [60] Title, or [60+] for an elite or group quest. With Compact Mode's short tags on, the level and the type share one tag in front of the title."]

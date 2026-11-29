@@ -131,10 +131,10 @@ function ItemButtons:_Apply(questID)
     -- would pull the row into its anchor family, which makes Show, Hide and SetPoint on
     -- the row itself blocked in combat.
     local cl, ct = container:GetLeft(), container:GetTop()
-    local rl, rt = row:GetLeft(), row:GetTop()
-    if cl and ct and rl and rt then
+    local rr, rt = row:GetRight(), row:GetTop()
+    if cl and ct and rr and rt then
         local padX, padY = ns:GetModule("Row"):Padding(cfg)
-        b:SetPoint("TOPLEFT", container, "TOPLEFT", (rl - cl) + padX, (rt - ct) - padY)
+        b:SetPoint("TOPRIGHT", container, "TOPLEFT", (rr - cl) - padX, (rt - ct) - padY)
         -- Whether a hidden Cooldown frame keeps its sweep is unmeasured, so send it again.
         if not b:IsShown() then b._cdStart, b._cdLength = nil, nil end
         b:Show()

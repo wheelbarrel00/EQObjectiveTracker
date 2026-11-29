@@ -5,6 +5,23 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.27.0] - 2026-11-29
+
+### New Features
+
+- Presets give the tracker a finished look in one click. Pick one from the new Presets list on the General tab's Profiles card and press Apply. Forever looks like WoW Forever's own quest tracker, with level prefixes, difficulty colors and (Elite). Modern looks like the retail quest tracker. Class Color puts your class color on headers, titles and counts, with zone headers. Minimum shows the least on screen, the next objective of each quest with short tags. Loaded turns every option on, To-Do Mode included, showing all your quests. Old Default is the look the tracker had before this update. Each one makes a new profile named after it and keeps your position, size, sort, filters, clicks and sounds, while the rest of the look and layout follows the preset, Tracker Growth, zone headers and the zone bar included. Applying one reloads the interface, and a name that is already taken asks before that profile is replaced. Applying Loaded also opens the quests you folded by hand on that character. Requested by Rhinoplasty.
+- The tracker has a new default look, the Forever preset's, so a new install looks almost exactly like WoW Forever's own quest tracker, in the game's own font.
+
+### Improvements
+
+- Quest item buttons now sit at the right end of their quest's row, as in the game's own tracker, so every quest's icon and title line up down the tracker.
+- Use title color for completed quests now works with Quest Title Color set to By difficulty, so a finished quest keeps its difficulty color, as WoW Forever's own tracker draws it. Untick the box to keep finished quests green.
+- For addon authors: a new `BlizzardTrackerReason` call on the public API says why the game's own quest tracker is in use this session, Use Blizzard's quest tracker or the Gamepad UI box, so a companion addon can show which.
+
+### Notes
+
+- If you changed how your tracker looks, its look does not change with this update. If you never did, it now has the new default look. Either way, the Old Default preset on the Profiles card brings back the look from before this update, and an export string made before this update imports with the look it had. Everything Quests uses this tracker, so its players see the new look too.
+
 ## [2.26.2] - 2026-11-28
 
 ### Bug Fixes

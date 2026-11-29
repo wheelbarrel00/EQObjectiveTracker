@@ -323,6 +323,12 @@ function API:UsesBlizzardTracker()
     return ns:UsesBlizzardTracker()
 end
 
+-- Why this session runs Blizzard's tracker: "setting", "gamepad" (the Gamepad UI box), or nil when it does not.
+-- Fixed at login like UsesBlizzardTracker, so Everything Quests can show the Gamepad UI case on its mirrored box.
+function API:BlizzardTrackerReason()
+    return ns._blizzardTrackerWhy
+end
+
 function API:GetBlizzardTrackerSetting()
     local gen = ns:GetModule("DB"):General()
     return (gen and gen.useBlizzardTracker == true) and true or false

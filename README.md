@@ -205,7 +205,7 @@ every game version from the keyboard.
   the default tracker draws them with the objective's own text on the line above the bar. Quest
   rows and scenario criteria each have their own switch, and the bar's texture, fill color,
   background, border and height are all yours to set
-- **Quest items**, as a button on the row of any quest that carries one
+- **Quest items**, as a button at the right end of the row of any quest that carries one
 - **Quest types after the title** in the game's own words, such as (Dungeon), (Raid), (Delve) or
   (PvP), with Daily or Weekly joined in the same brackets, as (Dungeon, Daily). On WoW Forever,
   Classic Era and TBC Anniversary it is on, as WoW Forever's own tracker shows it, with (Elite) there
@@ -419,9 +419,10 @@ or in Original Style, the way the game's own tracker colors them on your version
 objective text, a count like 0/5 as it goes from none done to in progress, half done, mostly done
 and done, finished
 objectives, the title of a finished quest and the NEW tag on quests you accepted in the last hour
-can each be given their own color as well. A Class button beside almost every color, from the
-tracker's background to the scroll bar, makes that color follow your class color instead, at the
-opacity you picked. Section headers can also stay at the top of
+can each be given their own color as well. Under By difficulty a finished quest keeps its difficulty
+color while Use title color for completed quests is ticked. A Class button beside almost every color,
+from the tracker's background to the scroll bar, makes that color follow your class color instead, at
+the opacity you picked. Section headers can also stay at the top of
 the list while you scroll through their section, and with zone headers on, the header of the zone
 you are scrolled into stays just under them, so you can always see where you are.
 
@@ -450,6 +451,15 @@ game version or a friend as a string you copy and paste. Import makes a new prof
 (it asks before overwriting one with the same name) and reloads the interface. The string carries
 the profile's settings, the tracker's position and size included, but not each character's pins,
 folded quests or hidden zones, and not which quest trackers run.
+
+Presets, on the same card, give the tracker a finished look in one click. Pick one and press Apply.
+Forever looks like WoW Forever's own quest tracker and has been the default look since 2.27.0, Modern looks
+like the retail quest tracker, Class Color puts your class color on headers, titles and counts with
+zone headers, Minimum shows the least on screen, Loaded turns every option on, To-Do Mode included,
+and Old Default is the look the tracker had before 2.27.0. Each one makes a new profile named after it
+and keeps your position, size, sort, filters, clicks and sounds. The rest of the look and layout follows
+the preset, Tracker Growth, zone headers and the zone bar included. Loaded also opens the quests you folded by hand on the character
+that applies it. A tracker whose look you had changed kept that look when the default changed in 2.27.0.
 
 ## Translations
 

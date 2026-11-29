@@ -84,13 +84,16 @@ DB.defaults = {
             compactOneLine       = true,
             simplifyGroups       = {},
 
-            font               = "GothamXNarrow Black",
-            fontSize           = 15,
-            fontOutline        = "OUTLINE",
+            -- Since 2.27.0 the defaults draw the Forever preset's look, all but its Finished Objective Color and,
+            -- on retail, its type tags. Core/Presets.lua keeps the old look as Old Default, and Core/Migrate.lua's
+            -- split keeps it for every profile that changed its look before.
+            font               = "WoW Default (Friz Quadrata)",
+            fontSize           = 13.5,
+            fontOutline        = "",
             titleSizeDelta     = 0,
-            textShadow         = false,
+            textShadow         = true,
             textShadowColor    = { r = 0, g = 0, b = 0, a = 1 },
-            textShadowStrength = 2,
+            textShadowStrength = 1,
 
             scenarioBanner             = true,
             scenarioTextShadow         = true,
@@ -103,9 +106,9 @@ DB.defaults = {
             scenarioTitleColor         = { r = 0.93, g = 0.32, b = 0.10, a = 1 },
             scenarioTitleSizeDelta     = 4,
 
-            blockSpacing         = 2,
-            lineSpacing          = 0,
-            headerSpacing        = 0,
+            blockSpacing         = 4.5,
+            lineSpacing          = 4,
+            headerSpacing        = 3,
 
             blockLayout          = "classic",
             cardColor            = { r = 0.09, g = 0.10, b = 0.12, a = 0.73 },
@@ -126,16 +129,18 @@ DB.defaults = {
             borderColor        = { r = 0.635, g = 0.000, b = 0.039, a = 1 },
             borderSize         = 1,
 
-            headerColor        = { r = 0.93, g = 0.32, b = 0.10, a = 1 },
-            headerDividerColor = { r = 0.92, g = 0.72, b = 0.02, a = 0.85 },
-            headerSizeDelta    = 4,
+            headerColor        = { r = 0.9215686321258545, g = 0.7215686440467835, b = 0.01960784383118153, a = 1 },
+            headerDividerColor = { r = 0.2274509817361832, g = 0.1725490242242813, b = 0.05882352963089943,
+                                   a = 0.9756945967674255 },
+            headerSizeDelta    = 5,
             headerColorUseClass = false,
 
-            headerBar            = false,
-            headerBarColor       = { r = 0.80, g = 0.60, b = 0.20, a = 0.85 },
-            headerBarHeight      = 22,
+            headerBar            = true,
+            headerBarColor       = { r = 0.2627451121807098, g = 0.196078434586525, b = 0.06666667014360428,
+                                     a = 0.3854165375232697 },
+            headerBarHeight      = 20,
             headerBarStyle       = 1,
-            headerBarSoftEdges   = false,
+            headerBarSoftEdges   = true,
             headerBarSoftEdgeStrength = 10,
 
             zoneHeaders             = false,
@@ -154,7 +159,7 @@ DB.defaults = {
             scrollBarBg          = true,
             scrollBarBgColor     = { r = 0.60, g = 0.60, b = 0.65, a = 0.25 },
             scrollBarTexture     = "",
-            hideScrollBar        = false,
+            hideScrollBar        = true,
             skinScrollBar        = false,
             scrollBarThumbColor  = { r = 0.60, g = 0.60, b = 0.65, a = 0.90 },
             scrollBarThumbWidth  = 8,
@@ -182,7 +187,7 @@ DB.defaults = {
             showNemesisGroups    = true,
             showQuestTotal       = true,
             stickySectionHeaders = true,
-            showLevelInTracker   = false,
+            showLevelInTracker   = true,
             -- No showQuestTypeTag: an AceDB default would answer every unset read, and unset reads each
             -- client's own default through the quests provider (off on retail).
             showQuestID          = false,
@@ -207,16 +212,17 @@ DB.defaults = {
             colorByDifficulty     = true,
             titleColorUseClass    = false,
             overrideCompleteGreen = true,
+            -- A new key, so a true default reverts nobody. Under By difficulty it keeps a finished quest in its color.
+            difficultyFinishedColor = true,
             -- Left unset on purpose: Util.TitleColorMode reads a set override as Custom color, and
             -- Clear stores nil, which an AceDB default would read back over.
             titleColorOverride    = nil,
-            -- The objective text and its X/Y count. Each default is the color it always had, the
-            -- count's written in 255ths so it rounds back to the very same hex.
-            objectiveColor     = { r = 0.85, g = 0.85, b = 0.85 },
-            countColorNone     = { r = 1, g = 80 / 255, b = 80 / 255 },
-            countColorPartial  = { r = 238 / 255, g = 170 / 255, b = 0 },
-            countColorDone     = { r = 68 / 255, g = 1, b = 68 / 255 },
-            newTagColor        = { r = 107 / 255, g = 175 / 255, b = 1 },
+            -- The objective text, its X/Y count and the NEW tag, in the Forever preset's grays and red.
+            objectiveColor     = { r = 0.7921568751335144, g = 0.7921568751335144, b = 0.7921568751335144, a = 1 },
+            countColorNone     = { r = 0.7921568751335144, g = 0.7921568751335144, b = 0.7921568751335144, a = 1 },
+            countColorPartial  = { r = 0.7921568751335144, g = 0.7921568751335144, b = 0.7921568751335144, a = 1 },
+            countColorDone     = { r = 0.6549019813537598, g = 0.6549019813537598, b = 0.6549019813537598, a = 1 },
+            newTagColor        = { r = 1, g = 0.1647058874368668, b = 0.1764705926179886, a = 1 },
             -- finishedObjectiveColor is left unset: a finished line then takes the title color when
             -- Use title color for completed quests is on and the mode gives one, else the done color.
             -- finishedQuestColor is unset for the same reason, so a finished title keeps its old rules.
@@ -336,6 +342,8 @@ DB.defaults = {
         trackedWorldQuests = {},
     },
     global = {
+        -- lookSplit, 2.27.0's mark that the split ran, is an absence flag and gets no default. Resets keep it as they
+        -- keep schemaVersion: a second split would lay the old look over profiles saved against the new defaults.
         schemaVersion       = 1,
         optionsWindowScale  = 1.0,
         -- What's New's markers whatsNewSeen, whatsNewAnnounced and whatsNewIntroShown are absence flags and get no
@@ -350,7 +358,7 @@ local APPEARANCE_KEYS = {
     "scenarioBanner", "scenarioTextShadow", "scenarioTextShadowColor", "scenarioTextShadowStrength",
     "scenarioTextAlign", "scenarioTextSizeDelta", "scenarioFontSize",
     "scenarioTitleColor", "scenarioTitleSizeDelta",
-    "titleColorOverride", "overrideCompleteGreen", "headerColor",
+    "titleColorOverride", "overrideCompleteGreen", "difficultyFinishedColor", "headerColor",
     "headerDividerColor", "headerSizeDelta",
     "titleColorUseClass", "headerColorUseClass",
     -- Both, or a reset could land on Gold: the mode is read off colorByDifficulty while unset.
@@ -376,7 +384,7 @@ local APPEARANCE_KEYS = {
     "scrollBarThumbColor", "scrollBarThumbWidth", "hideScrollArrows", "scrollBarWidth",
     -- showZoneProgressBar and zoneProgressLocation belong on this tab but must NOT be here:
     -- they default to off and floating, so clearing them switches a configured bar off and
-    -- undocks it. hideScrollBar defaults to false, so clearing it restores the bar.
+    -- undocks it. hideScrollBar is cleared too, which gives the default look's hidden bar.
     "hideScrollBar",
     -- Same test as hideScrollBar rather than the zone bar's: all three default to ON, so
     -- clearing re-enables the bars instead of switching a configured one off.
@@ -445,7 +453,7 @@ function DB:ResetAll()
         -- off, and Commands recreates the tables on the next use.
         g.safeMode, g.disabledModules, g.disabledProviders = nil, nil, nil
         g.enabledModules, g.enabledProviders               = nil, nil
-        -- The read markers stay, as schemaVersion does, or a reset would show every release since 2.14.0 again.
+        -- The read markers stay, as schemaVersion and lookSplit do, or a reset would show every release since 2.14.0 again.
         g.whatsNewMode          = self.defaults.global.whatsNewMode
         g.whatsNewModeBeforeOff = nil
     end
@@ -481,10 +489,12 @@ function DB:OnInitialize()
         self.defaults.profile.tracker.showOnlyWatched = false
     end
 
+    local Migrate = ns:GetModule("Migrate")
+    if Migrate and Migrate.SplitLook then Migrate:SplitLook(_G.EQObjectiveTrackerDB) end
+
     self.db = LibStub("AceDB-3.0"):New("EQObjectiveTrackerDB", self.defaults, true)
     ns.db = self.db
 
-    local Migrate = ns:GetModule("Migrate")
     if Migrate and Migrate.Run then Migrate:Run(self.db, freshInstall) end
 
     -- Latched for the session. Suppressing Blizzard's tracker cannot be undone live, so a change
