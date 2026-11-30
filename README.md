@@ -180,7 +180,11 @@ every game version from the keyboard.
   color-coded countdown, and the same Find Group button and menu item where the game allows
   one. Every world quest in your current zone is listed, not only the ones you have tracked,
   which you can turn off. Pick one on the world map and it stays on the tracker wherever you
-  go, for as long as it is the quest you are following
+  go, for as long as it is the quest you are following. With Keep world quests you have started
+  ticked (off by default), a world quest you make progress on is tracked for you, so it stays
+  listed with its progress after you leave its area until it is done, it expires or you untrack
+  it. The World Quests filter and the World Quests section box are one switch, so ticking either
+  one brings world quests back
 - **Bonus objectives**, in a section of their own the way the default tracker gives them one.
   They appear when you walk into one and go away when you leave, and they have their own
   filter, so you can turn them off without touching world quests
@@ -313,7 +317,8 @@ change them. A quest shows while its type box and both of its pairs' boxes are t
 Quests outside instances leaves only your dungeon, raid and delve quests, whatever their type. The
 Filters card has the same boxes. Untick a zone to hide its quests until you tick it again or its
 last quest leaves your log. The Hide zones button on the Filters card opens the same list of zones.
-The funnel turns gold while any of them is set to hide quests. While To-Do Mode is on, the list
+The funnel turns gold while any of them is set to hide quests, or while the World Quests section
+box is unticked. While To-Do Mode is on, the list
 leaves out the current-zone line and the Unfinished and Finished pair, and those no longer turn the
 funnel gold, since the mode decides which quests are in your zone and which are finished.
 On retail, Show section tabs on the Section Order card splits the tracker into up

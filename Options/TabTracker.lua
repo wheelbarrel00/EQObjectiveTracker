@@ -39,9 +39,10 @@ local FILTER_ORDER = {
 -- The tracker's filter button offers the same rows in the same order.
 Options.FILTER_ORDER = FILTER_ORDER
 
--- Most of these say what they are in the label. Scheduled is the one nothing in the game
--- names out loud, so the generic line below leaves the player guessing.
+-- A box gets its own tip when its label is not enough: Scheduled is named nowhere in the game, World
+-- Quests shares its switch with the section box, and the pairs say how they combine with the types.
 local FILTER_TIPS = {
+    showWorld = L["Shows world quests. The World Quests section box on the Tracker Visibility card is the same switch, so ticking either one brings them back."],
     showScheduled = L["Quests the game resets on its own schedule rather than daily or weekly. Special Assignments and some meta quests are what you will see here."],
     showInstance = L["Shows your dungeon, raid and delve quests, as long as their type's box is ticked too. A pinned quest always shows."],
     showOutsideInstance = L["Shows your other quests, as long as their type's box is ticked too. Untick it to see only your dungeon, raid and delve quests. A pinned quest always shows."],
@@ -93,8 +94,9 @@ local function rowSetting(key, defaultOn)
 end
 
 local function filterSetting(key)
-    return function() return DB().filters[key] ~= false end,
-           function(v) DB().filters[key] = v; render() end
+    local Filter = ns:GetModule("Filter")
+    return function() return Filter:Shows(DB(), key) end,
+           function(v) Filter:SetShows(DB(), key, v); render() end
 end
 
 -- The Filters card's Reset button and the tracker's filter button both reset through this.
@@ -104,7 +106,7 @@ function Options:ResetFilters()
     local f = DB().filters
     local Filter = ns:GetModule("Filter")
     for _, run in ipairs({ Filter.CATEGORIES, Filter.PLACE, Filter.PROGRESS }) do
-        for i = 1, #run do f[run[i].key] = true end
+        for i = 1, #run do Filter:SetShows(DB(), run[i].key, true) end
     end
     f.onlyCurrentZone = false
     f.campaignAnyZone = false
@@ -369,17 +371,29 @@ Options:RegisterTab({
         end
 
         local filterBoxes = {}
+        -- The World Quests filter and section box sit on this one tab, so a change to either repaints the other in place.
+        local worldPair = {}
+        local function syncWorldPair()
+            local on = Filter:Shows(DB(), "showWorld")
+            if worldPair.filter then worldPair.filter:SetChecked(on) end
+            if worldPair.section then worldPair.section:SetChecked(on) end
+        end
         for _, key in ipairs(FILTER_ORDER) do
             local c = byKey[key]
             -- No loaded provider can produce this category, so the toggle would be dead
             if c and ((not c.tag) or Registry:HasTag(c.tag)) then
                 local get, set = filterSetting(key)
+                if Filter.PAIRED[key] then
+                    local write = set
+                    set = function(v) write(v) syncWorldPair() end
+                end
                 -- Not interpolated with the label: every label already ends in a noun, so
                 -- the old form read "Show or hide world quests entries in the tracker."
                 local cb = self:CreateCheckbox(content, c.label, get, set,
                     FILTER_TIPS[key] or L["Show or hide this category of entry in the tracker."])
                 filters:Add(cb)
                 filterBoxes[#filterBoxes + 1] = { key = key, cb = cb }
+                if Filter.PAIRED[key] then worldPair.filter = cb end
             end
         end
 
@@ -423,20 +437,24 @@ Options:RegisterTab({
         local resetFilters = self:CreateButton(content, L["Reset filters to defaults"], nil,
             function()
                 Options:ResetFilters()
-                local f = DB().filters
                 -- Re-checked in place rather than by reloading the tab: these boxes only
                 -- read their getter on build and on a tab view.
                 zoneOnly:SetChecked(false)
                 if campaignZone then campaignZone:SetChecked(false) end
                 for _, e in ipairs(filterBoxes) do
-                    e.cb:SetChecked(f[e.key] ~= false)
+                    e.cb:SetChecked(Filter:Shows(DB(), e.key))
                 end
+                syncWorldPair()
                 render()
             end,
-            -- Without the campaign box the tooltip must not name it.
-            campaignZone
-                and L["Turns every category filter back on, along with the four boxes under them, clears the current-zone filter, turns off Always show campaign quests and shows every zone again. Nothing else on this tab is changed."]
-                or L["Turns every category filter back on, along with the four boxes under them, clears the current-zone filter and shows every zone again. Nothing else on this tab is changed."])
+            -- Each names only the boxes this client builds.
+            Registry:HasTag("worldquest")
+                and (campaignZone
+                    and L["Turns every category filter back on, along with the four boxes under them, shows the World Quests section again, clears the current-zone filter, turns off Always show campaign quests and shows every zone again. Nothing else on this tab is changed."]
+                    or L["Turns every category filter back on, along with the four boxes under them, shows the World Quests section again, clears the current-zone filter and shows every zone again. Nothing else on this tab is changed."])
+                or (campaignZone
+                    and L["Turns every category filter back on, along with the four boxes under them, clears the current-zone filter, turns off Always show campaign quests and shows every zone again. Nothing else on this tab is changed."]
+                    or L["Turns every category filter back on, along with the four boxes under them, clears the current-zone filter and shows every zone again. Nothing else on this tab is changed."]))
         -- The last row of the card, after whichever filter ends the run.
         filters:Add(resetFilters)
 
@@ -455,15 +473,20 @@ Options:RegisterTab({
         for _, row in ipairs(VISIBILITY_ROWS) do
             local id = row.id
             if liveSections[id] then
+                local paired = Filter.PAIRED_BY_GROUP[id] ~= nil
                 -- The box SHOWS the section, so the tooltip has to describe unchecking it.
-                visibility:Add(self:CreateCheckbox(content, row.label,
+                local box = self:CreateCheckbox(content, row.label,
                     function() return not Sections:IsHidden(id) end,
                     function(v)
                         Sections:SetHidden(id, not v)
+                        if paired then syncWorldPair() end
                         render()
                         if content._renderOrderRows then content._renderOrderRows() end
                     end,
-                    L["Uncheck to hide this section from the tracker even while it has entries."]))
+                    paired and L["Uncheck to hide this section from the tracker even while it has entries. The World Quests filter is the same switch, so ticking either one brings world quests back."]
+                        or L["Uncheck to hide this section from the tracker even while it has entries."])
+                visibility:Add(box)
+                if paired then worldPair.section = box end
             end
         end
 
@@ -478,6 +501,12 @@ Options:RegisterTab({
             visibility:Add(autoWQ)
             self:AttachTooltip(autoWQ, L["Auto-list current-zone world quests"],
                 L["Lists every WQ in your zone without tracking each."])
+
+            local keepWQ = self:CreateCheckbox(content, L["Keep world quests you have started"],
+                trackerSetting("keepStartedWorldQuests"))
+            visibility:Add(keepWQ)
+            self:AttachTooltip(keepWQ, L["Keep world quests you have started"],
+                L["When a world quest's progress goes up while you are in its area, it is tracked for you, so it stays on your tracker after you leave until it is done, it expires or you untrack it. If you untrack one, it is not tracked again until you reload or log in."])
 
             -- The two sliders are mutually exclusive - UI/Tracker.lua reads the fixed height or
             -- the fraction, never both, and neither while World Quests are drawn alone - so the

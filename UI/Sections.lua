@@ -114,13 +114,22 @@ end
 function Sections:IsHidden(groupID)
     local DB  = ns:GetModule("DB")
     local cfg = DB and DB:Tracker()
-    return (cfg and cfg.sectionsHidden and cfg.sectionsHidden[groupID]) and true or false
+    if cfg and cfg.sectionsHidden and cfg.sectionsHidden[groupID] then return true end
+    local Filter = ns:GetModule("Filter")
+    local key = Filter and Filter.PAIRED_BY_GROUP[groupID]
+    return (key and cfg and cfg.filters and cfg.filters[key] == false) and true or false
 end
 
 function Sections:SetHidden(groupID, hidden)
     local DB  = ns:GetModule("DB")
     local cfg = DB and DB:Tracker()
     if not cfg then return end
+    local Filter = ns:GetModule("Filter")
+    local key = Filter and Filter.PAIRED_BY_GROUP[groupID]
+    if key then
+        Filter:SetShows(cfg, key, not hidden)
+        return
+    end
     cfg.sectionsHidden = cfg.sectionsHidden or {}
     cfg.sectionsHidden[groupID] = hidden or nil
 end

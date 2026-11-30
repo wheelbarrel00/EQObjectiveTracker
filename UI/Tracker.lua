@@ -259,7 +259,7 @@ function Tracker:FilterActive()
     if Filter and Filter:HiddenZoneCount() > 0 then return true end
     if not (Filter and Registry) then return false end
     for _, c in ipairs(Filter.CATEGORIES) do
-        if f[c.key] == false and ((not c.tag) or Registry:HasTag(c.tag)) then return true end
+        if not Filter:Shows(cfg, c.key) and ((not c.tag) or Registry:HasTag(c.tag)) then return true end
     end
     if Filter.PLACE and Filter:OffersPlace(Registry) then
         for _, c in ipairs(Filter.PLACE) do
@@ -308,8 +308,8 @@ local function filterMenuItems(owner)
         Options:RefreshIfShown("tracker")
     end
     local function check(c)
-        return { kind = "check", text = c.label, checked = f[c.key] ~= false,
-                 onClick = function(on) f[c.key] = on; changed() end }
+        return { kind = "check", text = c.label, checked = Filter:Shows(cfg, c.key),
+                 onClick = function(on) Filter:SetShows(cfg, c.key, on); changed() end }
     end
     local items = { { kind = "title", text = L["Filters"] } }
     -- Left out while To-Do Mode decides the zone and progress, since the menu has no dimmed row.
@@ -332,7 +332,7 @@ local function filterMenuItems(owner)
     end
     -- A category the client never offers is left unwritten, as its box was never shown.
     local function setAll(on)
-        for _, key in ipairs(offered) do f[key] = on end
+        for _, key in ipairs(offered) do Filter:SetShows(cfg, key, on) end
         changed()
         local again = filterMenuItems(owner)
         if Options.ui.RefreshMenu then Options.ui:RefreshMenu(again) else Options.ui:ShowMenu(again, owner) end

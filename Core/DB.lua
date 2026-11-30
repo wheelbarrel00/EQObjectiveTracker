@@ -327,6 +327,7 @@ DB.defaults = {
             },
 
             autoListZoneWorldQuests      = true,
+            keepStartedWorldQuests       = false,
             worldQuestsPosition          = "bottom",
             worldQuestsPinnedMaxFraction = 0.40,
             worldQuestsHeightOverride    = false,

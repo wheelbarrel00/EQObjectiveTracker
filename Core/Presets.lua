@@ -63,7 +63,7 @@ Presets.KEPT_KEYS = {
     "scenarioBonusHUD.locked", "todoColorUnfinished", "todoColorReady", "todoColorHere", "todoColorAll",
     "todoMode", "todoShowNames", "todoShowUnfinished", "todoShowReady", "todoShowHere", "todoShowAll",
     "todoCountSizeDelta",
-    "autoListZoneWorldQuests", "worldQuestsPosition", "worldQuestsPinnedMaxFraction", "worldQuestsHeightOverride",
+    "autoListZoneWorldQuests", "keepStartedWorldQuests", "worldQuestsPosition", "worldQuestsPinnedMaxFraction", "worldQuestsHeightOverride",
     "worldQuestsHeight",
 }
 

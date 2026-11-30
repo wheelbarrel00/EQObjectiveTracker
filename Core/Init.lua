@@ -2,7 +2,7 @@ local addonName, ns = ...
 
 _G.EQObjectiveTracker = ns
 ns.NAME    = addonName
-ns.VERSION = "2.27.0"
+ns.VERSION = "2.28.0"
 
 ns.modules     = {}
 ns.moduleOrder = {}
@@ -78,13 +78,15 @@ local NEVER_SKIP = {
 -- bar, the flight map, the options window, What's New, AutoTrack, which keeps Classic's own set
 -- current for the way back, Fold, which forgets the folds of quests that left the log, Filter, which
 -- only notes the quests that left it, LogCount, which only marks its count stale, and the Gamepad UI's
--- questions and quest item key, which work with Blizzard's tracker.
+-- questions and quest item key, which work with Blizzard's tracker. WorldQuestKeep goes too, since the
+-- options never build its box then and a saved tick would keep adding watches nobody can turn off.
 -- Tracker is in NEVER_SKIP and stands down in its own OnEnable.
 local STAND_DOWN = {
     Blizzard = true, QuestLogChecks = true, QuestieCoexist = true, EllesmereCoexist = true,
     ScenarioBonus = true, ScenarioBonusHUD = true, ScenarioSpells = true,
     Widgets = true, WidgetBlock = true, Visibility = true,
     SuperTrackPersist = true, WatchPersist = true,
+    WorldQuestKeep = true,
 }
 
 -- Latched by DB:OnInitialize, so it reads false until then and never changes mid-session.

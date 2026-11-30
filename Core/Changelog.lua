@@ -9,6 +9,17 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.28.0", date = "2026-11-29",
+        sections = {
+            { head = "New Features", items = {
+                "Keep world quests you have started, a new box on the Tracker tab's Tracker Visibility card, off by default. With it on, the first time a world quest's progress goes up while you are in its area, it is tracked for you, so it stays on the tracker after you leave the area, with its progress showing, until it is done, it expires or you untrack it. A world quest you untrack is not tracked again until you reload or log in, and one that gains progress during a fight is tracked once the fight ends. Requested by RubioTwitch.",
+            } },
+            { head = "Improvements", items = {
+                "The World Quests filter and the World Quests section box on the Tracker tab are now one switch. Before, turning either one off hid world quests and the other could not bring them back. Now both always show the same state, ticking either one brings world quests back, Reset filters to defaults shows the section again, and the filter button on the tracker turns gold while world quests are hidden from either place. Reported by RubioTwitch.",
+            } },
+        },
+    },
+    {
         version = "2.27.0", date = "2026-11-29",
         sections = {
             { head = "New Features", items = {
@@ -358,27 +369,6 @@ ns.Changelog = {
             { head = "Improvements", items = {
                 "Bar Style and Soft edges on the Section Headers card now shape the zone header bars too, the Dungeons header included, so every header bar can share one look. Each kind of bar keeps its own switch and color, and a zone bar still fills its own header.",
                 "The settings search now also finds the colors that sit at the end of a checkbox's row, such as Shadow Color beside Text Shadow and Thumb Color beside Solid color thumb, and lists each one right after its row.",
-            } },
-        },
-    },
-    {
-        version = "2.6.0", date = "2026-10-17",
-        sections = {
-            { head = "Bug Fixes", items = {
-                "On retail and WoW Forever, dragging the opacity bar in a color picker now changes the color as you drag. Before, the new opacity applied only when you pressed Okay. Cancel still puts back the color you started with, and Classic Era and TBC Anniversary already worked this way.",
-                "The settings window's scroll bar no longer jumps to the far end when you press its thumb. The thumb now stays under the cursor from wherever you grab it, so dragging moves the list the way you drag.",
-                "On WoW Forever, Show only quests in current zone no longer hides the quests listed under the zone you are in, and Current zone first brings that zone's header to the top. A quest whose quest log heading names your zone now counts as in it, as on Classic Era and TBC Anniversary, as well as a quest whose map marker is there.",
-            } },
-            { head = "New Features", items = {
-                "Timed quests count down on retail and WoW Forever, on the quest's row and in its tooltip, as they already did on Classic Era and TBC Anniversary. The game's own tracker drew that timer, so it went missing along with that tracker. The last minute counts down in seconds, and /eqot timer test puts a two-minute sample on one of your quests so you can see it without finding a timed quest. Reported by frkstram.",
-                "Two new boxes under Show event and scenario widgets on the Tracker tab, both on by default, put a delve's lives and its nemesis groups on the tier's row, each with the game's own icon and tooltip. The lives turn orange at 2 and red at 1, and the nemesis count shows how many groups of the nemesis's minions have been killed, as the bonus objectives HUD counts them, with a check mark once all of them are dead. Both start at Tier 4, on retail. Requested by Tyrial.",
-                "A search field at the top of the settings window's sidebar finds any setting as you type. Each match shows where it lives, such as Tracker > Quest Row Details, and clicking it, or pressing Enter for the first one, opens that tab, scrolls to the setting and flashes it. It searches setting names, card titles and tab names as your game's language shows them.",
-            } },
-            { head = "Improvements", items = {
-                "The Tracker tab's long Options card is now five cards, so each option is easier to find: Quest Row Details for what each quest's row shows, Headers and Buttons, Clicking and Focus, Scenarios and Popups, and Sounds. Every option keeps its setting, the cards above them are unchanged, and the new card titles are translated in every language.",
-                "With section tabs on, a Quest Discovered or Quest Complete box now shows on every tab, not only on the tab holding its section. On another tab the section's header is drawn in its usual place with just the box under it, its count reading the boxes alone. /eqot popup test draws a sample Quest Discovered box, which does nothing when clicked, so you can see where the boxes land.",
-                "The boxes that hand you a link to copy, from Search on Wowhead, the Discord button and the About tab's links, can no longer be typed in, so a stray key cannot change the link before you press Ctrl+C.",
-                "Show section tabs is no longer offered on WoW Forever, where only the quests section ever fills, as on Classic Era and TBC Anniversary. A Forever profile that had tabs on shows one list again, and the tab each section was given stays saved.",
             } },
         },
     },

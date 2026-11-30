@@ -28,6 +28,32 @@ Filter.PROGRESS = {
 }
 Filter.INSTANCE_TAGS = { "dungeon", "raid", "delve" }
 
+-- One switch shown in two places: either key off hides the rows, so each box reads both and writes both,
+-- or a box ticked while the other key is off would bring nothing back.
+Filter.PAIRED          = { showWorld = "worldquests" }
+Filter.PAIRED_BY_GROUP = { worldquests = "showWorld" }
+
+function Filter:Shows(cfg, key)
+    if not cfg then return true end
+    if cfg.filters and cfg.filters[key] == false then return false end
+    local group = self.PAIRED[key]
+    return not (group and cfg.sectionsHidden and cfg.sectionsHidden[group])
+end
+
+function Filter:SetShows(cfg, key, on)
+    if not cfg then return end
+    cfg.filters = cfg.filters or {}
+    cfg.filters[key] = on and true or false
+    local group = self.PAIRED[key]
+    if not group then return end
+    if on then
+        if cfg.sectionsHidden then cfg.sectionsHidden[group] = nil end
+        return
+    end
+    cfg.sectionsHidden = cfg.sectionsHidden or {}
+    cfg.sectionsHidden[group] = true
+end
+
 -- Feed reports "filtered N" and could never say why, which has cost a misdiagnosis: a stale
 -- isTracked and an active zone filter look identical from that number. One integer bump per
 -- rejected entry, so it stays on in release.
@@ -207,7 +233,7 @@ function Filter:FiltersLine()
     for _, run in ipairs({ self.CATEGORIES, self.PLACE, self.PROGRESS }) do
         for i = 1, #run do
             local key = run[i].key
-            cats[#cats + 1] = ("%s=%s"):format(key, tostring((f and f[key]) ~= false))
+            cats[#cats + 1] = ("%s=%s"):format(key, tostring(self:Shows(cfg, key)))
         end
     end
 

@@ -5,6 +5,16 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.0] - 2026-11-29
+
+### New Features
+
+- Keep world quests you have started, a new box on the Tracker tab's Tracker Visibility card, off by default. With it on, the first time a world quest's progress goes up while you are in its area, it is tracked for you, so it stays on the tracker after you leave the area, with its progress showing, until it is done, it expires or you untrack it. A world quest you untrack is not tracked again until you reload or log in, and one that gains progress during a fight is tracked once the fight ends. Requested by RubioTwitch.
+
+### Improvements
+
+- The World Quests filter and the World Quests section box on the Tracker tab are now one switch. Before, turning either one off hid world quests and the other could not bring them back. Now both always show the same state, ticking either one brings world quests back, Reset filters to defaults shows the section again, and the filter button on the tracker turns gold while world quests are hidden from either place. Reported by RubioTwitch.
+
 ## [2.27.0] - 2026-11-29
 
 ### New Features

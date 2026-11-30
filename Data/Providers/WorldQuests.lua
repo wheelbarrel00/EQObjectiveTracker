@@ -583,8 +583,8 @@ end
 
 function WorldQuests:OnEntryMenuSelect(entryID, itemID)
     if itemID == "track" then
-        -- Manual, not the proximity auto-watch: only a manual watch is mirrored into the
-        -- saved list, so an automatic one would not survive a reload.
+        -- Manual: only a manual watch is mirrored into the saved list, so an automatic one
+        -- would not survive a reload.
         if ns.Has.WorldQuestWatchAdd then
             -- Literal 1 from Data/WatchPersist.lua: a nil type IS the automatic watch refused above.
             local manual = (Enum and Enum.QuestWatchType and Enum.QuestWatchType.Manual) or 1

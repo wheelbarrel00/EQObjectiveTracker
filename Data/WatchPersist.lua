@@ -10,12 +10,13 @@ local RESTORE_RETRIES = 5
 -- Untrack directly. EQOT is tracker-only and has no map UI to hook, so it mirrors
 -- Blizzard's watch list instead of intercepting it.
 --
--- Only MANUAL watches are stored. Walking near a world quest auto-watches it, and
--- persisting that would permanently pin every quest the player ever ran past.
+-- Only MANUAL watches are stored, since the game drops an automatic one once another quest is
+-- followed. On Midnight, entering a world quest's area added no watch at all (measured 2026-11-29).
 local restored       = false
 local restoreArmed   = false
 local restoreTries   = 0
 local restorePending = nil
+local expired        = {}
 
 local function getList()
     local DB   = ns:GetModule("DB")
@@ -64,14 +65,14 @@ local function restore()
             local live = liveState(questID)
             if live == false then
                 list[questID] = nil
+                expired[questID] = true
             elseif live then
                 -- Automatic is 0, so a nil test reads an auto-watch as restored and the next mirror()
                 -- drops it. A manual add promotes one.
                 if watchType(questID) ~= MANUAL and ns.Has.WorldQuestWatchAdd then
                     C_QuestLog.AddWorldQuestWatch(questID, MANUAL)
-                    -- The add is silently rejected once Blizzard's watch cap is full, which
-                    -- proximity auto-watch can reach before this runs. Retry on a watch that
-                    -- did not land, or mirror() drops the entry at the next watch change.
+                    -- An add can be refused silently. Retry on a watch that did not land, or
+                    -- mirror() drops the entry at the next watch change.
                     if watchType(questID) ~= MANUAL then
                         stillUnknown = stillUnknown or {}
                         stillUnknown[questID] = true
@@ -96,6 +97,13 @@ local function restore()
 
     restoreArmed = false
     restored     = true
+    -- A Manual watch added while the chain ran is saved now rather than at the next watch change. Nothing
+    -- is pruned here, so an entry the chain gave up on waits for that change as before.
+    local watches = C_QuestLog.GetNumWorldQuestWatches() or 0
+    for n = 1, watches do
+        local watched = C_QuestLog.GetQuestIDForWorldQuestWatchIndex(n)
+        if watched and watchType(watched) == MANUAL and not expired[watched] then list[watched] = true end
+    end
     -- Through the provider's own dirty hook rather than the tracker, so this stays
     -- inside the data layer.
     local provider = ns:GetModule("Registry"):Get("worldquests")
