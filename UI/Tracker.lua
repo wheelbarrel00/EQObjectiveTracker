@@ -958,7 +958,7 @@ local function deferRender()
     ns:GetModule("Events"):RunWhenOutOfCombat("eqot.deferredRender", renderWhenSafe)
 end
 
--- Deferred on BOTH positions, though nothing in this region is secure. Render skips
+-- Deferred on BOTH positions, and at Top the region is protected (see collapseRegion). Render skips
 -- scroll:SetSize under the same lock, so growing the region in combat moved half the layout
 -- and left the quest area at its old size, drawing rows past the tracker's bottom edge until
 -- the fight ended. Bottom is the default, so that was the common case.
@@ -1959,11 +1959,13 @@ function Tracker:_RenderPinnedWorldQuests(group, cap, width, cfg)
         escroll:SetPoint("TOPLEFT", region, "TOPLEFT", 0, -band)
     end
 
+    -- At Top the quest list hangs from this region, so once a quest item button exists the game protects it
+    -- (measured on retail). Both positions wait out a fight, and setRegionHeight queues the render.
     local function collapseRegion()
         escroll:Hide()
         if f.eventsScrollBarBG then f.eventsScrollBarBG:Hide() end
         setRegionHeight(region, 1)
-        region:Hide()
+        if not secureLocked() then region:Hide() end
     end
 
     if not group or group.visibleCount == 0 or Sections:IsHidden(PINNED_GROUP)
@@ -1972,7 +1974,13 @@ function Tracker:_RenderPinnedWorldQuests(group, cap, width, cfg)
         return 0, false
     end
 
-    region:Show()
+    if not region:IsShown() then
+        if secureLocked() then
+            deferRender()
+            return 0, false
+        end
+        region:Show()
+    end
 
     local collapsed = Sections:IsCollapsed(PINNED_GROUP)
     local header    = Sections:Acquire(region, PINNED_GROUP)

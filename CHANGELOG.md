@@ -5,6 +5,12 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.1] - 2026-11-30
+
+### Bug Fixes
+
+- World quests appearing on the tracker or leaving it during a fight, with World Quests Position set to Top and once a quest item button had shown up, no longer cause a blocked-action error naming EQ Objective Tracker ('Frame:Show()' or 'Frame:Hide()' in BugSack). Once a quest item, delve or scenario spell button has shown up, the World Quests panel now waits for a fight to end before it appears, at the top or the bottom, and one that empties stays as an empty space until then. Reported by AphelionZero78.
+
 ## [2.28.0] - 2026-11-29
 
 ### New Features
