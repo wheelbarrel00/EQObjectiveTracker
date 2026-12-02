@@ -34,11 +34,12 @@ Presets.OTHER_LIST = {
     "zoneProgressBar.showBackground", "zoneProgressBar.backgroundColor", "zoneProgressBar.font",
     "zoneProgressBar.barTexture", "scenarioBonusHUD.enabled", "scenarioBonusHUD.showBorder",
     "scenarioBonusHUD.showBackground", "scenarioBonusHUD.borderColor", "scenarioBonusHUD.backgroundColor",
-    "showQuestTypeTag", "showZoneTag", "showObjectiveNumbers", "showQuestID", "showQuestXP", "showQuestDistance",
-    "showQuestText", "otherAddonTooltipLines", "showRecentlyAddedTag", "showFoldButtons", "simplifyMode",
-    "hideFinishedObjectives", "autoMinimizeFinished", "showHandInText", "simplifyGroups.achievements",
-    "compactMode", "compactTags", "compactFinished", "compactOneLine", "showQuestTotal", "stickySectionHeaders",
-    "showOptionsIcon", "showSortButton", "showFilterButton", "showLogCount", "buttonSize", "buttonsOnMouseover",
+    "showQuestTypeTag", "showZoneTag", "showObjectiveNumbers", "objectiveCountsRight", "showQuestID", "showQuestXP",
+    "showQuestDistance", "showQuestText", "otherAddonTooltipLines", "showRecentlyAddedTag", "showFoldButtons",
+    "simplifyMode", "hideFinishedObjectives", "autoMinimizeFinished", "showHandInText", "simplifyGroups.achievements",
+    "compactMode", "compactTags", "compactFinished", "compactOneLine", "compactTagColor", "showQuestTotal",
+    "stickySectionHeaders", "showOptionsIcon", "showSortButton", "showFilterButton", "showLogCount", "buttonSize",
+    "buttonsOnMouseover",
 }
 
 -- The player's own: no preset sets them, though Loaded turns To-Do Mode on. Only docs/test_presets.lua reads this list.
@@ -62,7 +63,7 @@ Presets.KEPT_KEYS = {
     "scenarioBonusHUD.relPoint", "scenarioBonusHUD.x", "scenarioBonusHUD.y", "scenarioBonusHUD.scale",
     "scenarioBonusHUD.locked", "todoColorUnfinished", "todoColorReady", "todoColorHere", "todoColorAll",
     "todoMode", "todoShowNames", "todoShowUnfinished", "todoShowReady", "todoShowHere", "todoShowAll",
-    "todoCountSizeDelta",
+    "todoCountSizeDelta", "todoCountsLeft",
     "autoListZoneWorldQuests", "keepStartedWorldQuests", "worldQuestsPosition", "worldQuestsPinnedMaxFraction", "worldQuestsHeightOverride",
     "worldQuestsHeight",
 }
@@ -179,6 +180,7 @@ Presets.BASE = {
     ["showQuestTypeTag"] = UNSET,
     ["showZoneTag"] = false,
     ["showObjectiveNumbers"] = true,
+    ["objectiveCountsRight"] = false,
     ["showQuestID"] = false,
     ["showQuestXP"] = false,
     ["showQuestDistance"] = false,
@@ -195,6 +197,7 @@ Presets.BASE = {
     ["compactTags"] = true,
     ["compactFinished"] = true,
     ["compactOneLine"] = true,
+    ["compactTagColor"] = UNSET,
     ["showQuestTotal"] = true,
     ["stickySectionHeaders"] = true,
     ["showOptionsIcon"] = true,

@@ -5,6 +5,18 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.29.0] - 2026-12-01
+
+### New Features
+
+- Show objective numbers at the end, a new box on the Tracker tab's Quest Row Details card, off by default. It moves each objective's count, such as 0/8, from the start of its line to the end, so the line reads Kobold Vermin slain 0/8 and the counts are easier to read at a glance. It is on retail and WoW Forever only, since Classic Era and TBC Anniversary already write the count at the end. It is dimmed while Show objective progress numbers is off. Requested by Tjuv.
+- Counts at the left edge, a new box on the Tracker tab's To-Do Mode card, on by default. While Show section names is unticked, the counts on the Quests and Campaign headers now start at the header's left edge, where the name was, instead of leaving an empty space in front of them. If you already had Show section names unticked, your counts move to the left with this update. Untick the new box to keep them beside the collapse sign. Requested by Tjuv.
+- Tag Color, a new color on the Compact Mode card beside Short quest tags. It colors the letters and marks in a quest's short tag, such as g3 and !!, and the type word kept after the title when its type has no letter, so they stand apart from the level, which keeps the title's color. Until you pick one, the tag looks as it always has, and Clear puts it back that way. Requested by Tyrial.
+
+### Improvements
+
+- In Compact Mode, a quest the game resets on its own schedule, such as Trailing Xal'atath, now shows the !! mark in its short tag, as a weekly quest does. Requested by Tyrial.
+
 ## [2.28.1] - 2026-11-30
 
 ### Bug Fixes

@@ -5,8 +5,9 @@ local Util       = ns.Util
 local L          = ns.L
 
 local DIM_ALPHA = 0.5
--- Between a count and the slash beside it. The rightmost count keeps the old count's 6 px.
+-- Between a count and the slash beside it.
 local GAP = 2
+-- Beside the collapse sign, the old count's 6 px.
 local EDGE_GAP = 6
 
 -- Core/DB.lua's defaults, for a stored color that lacks a channel.
@@ -74,29 +75,37 @@ local function build(header)
     return t
 end
 
--- Right to left from the collapse sign, a slash before every shown count but the leftmost. Each
--- count's click area reaches halfway over the slash on each side of it and the header's full height, or a
--- click that misses a count lands on the header and collapses the section.
-local function layout(header, t)
+-- Right to left from the collapse sign, or, with left set, left to right from where the faded name starts,
+-- with a slash between shown counts. Each count's click area reaches halfway over the slash on each side of it
+-- and the header's full height, or a click that misses a count lands on the header and collapses the section.
+local function layout(header, t, left)
     local prev, used = nil, 0
     local reach = GAP + math.ceil(t.seps[1]:GetStringWidth() / 2)
-    for i = #t.counts, 1, -1 do
+    local from, to, step, near, far, dir = #t.counts, 1, -1, "RIGHT", "LEFT", -1
+    if left then from, to, step, near, far, dir = 1, #t.counts, 1, "LEFT", "RIGHT", 1 end
+    for i = from, to, step do
         local b = t.counts[i]
         if b:IsShown() then
-            local anchor, gap = header.collapse, EDGE_GAP
+            local anchor, point, gap = header.collapse, far, EDGE_GAP
+            if left then anchor, point, gap = header.text, "LEFT", 0 end
             if prev then
                 used = used + 1
                 local s = t.seps[used]
                 s:ClearAllPoints()
-                s:SetPoint("RIGHT", prev, "LEFT", -GAP, 0)
+                s:SetPoint(near, prev, far, dir * GAP, 0)
                 s:Show()
-                anchor, gap = s, GAP
+                anchor, point, gap = s, far, GAP
             end
             b:SetSize(b.text:GetStringWidth() + 2, b.text:GetStringHeight() + 4)
             b:ClearAllPoints()
-            b:SetPoint("RIGHT", anchor, "LEFT", -gap, 0)
-            b._left, b._right = 0, prev and reach or 0
-            if prev then prev._left = reach end
+            b:SetPoint(near, anchor, point, dir * gap, 0)
+            if left then
+                b._left, b._right = prev and reach or 0, 0
+                if prev then prev._right = reach end
+            else
+                b._left, b._right = 0, prev and reach or 0
+                if prev then prev._left = reach end
+            end
             prev = b
         end
     end
@@ -130,10 +139,12 @@ function TodoCounts:Paint(header, group)
     end
     -- Faded, not hidden: ApplyStyle sizes headers off this string's height, unmeasured on a hidden string.
     -- With no count shown the name stays, or the header would be a blank bar.
-    header.text:SetAlpha((any and cfg and cfg.todoShowNames == false) and 0 or 1)
+    local nameless = any and cfg and cfg.todoShowNames == false
+    header.text:SetAlpha(nameless and 0 or 1)
+    t.left = (nameless and cfg.todoCountsLeft ~= false) and true or false
     -- Styled once when made, or a header's first counts wear the stock font until the next render.
     if made then self:Style(header, cfg) end
-    layout(header, t)
+    layout(header, t, t.left)
 end
 
 function TodoCounts:Clear(header)
@@ -167,5 +178,5 @@ function TodoCounts:Style(header, cfg)
         Media:ApplyFont(s, delta)
         s:SetTextColor(r, g, b)
     end
-    if header._todoGroup then layout(header, t) end
+    if header._todoGroup then layout(header, t, t.left) end
 end

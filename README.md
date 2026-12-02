@@ -223,6 +223,9 @@ every game version from the keyboard.
   box on the Tracker tab and off by default. The distance follows you as you move and leaves the
   order of your quests alone, and on Classic Era and TBC Anniversary it needs Everything Quests.
   Neither shows on world quests or bonus objectives
+- **Objective counts at the end of the line**, such as Kobold Vermin slain 0/8 in place of 0/8
+  Kobold Vermin slain, behind Show objective numbers at the end on the Tracker tab, off by default.
+  Retail and WoW Forever only, since Classic Era and TBC Anniversary already write the count last
 - **Quest popups** for newly discovered quests and ones ready to hand in remotely
 - **Hover any quest** for its objectives and full rewards, including item level
   comparisons against what you have equipped. World quests and timed quests also show their
@@ -405,15 +408,19 @@ zone. The card can hide any of the four counts, color each one, with the Class b
 Hiding the box of the count you picked keeps that view, with nothing underlined. Unticking Show
 section names leaves only the counts on those headers, without the words Quests and Campaign (zone
 headers keep theirs), and the Header Size Offset button beside it opens the slider that makes the
-words smaller instead. The counts follow that slider, and Count Size Offset sizes them back.
+words smaller instead. The counts follow that slider, and Count Size Offset sizes them back. With
+the names unticked the counts start at the header's left edge, where the name was, and unticking
+Counts at the left edge keeps them beside the collapse sign instead.
 
 Compact Mode, off by default and switched on from its own card on the Tracker tab right under
 To-Do Mode, makes the tracker take less room, in three parts you can keep or drop. Short quest tags
 puts a quest's level and type in one short tag in front of its title, such as `[60g3!]`, in place of
 the words after the title: g group (with its size), d dungeon, hc heroic, r raid, r10 and r25,
-de delve, s scenario, pvp, + elite, ! daily and !! weekly, the same letters on every client. The
-type shows even with Show quest type tags off, the level only while Show quest level prefix is on,
-and a type with no letter keeps its word. Short finished line shows Ready for turn-in under a
+de delve, s scenario, pvp, + elite, ! daily and !! weekly or a quest the game resets on its own
+schedule, the same letters on every client. The type shows even with Show quest type tags off, the
+level only while Show quest level prefix is on, and a type with no letter keeps its word. Tag Color,
+beside the box, colors those letters and marks, and that kept word, apart from the level, which
+keeps the title's color. Short finished line shows Ready for turn-in under a
 finished quest in place of where to hand it in or its objectives, even with Show hand-in text on
 finished quests off, minimized or not, so a minimized finished quest shows that line instead of
 (Complete) in its title. One line per text keeps long titles and objectives on one line, ending in

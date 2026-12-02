@@ -362,7 +362,7 @@ Options:RegisterTab({
         questColors:Add(self:CreateColorPicker(content, L["Objective Text Color"],
             function() return DB().objectiveColor end,
             function(v) restyle("objectiveColor", v) end,
-            L["Color of the objective lines under each title. The count at the start of a line has its own colors below."], nil, nil, true))
+            L["Color of the objective lines under each title. The count on each line has its own colors below."], nil, nil, true))
 
         questColors:Add(self:CreateColorPicker(content, L["Count Color: None Done"],
             function() return DB().countColorNone end,

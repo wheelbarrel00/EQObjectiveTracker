@@ -365,6 +365,7 @@ local function buildBlocks(entry, cfg, folded)
     local lines  = entry.lines
     local hex    = doneHex(cfg)
     local hideN  = cfg and cfg.showObjectiveNumbers == false
+    local countsLast = cfg and cfg.objectiveCountsRight == true
     local simple = cfg and cfg.simplifyMode
 
     local groups   = cfg and cfg.simplifyGroups
@@ -442,6 +443,8 @@ local function buildBlocks(entry, cfg, folded)
                         -- A finished bar with no label is its count, so the count stays.
                         local stripped = Util.StripLeadingCount(text)
                         if stripped ~= "" or not ln.completed then text = stripped end
+                    elseif countsLast then
+                        text = Util.MoveLeadingCount(text)
                     end
                     if ln.completed then
                         checked = true
@@ -472,6 +475,8 @@ local function buildBlocks(entry, cfg, folded)
         local text = last.text or ""
         if text == "" and last.required and last.required > 0 then
             text = tostring(last.current or 0) .. "/" .. tostring(last.required)
+        elseif countsLast and not hideN and not last.richText then
+            text = Util.MoveLeadingCount(text)
         end
         pushCheckLine("|cff" .. hex .. text .. "|r")
     end
@@ -638,18 +643,28 @@ local SHORT_LETTERS = { group = "g", dungeon = "d", heroic = "hc", raid = "r", r
 -- The level and type shortened into one tag in front of the title, such as [90g3!]. The type shows
 -- whatever Show quest type tags says and the level only with Show quest level prefix. The elite type
 -- is a +, an elite quest's own + rides the level, and any other type with no letter keeps its word.
+-- Tag Color paints the letters, the marks and a kept word, never the level or the + riding it.
 local function shortTag(entry, cfg, title)
     local level = cfg.showLevelInTracker and entry.level and entry.level > 0 and entry.level
     local key = entry.typeKey
     local letters = SHORT_LETTERS[key] or ""
     if letters ~= "" and key == "group" and entry.groupSize then letters = letters .. entry.groupSize end
-    local plus = (level and entry.elite) or key == "elite"
+    local levelPlus = level and entry.elite
     local mark = ""
-    if entry.repeatTag then mark = (entry.tags and entry.tags.daily) and "!" or "!!" end
-    local inner = (level and ("%d"):format(level) or "") .. (plus and "+" or "") .. letters .. mark
+    if entry.repeatTag then
+        mark = (entry.tags and entry.tags.daily) and "!" or "!!"
+    elseif entry.tags and entry.tags.scheduled then
+        mark = "!!"
+    end
+    local tail = ((not levelPlus and key == "elite") and "+" or "") .. letters .. mark
+    local c = Util.Color(cfg.compactTagColor)
+    local hex = c and c.r and Util.Hex(c.r, c.g, c.b)
+    if hex and tail ~= "" then tail = "|cff" .. hex .. tail .. "|r" end
+    local inner = (level and ("%d"):format(level) or "") .. (levelPlus and "+" or "") .. tail
     local text = (inner ~= "") and ("[" .. inner .. "] " .. title) or title
     if entry.typeTag and not SHORT_LETTERS[key] and key ~= "elite" then
-        text = text .. " " .. (PARENS_TEMPLATE or "(%s)"):format(entry.typeTag)
+        local word = (PARENS_TEMPLATE or "(%s)"):format(entry.typeTag)
+        text = text .. " " .. (hex and ("|cff" .. hex .. word .. "|r") or word)
     end
     return text
 end

@@ -167,6 +167,7 @@ DB.defaults = {
             scrollBarWidth       = 16,
             showZoneTag          = false,
             showObjectiveNumbers = true,
+            objectiveCountsRight = false,
             -- A NEW key, so nobody has a stored value a default could silently revert.
             -- On matches the default tracker, which draws a real bar for these.
             showProgressBars     = true,
@@ -243,9 +244,9 @@ DB.defaults = {
                 campaignAnyZone = false,
             },
 
-            -- The pick (char.todoView), the four show boxes, todoShowNames and todoCountSizeDelta have no
-            -- default: absent reads as the unfinished view, every count and name shown and the header
-            -- count's own size.
+            -- The pick (char.todoView), the four show boxes, todoShowNames, todoCountSizeDelta and todoCountsLeft
+            -- have no default: absent reads as the unfinished view, every count and name shown, the header count's
+            -- own size and the counts at the left edge while the names are off.
             todoMode            = false,
             todoColorUnfinished = { r = 238 / 255, g = 170 / 255, b = 0 },
             todoColorReady      = { r = 68 / 255, g = 1, b = 68 / 255 },

@@ -9,6 +9,19 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.29.0", date = "2026-12-01",
+        sections = {
+            { head = "New Features", items = {
+                "Show objective numbers at the end, a new box on the Tracker tab's Quest Row Details card, off by default. It moves each objective's count, such as 0/8, from the start of its line to the end, so the line reads Kobold Vermin slain 0/8 and the counts are easier to read at a glance. It is on retail and WoW Forever only, since Classic Era and TBC Anniversary already write the count at the end. It is dimmed while Show objective progress numbers is off. Requested by Tjuv.",
+                "Counts at the left edge, a new box on the Tracker tab's To-Do Mode card, on by default. While Show section names is unticked, the counts on the Quests and Campaign headers now start at the header's left edge, where the name was, instead of leaving an empty space in front of them. If you already had Show section names unticked, your counts move to the left with this update. Untick the new box to keep them beside the collapse sign. Requested by Tjuv.",
+                "Tag Color, a new color on the Compact Mode card beside Short quest tags. It colors the letters and marks in a quest's short tag, such as g3 and !!, and the type word kept after the title when its type has no letter, so they stand apart from the level, which keeps the title's color. Until you pick one, the tag looks as it always has, and Clear puts it back that way. Requested by Tyrial.",
+            } },
+            { head = "Improvements", items = {
+                "In Compact Mode, a quest the game resets on its own schedule, such as Trailing Xal'atath, now shows the !! mark in its short tag, as a weekly quest does. Requested by Tyrial.",
+            } },
+        },
+    },
+    {
         version = "2.28.1", date = "2026-11-30",
         sections = {
             { head = "Bug Fixes", items = {
@@ -339,22 +352,6 @@ ns.Changelog = {
             } },
             { head = "Coming Next", items = {
                 "To-Do Mode is coming in a later update: a way to turn the tracker into a short list of the quests you still have to do in the zone you are in. Requested by Tjuv.",
-            } },
-        },
-    },
-    {
-        version = "2.8.0", date = "2026-10-20",
-        sections = {
-            { head = "Bug Fixes", items = {
-                "Two tooltips now say what their option really does. Split quest click's tooltip also says that a second click on the title closes the quest log, and that a finished quest you can hand in from the tracker is handed in from its title. The Appearance tab's Reset to Defaults tooltip no longer claims to reset everything: it names what it leaves alone, which is the switches for zone headers, the Dungeons header, section tabs, the zone progress bar and the bonus objectives HUD, along with Zone Order, Keep Dungeons at the bottom, Float as a movable bar and where you dragged the zone bar and the HUD.",
-            } },
-            { head = "New Features", items = {
-                "Background on Mouseover, on the Appearance tab's Tracker card, gives the tracker a background while the mouse is over its quests or headers, with a slider for how solid it is. It uses Background Color's color and works with Background off too, so the background shows only while you hover. It starts at Off, so nothing changes until you move it. Requested by silhouetteone.",
-                "On retail and WoW Forever, with Split quest click on, clicking a quest's title again now closes the map when the map is showing that quest. Clicking another quest's title still moves the map to that quest, and during combat the map stays open. Classic Era and TBC Anniversary already closed the quest log on a second click. Requested by silhouetteone.",
-                "A Section Tabs card on the Appearance tab styles the section tabs: the line under the tab you are on, gold until you change it, the line under the other tabs, how thick both lines are, the fill and name color of the tab you are on and of the others, the size of the names and the height of the tabs. Every color has its own opacity and the Class button. The card also has Show section tabs, the same switch as on the Tracker tab, and the preview shows two sample tabs while it is on. The tab names now use the Font and Font Outline from the Text card, at the same size as before. Retail only, where section tabs are offered.",
-            } },
-            { head = "Improvements", items = {
-                "With Full opacity on mouseover, the tracker now starts fading back half a second after the mouse leaves it, instead of a full second. Background on Mouseover waits the same half second.",
             } },
         },
     },

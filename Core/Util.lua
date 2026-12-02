@@ -48,6 +48,14 @@ function Util.StripLeadingCount(text)
     return (text:gsub("^%s*%d+%s*/%s*%d+%s*", ""))
 end
 
+-- A line that is only its count keeps it where it is.
+function Util.MoveLeadingCount(text)
+    if not text then return "" end
+    local count, rest = text:match("^%s*(%d+%s*/%s*%d+)%s+(.-)%s*$")
+    if not (count and rest ~= "") then return text end
+    return rest .. " " .. count
+end
+
 -- requirementText arrives pre-bulleted and with padded fractions, like "- 1 / 15 Quests
 -- completed". Both are presentation the renderer owns, so they are stripped before the string
 -- becomes an objective line. The bullet must be followed by whitespace or the pattern eats the

@@ -122,8 +122,8 @@ local TODO_COUNTS = {
 }
 
 -- Its own function so the tab's build closes over one name, not every control on the card. It dims
--- its rows while the mode is off, and the current-zone box and the progress pair while it is on, since
--- the mode decides those.
+-- its rows while the mode is off, Counts at the left edge also while the names show, and the
+-- current-zone box and the progress pair while it is on, since the mode decides those.
 local function buildTodoCard(ui, content, above, zoneOnly, progressBoxes)
     local gap  = ui:Spacing("groupGap")
     local card = ui:CreateGroup(content, L["To-Do Mode"])
@@ -131,9 +131,11 @@ local function buildTodoCard(ui, content, above, zoneOnly, progressBoxes)
     card:SetPoint("TOPRIGHT", above, "BOTTOMRIGHT", 0, -gap)
 
     local rows = {}
+    local countsLeft
     local function sync()
         local on = DB().todoMode == true
         for _, r in ipairs(rows) do ui:SetDependent(r, on) end
+        if countsLeft then ui:SetDependent(countsLeft, on and DB().todoShowNames == false) end
         ui:SetDependent(zoneOnly, not on)
         for _, b in ipairs(progressBoxes or {}) do ui:SetDependent(b, not on) end
     end
@@ -167,13 +169,19 @@ local function buildTodoCard(ui, content, above, zoneOnly, progressBoxes)
 
     local names = ui:CreateCheckbox(content, L["Show section names"],
         function() return DB().todoShowNames ~= false end,
-        function(v) DB().todoShowNames = v; render() end,
+        function(v) DB().todoShowNames = v; sync(); render() end,
         L["Shows the names Quests and Campaign on the quest headers. Untick it to keep only the counts. To make the names smaller instead, use Header Size Offset on the Appearance tab, which the button beside this box opens. The counts follow it, and Count Size Offset sizes them back."])
     local namesRow = card:Add(names, { dependent = true })
     local jump = ui:CreateButton(content, L["Header Size Offset"], nil, function() Options:ShowHeaderSize() end)
     jump:SetPoint("RIGHT", namesRow, "RIGHT", -ui:Spacing("rowPadding"), 0)
     rows[#rows + 1] = names
     rows[#rows + 1] = jump
+
+    countsLeft = ui:CreateCheckbox(content, L["Counts at the left edge"],
+        function() return DB().todoCountsLeft ~= false end,
+        function(v) DB().todoCountsLeft = v; render() end,
+        L["While Show section names is off, the counts start at the left edge of the header, where the name was. Untick this box to keep them beside the collapse sign."])
+    card:Add(countsLeft, { dependent = true })
 
     sync()
     content._syncTodo = sync
@@ -182,7 +190,7 @@ end
 
 local COMPACT_PARTS = {
     { key = "compactTags", label = L["Short quest tags"],
-      tip = L["Shows a quest's level and type as one short tag in front of its title, such as [60g3!]: g group, with its size, d dungeon, hc heroic, r raid, r10 and r25 its size, de delve, s scenario, pvp player versus player, + elite, ! daily, !! weekly. The type shows even with Show quest type tags off, and the level only while Show quest level prefix is on."] },
+      tip = L["Shows a quest's level and type as one short tag in front of its title, such as [60g3!]: g group, with its size, d dungeon, hc heroic, r raid, r10 and r25 its size, de delve, s scenario, pvp player versus player, + elite, ! daily, !! weekly or reset on the game's own schedule. The type shows even with Show quest type tags off, and the level only while Show quest level prefix is on."] },
     { key = "compactFinished", label = L["Short finished line"],
       tip = L["A finished quest shows Ready for turn-in under its title in place of where to hand it in or its objectives, minimized or not."] },
     { key = "compactOneLine", label = L["One line per text"],
@@ -198,9 +206,11 @@ local function buildCompactCard(ui, content, above)
     card:SetPoint("TOPRIGHT", above, "BOTTOMRIGHT", 0, -gap)
 
     local rows = {}
+    local tagColor
     local function sync()
         local on = DB().compactMode == true
         for _, r in ipairs(rows) do ui:SetDependent(r, on) end
+        if tagColor then ui:SetDependent(tagColor, on and DB().compactTags ~= false) end
     end
     local function redraw()
         ns:GetModule("Row"):Invalidate()
@@ -214,10 +224,18 @@ local function buildCompactCard(ui, content, above)
     for _, part in ipairs(COMPACT_PARTS) do
         local box = ui:CreateCheckbox(content, part.label,
             function() return DB()[part.key] ~= false end,
-            function(v) DB()[part.key] = v; redraw() end,
+            function(v) DB()[part.key] = v; sync(); redraw() end,
             part.tip)
-        card:Add(box, { dependent = true })
+        local row = card:Add(box, { dependent = true })
         rows[#rows + 1] = box
+        if part.key == "compactTags" then
+            tagColor = ui:CreateColorPicker(content, L["Tag Color"],
+                function() return DB().compactTagColor end,
+                function(v) DB().compactTagColor = v; redraw() end,
+                L["Color of the letters and marks in the short tag, such as g3 and !!. The level keeps the title's color. Unset, the whole tag follows the title."],
+                nil, function() DB().compactTagColor = nil; redraw() end, true)
+            tagColor:SetPoint("RIGHT", row, "RIGHT", -ui:Spacing("rowPadding"), 0)
+        end
     end
 
     sync()
@@ -685,11 +703,25 @@ Options:RegisterTab({
         content._syncZoneTag = function() self:SetDependent(zoneCheck, not DB().zoneHeaders or DB().dungeonHeader == true) end
         content._syncZoneTag()
 
-        local objCheck = self:CreateCheckbox(content, L["Show objective progress numbers"],
-            rowSetting("showObjectiveNumbers", true))
+        local getNums, setNums = rowSetting("showObjectiveNumbers", true)
+        local objCheck = self:CreateCheckbox(content, L["Show objective progress numbers"], getNums, function(v)
+            setNums(v)
+            if content._syncCountsLast then content._syncCountsLast() end
+        end)
         questRows:Add(objCheck)
         self:AttachTooltip(objCheck, L["Show objective progress numbers"],
             L["For example, 0/4, 1/1, etc."])
+
+        -- Era and TBC already write the count last.
+        if ns.Has.QuestLog then
+            local countsLast = self:CreateCheckbox(content, L["Show objective numbers at the end"],
+                rowSetting("objectiveCountsRight"))
+            questRows:Add(countsLast)
+            self:AttachTooltip(countsLast, L["Show objective numbers at the end"],
+                L["Moves the count of each objective, such as 0/8, from the start of its line to the end."])
+            content._syncCountsLast = function() self:SetDependent(countsLast, getNums()) end
+            content._syncCountsLast()
+        end
 
         -- Show progress bars moved to the Appearance tab's Progress Bars group, so the switch
         -- that turns the bars on is not two tabs away from the controls that style them. Same
@@ -1025,6 +1057,7 @@ Options:RegisterTab({
         if content._syncTodo then content._syncTodo() end
         if content._syncManualHint then content._syncManualHint() end
         if content._syncHideFinished then content._syncHideFinished() end
+        if content._syncCountsLast then content._syncCountsLast() end
         if content._syncDelveRows then content._syncDelveRows() end
         if content._renderOrderRows then content._renderOrderRows() end
     end,
