@@ -9,6 +9,23 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.30.0", date = "2026-12-02",
+        sections = {
+            { head = "New Features", items = {
+                "Finished quests last and Meta quests first, two new boxes under Sort Order on the Tracker tab's On-Screen Tracker card, both off by default. Finished quests last puts the quests ready to turn in below the rest of their section, or of their zone heading with zone headers on, whatever the Sort Order, and they stay last when you reverse it. Meta quests first, on retail, lifts the quests the game's own tracker lists first, such as meta quests, above the rest of their section or zone heading. With both on, a finished quest still goes last. Neither moves anything while the Sort Order is Manual.",
+                "Search on YouTube, a new item in the right-click menu of quests, world quests and bonus objectives, right after Search on Wowhead. It opens a link box with a YouTube search for the quest's name, with WoW Forever, Classic or TBC Classic in front of it on those versions of the game, so the videos found are for the game you play.",
+                "Show the faction on world quests, a new box on the Tracker tab's Tracker Visibility card, on retail only, off by default. A world quest that raises a reputation shows the faction's name under its title, in gray once that reputation no longer rewards you, such as at the top renown of a faction with no Paragon rewards.",
+            } },
+            { head = "Improvements", items = {
+                "The quest log count on the tracker's button bar now counts the quests the log's limit counts, and on retail the Warband quests and callings, which the limit leaves out, follow it as +N, such as 19/35 +6. It turns red only when the first number reaches the limit. Before, the count was the game's own, and on retail it also took in Warband quests and some hidden ones, so it could read 36/35 on a log that still had room.",
+                "The boxes that hand you a link to copy, from Search on Wowhead, Search on YouTube, the Discord button and the About tab's links, now close a moment after you press Ctrl+C (Cmd+C on a Mac). Export's box stays open.",
+            } },
+            { head = "Bug Fixes", items = {
+                "Hovering a world quest on retail shows its faction in the tooltip again. The game no longer answers the calls the tooltip read it through, so the line was missing.",
+            } },
+        },
+    },
+    {
         version = "2.29.0", date = "2026-12-01",
         sections = {
             { head = "New Features", items = {
@@ -336,22 +353,6 @@ ns.Changelog = {
             } },
             { head = "Improvements", items = {
                 "/eqot status now has a To-Do Mode line naming the count you picked and the four counts of each quest section.",
-            } },
-        },
-    },
-    {
-        version = "2.8.1", date = "2026-10-21",
-        sections = {
-            { head = "Bug Fixes", items = {
-                "On Classic Era and TBC Anniversary, a quest's reward tooltip now lists that quest's own choice of rewards, and the item level beside each reward is that item's own. On Era both came from whichever quest was selected in your quest log, the same problem the XP line once had, so they are now read the way the XP line is and appear a moment after you log in.",
-                "On Classic Era and TBC Anniversary, Open in Map & Quest Log in a quest's right-click menu no longer closes a quest log that is already open. It shows that quest in the log instead. With Split quest click on, clicking another quest's title while the log is open now does the same, and clicking the title of the quest the log is already showing still closes it, as on retail. The log cannot switch to a quest whose zone is collapsed in it, so for such a quest the title closes an open log, Open in Map & Quest Log leaves it as it is, and either one opens a closed log on the quest it showed last.",
-            } },
-            { head = "Improvements", items = {
-                "On Classic Era and TBC Anniversary, /eqot status now has a quest timers line, as retail has had since 2.6.0. It says how many quest timers the game reported, how many of them matched an entry in your quest log and which quests are counting down, so a timer missing from the tracker can be traced from one /eqot status report.",
-                "The Korean wording is updated throughout the options and the tracker. Translated by labrie75.",
-            } },
-            { head = "Coming Next", items = {
-                "To-Do Mode is coming in a later update: a way to turn the tracker into a short list of the quests you still have to do in the zone you are in. Requested by Tjuv.",
             } },
         },
     },

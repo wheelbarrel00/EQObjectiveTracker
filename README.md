@@ -229,7 +229,9 @@ every game version from the keyboard.
 - **Quest popups** for newly discovered quests and ones ready to hand in remotely
 - **Hover any quest** for its objectives and full rewards, including item level
   comparisons against what you have equipped. World quests and timed quests also show their
-  faction and how long is left. With Show the quest text in its tooltip on, a quest's tooltip also
+  faction and how long is left. With Show the faction on world quests ticked (retail, off by
+  default), a world quest also names its faction under its title, gray once that reputation no
+  longer rewards you. With Show the quest text in its tooltip on, a quest's tooltip also
   shows the quest log's own text: the short paragraph saying what to do and who to go back to, and
   the quest's story. On retail and WoW Forever, addons that add lines to quest tooltips add them at
   the bottom of the tracker's too, unless you untick Let other addons add to quest tooltips on the
@@ -294,7 +296,8 @@ grip sits at the top instead, just above the quests. Show the buttons only on
 mouseover, on the same card, hides the cogwheel, the sort and filter buttons, the quest log count and
 other addons' buttons until you point at the bar. Show the quest log count on the tracker, on the
 same card, puts how many quests your log holds and how many it can, such as 14/25, at the bar's
-left end, red once the log is full. Button Size, the card's last row, sets the size of every button on
+left end, red once the log is full. On retail the Warband quests and callings, which the limit leaves
+out, follow it, such as 19/35 +6. Button Size, the card's last row, sets the size of every button on
 the bar, from 10 to 24. The bar is sized to fit them, and the count grows with larger buttons.
 
 Tracker Growth, on the Appearance tab's Tracker card, decides how the box sizes itself. Fixed size,
@@ -312,7 +315,11 @@ the button bar that opens a list of the sort orders, so switching between Level 
 two, takes two clicks. Pick the order already in use again to reverse it, so Level runs from
 highest to lowest or Distance from farthest to nearest, and once more to turn it back. Every order
 but Zone and Manual can be reversed, the button's tooltip says when one is, and picking another
-order or hiding the button turns the reverse off. Show the filter button on the tracker adds a funnel beside it whose list
+order or hiding the button turns the reverse off. Two boxes under Sort Order, both off by default,
+bend any order but Manual: Finished quests last puts the quests ready to turn in at the bottom of
+their section (or zone heading, with zone headers on), even reversed, and Meta quests first, on
+retail, lifts the quests the game's own tracker lists first.
+Show the filter button on the tracker adds a funnel beside it whose list
 holds Show only quests in current zone, the quest types with Select all and Deselect all, an
 Instance quests and Quests outside instances pair, an Unfinished quests and Finished quests pair,
 the zones in your quest log and Reset filters to defaults, and stays open where it is while you
@@ -345,7 +352,7 @@ Shift-click a quest
 while a chat box is open to drop it into chat, or with no chat box open to untrack it. Right-click
 opens a menu to pin, fold it to its title (with Show a +/- on each quest ticked), track, focus,
 open the quest log, pop out the details,
-find a group, share it with your group, look the quest up on Wowhead, or abandon it - the Classic
+find a group, share it with your group, look the quest up on Wowhead or YouTube, or abandon it - the Classic
 menu is shorter, since those clients have no group finder for quests and no pop-out details window. Share Quest
 shows while you are in a group, on a quest the game lets you share, and Abandon Quest asks first
 with the game's own confirmation. Neither works from the tracker during a fight, and each says so in

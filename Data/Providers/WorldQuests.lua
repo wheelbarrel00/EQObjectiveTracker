@@ -416,6 +416,9 @@ function WorldQuests:IsAvailable()
 end
 
 function WorldQuests:GetEntries()
+    local DB = ns:GetModule("DB")
+    local cfgNow = DB and DB:Tracker()
+    local QR = (cfgNow and cfgNow.showWorldQuestFaction == true) and ns:GetModule("QuestRewards") or nil
     wipe(candidates)
     wipe(seen)
     wipe(onMap)
@@ -513,6 +516,9 @@ function WorldQuests:GetEntries()
             e.icon.atlas = typeAtlas(qid)
             e.canGroup   = canCreateGroup(qid)
             e.isFocused  = (superID == qid)
+            -- Read only while the box is on, and assigned on every fill, since entries are pooled.
+            e.faction, e.factionSpent = nil, nil
+            if QR and wq then e.faction, e.factionSpent = QR:Faction(qid) end
 
             fillLines(e, qid, complete)
         end

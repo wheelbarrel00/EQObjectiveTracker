@@ -17,6 +17,7 @@ local DIALOG_FIELDS = {
     title = "string", text = "string", button1 = "string", button2 = "string",
     onAccept = "function", onCancel = "function", onDecline = "function", hasEditBox = "boolean", maxLetters = "number",
     editBoxText = "string", highlightEditBox = "boolean", danger = "boolean", readOnly = "boolean",
+    closeOnCopy = "boolean",
 }
 
 -- declined: the secondary button itself, which a host may hear apart from Escape through onDecline.
@@ -167,6 +168,13 @@ local function build(ctx)
             b:HighlightText()
         end
     end)
+    -- The copy lands on the key's press, so the close waits a moment, and only for the dialog that heard it.
+    edit:SetScript("OnKeyDown", function(_, key)
+        local o = f.opts
+        if not (o and o.closeOnCopy and key == "C") then return end
+        if not (IsControlKeyDown() or (IsMetaKeyDown and IsMetaKeyDown())) then return end
+        C_Timer.After(0.1, function() if f.opts == o then finish(f, false) end end)
+    end)
     edit:Hide()
     f.edit = edit
 
@@ -194,6 +202,9 @@ function Context:ShowDialog(opts)
     end
     if opts.readOnly and not opts.hasEditBox then
         error("EverythingUI: ShowDialog's readOnly needs hasEditBox", 2)
+    end
+    if opts.closeOnCopy and not opts.hasEditBox then
+        error("EverythingUI: ShowDialog's closeOnCopy needs hasEditBox", 2)
     end
     local f = self._dialog
     if not f then

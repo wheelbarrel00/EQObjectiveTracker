@@ -22,6 +22,7 @@ ns.CAT = {
     SUNSTRIDER_OMNIUM = 1109,
     COILED_ISLE       = 1110,
     PROMISE_OF_TOMORROW = 1111,
+    COREWAY_ADVANCE     = 1112,
 }
 
 -- Eversong Woods lists Silvermoon City (2393) on purpose so the city shows the zone's
@@ -40,6 +41,7 @@ ns.ZONE_CATEGORIES = {
     [ns.CAT.VOID_ACROPOLIS]    = { name = "Void Acropolis",              mapIDs = { 2599 } },
     [ns.CAT.COILED_ISLE]       = { name = "The Coiled Isle",             mapIDs = { 2512 } },
     [ns.CAT.PROMISE_OF_TOMORROW] = { name = "The Promise of Tomorrow",   mapIDs = {},       campaignID = 349 },
+    [ns.CAT.COREWAY_ADVANCE]     = { name = "The Coreway Advance",       mapIDs = {},       campaignID = 351 },
 }
 
 ns.QUESTLINE_ROUTING = {

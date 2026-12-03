@@ -138,17 +138,32 @@ function QR:Title(questID)
     return "Quest #" .. tostring(questID)
 end
 
--- The gray line EQ puts under a world quest's title. Nil for an ordinary quest, which is
--- what keeps the line off those tooltips without the renderer needing to know the row type.
-function QR:FactionName(questID)
-    if not (questID and C_QuestLog and C_QuestLog.GetQuestFactionID) then return nil end
-    local id = C_QuestLog.GetQuestFactionID(questID)
-    if not id then return nil end
-    if C_FactionInfo and C_FactionInfo.GetFactionDataByID then
-        local data = C_FactionInfo.GetFactionDataByID(id)
-        return data and data.name or nil
+-- A world quest's faction, and whether it no longer rewards: capped or at the top renown, unless it
+-- is a Paragon faction. Nil for an ordinary quest. Retail 12 has neither GetQuestFactionID nor
+-- C_FactionInfo, and names the faction through the task quest call and C_Reputation (2026-12-02).
+function QR:Faction(questID)
+    if not questID then return nil end
+    local id, capped
+    if C_TaskQuest and C_TaskQuest.GetQuestInfoByQuestID then
+        local _, fid, cap = C_TaskQuest.GetQuestInfoByQuestID(questID)
+        id, capped = fid, cap
     end
-    return nil
+    if not id and C_QuestLog and C_QuestLog.GetQuestFactionID then id = C_QuestLog.GetQuestFactionID(questID) end
+    if type(id) ~= "number" or id <= 0 then return nil end
+    local Rep, Info = C_Reputation, C_FactionInfo
+    local data = (Rep and Rep.GetFactionDataByID and Rep.GetFactionDataByID(id))
+        or (Info and Info.GetFactionDataByID and Info.GetFactionDataByID(id))
+    local name = data and data.name
+    if type(name) ~= "string" or name == "" then return nil end
+    local Major = C_MajorFactions
+    local spent = capped == true or (Major and Major.HasMaximumRenown and Major.HasMaximumRenown(id) == true) or false
+    if spent and Rep and Rep.IsFactionParagon and Rep.IsFactionParagon(id) == true then spent = false end
+    return name, spent
+end
+
+-- The gray line EQ puts under a world quest's title in the reward tooltip.
+function QR:FactionName(questID)
+    return (self:Faction(questID))
 end
 
 -- Measured on Era 1.15.9: GetQuestLogRewardXP ignores its argument and answers for the SELECTED

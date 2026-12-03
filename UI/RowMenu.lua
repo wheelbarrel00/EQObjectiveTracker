@@ -29,6 +29,7 @@ local LABELS = {
     -- The game's own words, as Blizzard's tracker menu and Classic's quest log label Share.
     share      = SHARE_QUEST or "Share Quest",
     wowhead    = L["Search on Wowhead"],
+    youtube    = L["Search on YouTube"],
     abandon    = L["Abandon Quest"],
     minimize   = L["Minimize Quest"],
     maximize   = L["Maximize Quest"],
@@ -58,30 +59,55 @@ local WOWHEAD_LANG = {
     ptBR = "pt/", ptPT = "pt/", ruRU = "ru/", koKR = "ko/", zhCN = "cn/",
 }
 
+-- WoW Forever runs the retail quest log, so only its interface range, the packager's 16xxx, tells
+-- it apart from retail.
+local function isForever()
+    local toc = tonumber((select(4, GetBuildInfo())))
+    return toc ~= nil and toc >= 16000 and toc < 17000
+end
+
+local function expansionLevel()
+    return type(GetExpansionLevel) == "function" and GetExpansionLevel() or 0
+end
+
 -- Handled here rather than dispatched: opening a link needs the ID and nothing else, so
 -- routing it through a provider would be Data/ reaching into UI/ for no gain.
 local function wowhead(entryID)
     local game = ""
     if not ns.Has.QuestLog then
-        local level = type(GetExpansionLevel) == "function" and GetExpansionLevel() or 0
-        game = WOWHEAD_GAME[level] or "classic/"
-    else
-        -- WoW Forever runs the retail quest log, so only its interface range, the packager's
-        -- 16xxx, tells it apart from retail.
-        local toc = tonumber((select(4, GetBuildInfo())))
-        if toc and toc >= 16000 and toc < 17000 then game = "forever/" end
+        game = WOWHEAD_GAME[expansionLevel()] or "classic/"
+    elseif isForever() then
+        game = "forever/"
     end
     local lang = WOWHEAD_LANG[GetLocale()] or ""
     ns:ShowURL("https://www.wowhead.com/" .. game .. lang .. "quest=" .. tostring(entryID))
 end
 
+-- Added to the YouTube search, so a Classic quest finds Classic guides.
+local YOUTUBE_GAME = { [0] = "Classic ", [1] = "TBC Classic " }
+
+local function youtube(title)
+    if type(title) ~= "string" or title == "" then return end
+    local game = ""
+    if not ns.Has.QuestLog then
+        game = YOUTUBE_GAME[expansionLevel()] or "Classic "
+    elseif isForever() then
+        game = "Forever "
+    end
+    local query = ("WoW %squest \"%s\""):format(game, title)
+    query = query:gsub("[^%w%-%._~ ]", function(c) return ("%%%02X"):format(c:byte()) end):gsub(" ", "+")
+    ns:ShowURL("https://www.youtube.com/results?search_query=" .. query)
+end
+
 -- Dispatched against the entry ID rather than the entry table: the menu outlives the render
 -- that opened it, and entries are rebuilt on every quest event.
-local function run(providerID, entryID, item, snap)
+local function run(providerID, entryID, item, snap, title)
     if item.external then
         item.external.onClick(providerID, entryID)
     elseif item.id == "wowhead" then
         wowhead(entryID)
+    elseif item.id == "youtube" then
+        youtube(title)
     elseif item == MINIMIZE or item == MAXIMIZE then
         local DB = ns:GetModule("DB")
         ns:GetModule("Fold"):Set(snap, item == MINIMIZE, DB and DB:Tracker())
@@ -111,10 +137,14 @@ function RowMenu:Show(row)
     local items = provider:GetEntryMenu(entry)
     if not items then return false end
 
-    local entryID = entry.id
+    local entryID, title = entry.id, entry.title
 
     for i = #scratch, 1, -1 do scratch[i] = nil end
-    for i = 1, #items do scratch[#scratch + 1] = items[i] end
+    for i = 1, #items do
+        scratch[#scratch + 1] = items[i]
+        -- Beside Wowhead wherever a provider offers it. The same order, so the id breaks the tie.
+        if items[i].id == "wowhead" then scratch[#scratch + 1] = { id = "youtube", order = items[i].order } end
+    end
     ns:GetModule("API"):MenuItemsFor(providerID, entryID, scratch)
     -- What the fold rule reads, kept as the menu opened: the row may show another quest by the click.
     local Fold, snap = ns:GetModule("Fold"), nil
@@ -148,7 +178,7 @@ function RowMenu:Show(row)
             local label = it.label or LABELS[it.id]
             if label then
                 menu[#menu + 1] = { text = label, danger = it.danger and true or nil,
-                                    onClick = function() run(providerID, entryID, it, snap) end }
+                                    onClick = function() run(providerID, entryID, it, snap, title) end }
             end
         end
     end

@@ -279,6 +279,8 @@ local function fillTags(e, id, info)
         tags.delve = true
     end
     if CLASS_LEGENDARY and e.icon.classification == CLASS_LEGENDARY then tags.legendary = true end
+    -- The game's own mark for a quest its tracker lists first, which Meta quests first reads.
+    if info and info.overridesSortOrder == true then tags.sortFirst = true end
 end
 
 -- Forever only, read as Blizzard's Forever tracker reads them (Camelot QuestUtilsOverrides). On retail tag 1

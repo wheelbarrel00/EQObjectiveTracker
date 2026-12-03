@@ -5,6 +5,23 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.30.0] - 2026-12-02
+
+### New Features
+
+- Finished quests last and Meta quests first, two new boxes under Sort Order on the Tracker tab's On-Screen Tracker card, both off by default. Finished quests last puts the quests ready to turn in below the rest of their section, or of their zone heading with zone headers on, whatever the Sort Order, and they stay last when you reverse it. Meta quests first, on retail, lifts the quests the game's own tracker lists first, such as meta quests, above the rest of their section or zone heading. With both on, a finished quest still goes last. Neither moves anything while the Sort Order is Manual.
+- Search on YouTube, a new item in the right-click menu of quests, world quests and bonus objectives, right after Search on Wowhead. It opens a link box with a YouTube search for the quest's name, with WoW Forever, Classic or TBC Classic in front of it on those versions of the game, so the videos found are for the game you play.
+- Show the faction on world quests, a new box on the Tracker tab's Tracker Visibility card, on retail only, off by default. A world quest that raises a reputation shows the faction's name under its title, in gray once that reputation no longer rewards you, such as at the top renown of a faction with no Paragon rewards.
+
+### Improvements
+
+- The quest log count on the tracker's button bar now counts the quests the log's limit counts, and on retail the Warband quests and callings, which the limit leaves out, follow it as +N, such as 19/35 +6. It turns red only when the first number reaches the limit. Before, the count was the game's own, and on retail it also took in Warband quests and some hidden ones, so it could read 36/35 on a log that still had room.
+- The boxes that hand you a link to copy, from Search on Wowhead, Search on YouTube, the Discord button and the About tab's links, now close a moment after you press Ctrl+C (Cmd+C on a Mac). Export's box stays open.
+
+### Bug Fixes
+
+- Hovering a world quest on retail shows its faction in the tooltip again. The game no longer answers the calls the tooltip read it through, so the line was missing.
+
 ## [2.29.0] - 2026-12-01
 
 ### New Features

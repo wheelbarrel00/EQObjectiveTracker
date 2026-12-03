@@ -808,12 +808,17 @@ function Tracker:PaintLogCount()
     if not fs then return end
     local cfg = ns:GetModule("DB"):Tracker()
     local LogCount = ns:GetModule("LogCount")
-    local count, cap
+    local count, cap, outside
     if cfg and cfg.showLogCount == true and LogCount then
-        count, cap = LogCount:Get()
+        count, cap, outside = LogCount:Get()
     end
     if count and cap then
-        fs:SetText(("%d/%d"):format(count, cap))
+        -- Quests outside the limit, Warband and calling quests, follow it as +N.
+        if outside and outside > 0 then
+            fs:SetText(("%d/%d +%d"):format(count, cap, outside))
+        else
+            fs:SetText(("%d/%d"):format(count, cap))
+        end
         if count >= cap then
             fs:SetTextColor(0.85, 0.27, 0.27)
         else

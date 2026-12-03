@@ -30,7 +30,8 @@ function Dialog:Show(opts)
         maxLetters       = opts.maxLetters,
         editBoxText      = opts.editBoxText,
         highlightEditBox = opts.highlightEditBox and true or nil,
-        -- The library raises on readOnly without an edit box.
+        -- The library raises on closeOnCopy and readOnly without an edit box.
+        closeOnCopy      = (opts.hasEditBox and opts.closeOnCopy) and true or nil,
         readOnly         = (opts.hasEditBox and opts.readOnly) and true or nil,
     })
     -- After the call, since the library first cancels any dialog still on screen.

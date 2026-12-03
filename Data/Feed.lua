@@ -24,6 +24,7 @@ Feed.stats = {}
 local spaces = {}
 -- The shown entries of the quest id space. Each carries its distance, which only a quest row's title draws.
 local questShown, nQuestShown = {}, 0
+local sortRules = {}
 
 local function group(self, id)
     local g = self.byGroup[id]
@@ -119,7 +120,9 @@ function Feed:Build()
         local e = questShown[i]
         e.distance = (showDistance and DistanceMod and DistanceMod:Yards(e.id)) or nil
     end
-    local cmp = Sort:For(cfg and cfg.sortMode, ManualOrder and ManualOrder:Get(), cfg and cfg.sortReverse)
+    sortRules.finishedLast = cfg ~= nil and cfg.sortFinishedLast == true
+    sortRules.markedFirst  = cfg ~= nil and cfg.sortMarkedFirst == true
+    local cmp = Sort:For(cfg and cfg.sortMode, ManualOrder and ManualOrder:Get(), cfg and cfg.sortReverse, sortRules)
     for _, g in pairs(self.byGroup) do
         table.sort(g.entries, cmp)
     end

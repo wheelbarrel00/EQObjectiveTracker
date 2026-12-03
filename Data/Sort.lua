@@ -179,14 +179,38 @@ local REVERSED = {
     end,
 }
 
-function Sort:For(mode, orderMap, reversed)
+local baseCmp, finishedLast, firstMarked
+
+-- One closure for the session, since the Feed builds an order every pass. Its upvalues are set per
+-- call, so like Manual's map a comparator holds only until the next For.
+-- The finished rule outranks the game's mark, so a finished quest the game lifts still sorts last.
+local function ruled(a, b)
+    if finishedLast then
+        local ca, cb = a.state == "complete", b.state == "complete"
+        if ca ~= cb then return cb end
+    end
+    if firstMarked then
+        local ma = a.tags ~= nil and a.tags.sortFirst == true
+        local mb = b.tags ~= nil and b.tags.sortFirst == true
+        if ma ~= mb then return ma end
+    end
+    return baseCmp(a, b)
+end
+
+-- rules.finishedLast and rules.markedFirst never apply to Manual, which is the player's own order.
+function Sort:For(mode, orderMap, reversed, rules)
     if mode == "manual" then
         activeOrder = orderMap
         return byManual
     end
     activeOrder = nil
     mode = mode or "zone"
-    return (reversed and REVERSED[mode]) or MODES[mode] or byZone
+    local cmp = (reversed and REVERSED[mode]) or MODES[mode] or byZone
+    finishedLast = rules ~= nil and rules.finishedLast == true
+    firstMarked = rules ~= nil and rules.markedFirst == true
+    if not (finishedLast or firstMarked) then return cmp end
+    baseCmp = cmp
+    return ruled
 end
 
 function Sort:Reversible(mode)

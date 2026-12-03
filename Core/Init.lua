@@ -2,7 +2,7 @@ local addonName, ns = ...
 
 _G.EQObjectiveTracker = ns
 ns.NAME    = addonName
-ns.VERSION = "2.29.0"
+ns.VERSION = "2.30.0"
 
 ns.modules     = {}
 ns.moduleOrder = {}
@@ -41,6 +41,7 @@ function ns:ShowURL(url)
         highlightEditBox = true,
         -- So a stray key cannot change the link before it is copied.
         readOnly         = true,
+        closeOnCopy      = true,
     })
 end
 
@@ -61,6 +62,7 @@ function ns:ShowDiscord()
         editBoxText      = self.DISCORD_URL,
         highlightEditBox = true,
         readOnly         = true,
+        closeOnCopy      = true,
     })
 end
 

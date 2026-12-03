@@ -379,6 +379,19 @@ Options:RegisterTab({
         -- The tracker's sort button can change the order after this tab is built.
         content._syncManualHint = function() syncManualHint(DB().sortMode) end
 
+        onScreen:Add(self:CreateCheckbox(content, L["Finished quests last"],
+            function() return DB().sortFinishedLast == true end,
+            function(v) DB().sortFinishedLast = v; render() end,
+            L["Quests ready to turn in sort below the rest of their section, or of their zone heading with zone headers on, whatever the Sort Order, and stay last when you reverse it. Manual keeps your own order. Off by default."]))
+
+        -- Retail only, by the author's call: Forever's quests are not seen to carry the mark.
+        if ns.Has.QuestLog and not ns.IsForever() then
+            onScreen:Add(self:CreateCheckbox(content, L["Meta quests first"],
+                function() return DB().sortMarkedFirst == true end,
+                function(v) DB().sortMarkedFirst = v; render() end,
+                L["Quests the game's own tracker lists first, such as meta quests, sort above the rest of their section, or of their zone heading with zone headers on, whatever the Sort Order. Finished quests last still puts a finished one at the bottom. Manual keeps your own order. Off by default."]))
+        end
+
         local filters = self:CreateGroup(content, L["Filters"])
         filters:SetPoint("TOPLEFT", onScreen, "BOTTOMLEFT", 0, -gap)
         filters:SetPoint("TOPRIGHT", onScreen, "BOTTOMRIGHT", 0, -gap)
@@ -525,6 +538,16 @@ Options:RegisterTab({
             visibility:Add(keepWQ)
             self:AttachTooltip(keepWQ, L["Keep world quests you have started"],
                 L["When a world quest's progress goes up while you are in its area, it is tracked for you, so it stays on your tracker after you leave until it is done, it expires or you untrack it. If you untrack one, it is not tracked again until you reload or log in."])
+
+            -- Retail only, by the author's call.
+            if not ns.IsForever() then
+                local factionWQ = self:CreateCheckbox(content, L["Show the faction on world quests"],
+                    function() return DB().showWorldQuestFaction == true end,
+                    function(v) DB().showWorldQuestFaction = v; render() end)
+                visibility:Add(factionWQ)
+                self:AttachTooltip(factionWQ, L["Show the faction on world quests"],
+                    L["Shows the faction a world quest raises under its title, in gray once that reputation no longer rewards you. Off by default."])
+            end
 
             -- The two sliders are mutually exclusive - UI/Tracker.lua reads the fixed height or
             -- the fraction, never both, and neither while World Quests are drawn alone - so the
@@ -842,7 +865,7 @@ Options:RegisterTab({
                 DB().showLogCount = v
                 ns:GetModule("Tracker"):ApplyHeaderIcons()
             end,
-            L["Shows how many quests are in your quest log and how many it can hold, such as 14/25, at the left end of the tracker's button bar. It turns red when your log is full. Off by default."]))
+            L["Shows how many quests are in your quest log and how many it can hold, such as 14/25, at the left end of the tracker's button bar. It turns red when your log is full. On retail, Warband quests and callings, which the limit leaves out, follow it, such as 14/35 +3. Off by default."]))
 
         headers:Add(self:CreateCheckbox(content, L["Show the button bar at the bottom of the tracker"],
             function() return DB().buttonBarBottom == true end,

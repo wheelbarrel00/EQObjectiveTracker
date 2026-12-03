@@ -36,6 +36,7 @@ local SIGN_SLOP        = 3
 local TITLE_TO_SUB     = 1
 local SUB_TO_LINES     = 2
 local SUBTITLE_COLOR   = { 0.42, 0.69, 1.00 }
+local SPENT_COLOR      = { 0.5, 0.5, 0.5 }
 local DEFAULT_DONE_HEX = "44ff44"
 local COMPLETE_SUFFIX  = " " .. (PARENS_TEMPLATE or "(%s)"):format(L["Complete"])
 
@@ -1071,6 +1072,11 @@ function Row:Render(row, entry, width, cfg, sample)
     -- Dungeons header is no longer under its zone's header, so it keeps the label.
     local headed = cfg and cfg.zoneHeaders and not (cfg.dungeonHeader == true and entry.tags and entry.tags.dungeon)
     local subtitle = (not folded and cfg and cfg.showZoneTag ~= false and not headed) and entry.subtitle or nil
+    -- A world quest's faction takes that line, gray once it no longer rewards. The key carries the gray,
+    -- so _sSub repaints a faction that stops rewarding.
+    local subSpent = false
+    if not folded and entry.faction then subtitle, subSpent = entry.faction, entry.factionSpent == true end
+    local subKey = subSpent and (subtitle .. "#spent") or subtitle
     -- Fills the shared block arrays. Nothing between here and the layout loop below may call
     -- buildBlocks again, which is the only thing that rewrites them.
     buildBlocks(entry, cfg, folded)
@@ -1115,7 +1121,7 @@ function Row:Render(row, entry, width, cfg, sample)
     -- changes whenever a setter assigns a new one, so tint swaps repaint without a bump.
     local unchanged =
            row._sTitle == titleText
-       and row._sSub   == subtitle
+       and row._sSub   == subKey
        and row._sState == entry.state
        and row._sFocus == entry.isFocused
        and row._sWidth == width
@@ -1214,6 +1220,8 @@ function Row:Render(row, entry, width, cfg, sample)
     local anchor
     if subtitle and subtitle ~= "" then
         row.subtitle:SetText(subtitle)
+        local c = subSpent and SPENT_COLOR or SUBTITLE_COLOR
+        row.subtitle:SetTextColor(c[1], c[2], c[3])
         row.subtitle:Show()
         anchor = row.subtitle
     else
@@ -1288,7 +1296,7 @@ function Row:Render(row, entry, width, cfg, sample)
     row:SetHeight(math.max(1, h))
     row._mStr, row._mText = titleH + subH + textH, nText
 
-    row._sTitle, row._sSub, row._sState = titleText, subtitle, entry.state
+    row._sTitle, row._sSub, row._sState = titleText, subKey, entry.state
     row._sFocus, row._sWidth, row._sText = entry.isFocused, width, lineText
     row._sTime = timeText
     row._sCardBg = cardBg
