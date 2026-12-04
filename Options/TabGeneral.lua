@@ -157,8 +157,9 @@ Options:RegisterTab({
             L["Raids, dungeons, delves."])
         hideRule("hideOnMapOpen", L["Hide tracker when world map is open"],
             L["Hides the tracker while the world map is up, so it does not sit over the map."])
-        -- No Mythic+ API on this client, so the toggle could never fire
-        if ns.Has.MythicPlus then
+        -- Era and TBC keep the Mythic+ calls with no keys behind them, so this also asks for the
+        -- scenario provider their TOCs never load, as the timer's box does.
+        if ns.Has.MythicPlus and ns:GetModule("Registry"):Get("scenarios") and not ns.ContentLacks("mythicplus") then
             hideRule("hideInMythicPlus", L["Hide tracker in Mythic+"],
                 L["Hides the tracker during an active Mythic+ run, then brings it back when the run ends."])
         end
@@ -172,10 +173,12 @@ Options:RegisterTab({
             function(v) DB:General().autoTrackAccepted = v end,
             L["Matches Blizzard's default."]))
 
-        general:Add(self:CreateCheckbox(content, L["Keep focused quest after relog"],
-            function() return DB:General().restoreSuperTrackOnLogin ~= false end,
-            function(v) DB:General().restoreSuperTrackOnLogin = v end,
-            L["Restores the waypoint arrow."]))
+        if ns.Has.SuperTrack then
+            general:Add(self:CreateCheckbox(content, L["Keep focused quest after relog"],
+                function() return DB:General().restoreSuperTrackOnLogin ~= false end,
+                function(v) DB:General().restoreSuperTrackOnLogin = v end,
+                L["Restores the waypoint arrow."]))
+        end
 
         -- Offered only where the other tracker is loaded: a toggle that could never do
         -- anything is worse than no toggle. The condition comes from the module so this row

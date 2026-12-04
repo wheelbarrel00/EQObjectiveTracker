@@ -112,8 +112,9 @@ local function scan() WorldQuestKeep:Scan() end
 
 function WorldQuestKeep:OnEnable()
     local Has = ns.Has
+    -- WoW Forever has no world quests, and its options build no box to turn this off.
     if not (Has.WorldQuests and Has.TasksTable and Has.TaskInfo and Has.WorldQuestWatchAdd
-            and Has.QuestWatchType and Has.QuestObjectives) then
+            and Has.QuestWatchType and Has.QuestObjectives) or ns.ContentLacks("worldquests") then
         return
     end
     started = true

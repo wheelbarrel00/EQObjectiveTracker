@@ -342,14 +342,17 @@ Options:RegisterTab({
             function(v) DB().showHandInText = v; render() end,
             L["A quest ready to turn in shows one line in place of its finished objectives, saying where to hand it in when the game says, or that it is ready for turn-in. A failed quest shows that it failed. On by default. Compact Mode's short finished line shows Ready for turn-in even with this box off."]))
 
-        onScreen:Add(self:CreateCheckbox(content, L["Simplify tracked achievements"],
-            function() return DB().simplifyGroups and DB().simplifyGroups.achievements end,
-            function(v)
-                DB().simplifyGroups = DB().simplifyGroups or {}
-                DB().simplifyGroups.achievements = v
-                render()
-            end,
-            L["Show only incomplete criteria for tracked achievements."]))
+        -- The Classic TOCs never load the achievements provider.
+        if Registry:Get("achievements") and not ns.ContentLacks("achievements") then
+            onScreen:Add(self:CreateCheckbox(content, L["Simplify tracked achievements"],
+                function() return DB().simplifyGroups and DB().simplifyGroups.achievements end,
+                function(v)
+                    DB().simplifyGroups = DB().simplifyGroups or {}
+                    DB().simplifyGroups.achievements = v
+                    render()
+                end,
+                L["Show only incomplete criteria for tracked achievements."]))
+        end
 
         local manualHint
         local function syncManualHint(value)
@@ -496,10 +499,12 @@ Options:RegisterTab({
         visibility:SetPoint("TOPLEFT", compactCard, "BOTTOMLEFT", 0, -gap)
         visibility:SetPoint("TOPRIGHT", compactCard, "BOTTOMRIGHT", 0, -gap)
 
-        -- Gated like the filter run above it: a section its TOC never loaded must not get a
-        -- toggle that can never do anything.
+        -- Gated like the filter run above it: a section its TOC never loaded, or one this client has
+        -- no content for, must not get a toggle that can never do anything.
         local liveSections = {}
-        for _, id in ipairs(Sections:Known()) do liveSections[id] = true end
+        for _, id in ipairs(Sections:Known()) do
+            if not ns.ContentLacks(id) then liveSections[id] = true end
+        end
 
         for _, row in ipairs(VISIBILITY_ROWS) do
             local id = row.id
@@ -638,7 +643,10 @@ Options:RegisterTab({
             -- Dimmed where the section makes no tab (hidden, or the zone bar unless docked), as a
             -- setting that is not in effect is dimmed. The move is still kept for when it is.
             self:SetDependent(wqTab, Tracker:DrawsOnTab("worldquests"))
-            local list = Sections:Order()
+            local list = {}
+            for _, id in ipairs(Sections:Order()) do
+                if not ns.ContentLacks(id) then list[#list + 1] = id end
+            end
             for i, id in ipairs(list) do
                 local r = orderRows[i]
                 if not r then
@@ -958,7 +966,7 @@ Options:RegisterTab({
         end
 
         -- Only the scenario provider reads a key, and the Classic TOCs do not load it
-        if ns.Has.ChallengeTimer and ns:GetModule("Registry"):Get("scenarios") then
+        if ns.Has.ChallengeTimer and ns:GetModule("Registry"):Get("scenarios") and not ns.ContentLacks("mythicplus") then
             local mplusCheck = self:CreateCheckbox(content, L["Show the Mythic+ timer"],
                 rowSetting("showMythicPlusTimer", true))
             scenarios:Add(mplusCheck)

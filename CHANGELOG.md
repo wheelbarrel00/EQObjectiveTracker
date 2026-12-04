@@ -5,6 +5,12 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.30.1] - 2026-12-03
+
+### Improvements
+
+- The options and the tracker's filter menu no longer show settings that can never do anything on your version of the game. On WoW Forever that is the World Quests, Bonus Objectives, Campaign quests and Scheduled quests filters, Always show campaign quests, the World Quests settings and World Quests Position, the Campaign, World Quests, Endeavors, Achievements and Profession section boxes, the Campaign, Bonus Objectives, Profession, Endeavors and Achievements rows of Section Order, Simplify tracked achievements, Show the Mythic+ timer, Hide tracker in Mythic+, and the Scenario and Scenario Bonus Objectives cards on the Appearance tab, whose preview no longer shows a sample Campaign section there either. On Classic Era and TBC Anniversary it is Simplify tracked achievements, Keep focused quest after relog, Hide tracker in Mythic+ and the Scenario card on the Appearance tab. Nothing you saved is changed.
+
 ## [2.30.0] - 2026-12-02
 
 ### New Features

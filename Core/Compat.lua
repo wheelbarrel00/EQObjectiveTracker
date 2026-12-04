@@ -112,3 +112,16 @@ function ns.IsForever()
     local toc = tonumber((select(4, GetBuildInfo())))
     return toc ~= nil and toc >= 16000 and toc < 17000
 end
+
+-- The probes above answer for the API, not the content behind it. WoW Forever passes them with 1.x
+-- content, so the options, the preview, the filter menu and the funnel's color leave these out there, and
+-- the world quest keep module does not start. The rows the tracker draws never read this.
+local FOREVER_LACKS = {
+    campaign = true, worldquest = true, bonus = true, scheduled = true,
+    worldquests = true, bonusobjectives = true, endeavors = true, achievements = true, profession = true,
+    scenarios = true, mythicplus = true,
+}
+
+function ns.ContentLacks(key)
+    return FOREVER_LACKS[key] == true and ns.IsForever()
+end

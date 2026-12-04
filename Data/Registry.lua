@@ -61,9 +61,11 @@ function Registry:Groups()
     return out
 end
 
--- Lets the options panel show a control only when some loaded provider can produce the
--- thing it filters. On Vanilla nothing declares "worldquest", so no dead toggle exists.
+-- Lets the options panel and the filter menu show a control only when some loaded provider can
+-- produce the thing it filters and the client has content for it. On Vanilla nothing declares
+-- "worldquest", and on WoW Forever ns.ContentLacks says no.
 function Registry:HasTag(tag)
+    if ns.ContentLacks(tag) then return false end
     for _, p in ipairs(self.order) do
         if p._available and p._tagSet[tag] then return true end
     end

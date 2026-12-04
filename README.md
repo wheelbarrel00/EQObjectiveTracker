@@ -25,7 +25,8 @@ its launch. It shows your quests there, and with Everything Quests and TomTom in
 you are following gets a TomTom arrow, as on Classic. With Everything Quests 2.10.0 or later
 installed, the zone progress bar counts the quests of the zone you are in, once Show zone
 progress bar is turned on in the Appearance tab. The retail-only sections, such as world quests
-and scenarios, have stayed empty there so far.
+and scenarios, stay empty there, so since 2.30.1 the options and the filter menu leave their
+settings out.
 
 On retail it tracks quests and campaign quests, world quests and bonus objectives, scenarios
 and delves, achievements, professions, and endeavors, covering both the Traveler's Log monthly

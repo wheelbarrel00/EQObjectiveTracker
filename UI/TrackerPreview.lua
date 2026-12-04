@@ -256,7 +256,8 @@ function Preview:Refresh(again)
                 y = y + ZoneBar:DrawDocked(self.zoneBar, content, y, ZONE_DONE, ZONE_TOTAL) + gap
                 zoneDrawn = true
             end
-        elseif samples[groupID] and declared[groupID] and not Sections:IsHidden(groupID) then
+        elseif samples[groupID] and declared[groupID] and not Sections:IsHidden(groupID)
+               and not ns.ContentLacks(groupID) then
             local list = samples[groupID]
             local h = self:Header(groupID)
             y = y + Sections:Place(h, content, y, { visibleCount = #list, totalCount = TOTALS[groupID] },

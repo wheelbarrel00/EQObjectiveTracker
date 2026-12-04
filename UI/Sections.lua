@@ -144,6 +144,8 @@ function Sections:Move(groupID, delta)
     end
     if not idx then return end
     local j = idx + delta
+    -- Steps over a section the Section Order card leaves out, so each click passes a row the player sees.
+    while order[j] and ns.ContentLacks(order[j]) do j = j + delta end
     if j < 1 or j > #order then return end
     order[idx], order[j] = order[j], order[idx]
 

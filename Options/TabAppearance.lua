@@ -928,67 +928,70 @@ Options:RegisterTab({
             L["Hides the up and down arrow buttons at the ends of the tracker scroll bar. The bar still scrolls by dragging the thumb or using the mouse wheel."])
         scrollBar:Add(w.hideArrowsCheck)
 
-        local scenario = stack(self:CreateGroup(content, L["Scenario"]))
+        -- The Classic TOCs never load the scenario provider, so the panel these style never draws there.
+        if ns:GetModule("Registry"):Get("scenarios") and not ns.ContentLacks("scenarios") then
+            local scenario = stack(self:CreateGroup(content, L["Scenario"]))
 
-        scenario:Add(self:CreateCheckbox(content, L["Show the stage banner"],
-            function() return DB().scenarioBanner ~= false end,
-            function(v) relayout("scenarioBanner", v); syncDependents() end,
-            L["Shows the scenario / delve banner, the artwork with the Stage line and its name. While it is off, the stage is one plain line under the event title instead, and the banner's own text options below are dimmed."]))
+            scenario:Add(self:CreateCheckbox(content, L["Show the stage banner"],
+                function() return DB().scenarioBanner ~= false end,
+                function(v) relayout("scenarioBanner", v); syncDependents() end,
+                L["Shows the scenario / delve banner, the artwork with the Stage line and its name. While it is off, the stage is one plain line under the event title instead, and the banner's own text options below are dimmed."]))
 
-        w.scShadowCheck = self:CreateCheckbox(content, L["Text Shadow"],
-            function() return DB().scenarioTextShadow ~= false end,
-            function(v) bannerRestyle("scenarioTextShadow", v); syncDependents() end,
-            L["Draws a drop-shadow behind the scenario / delve banner text (the Stage and name lines). This is SEPARATE from the Text Shadow above, which affects only the quest and objective text. The banner is styled on its own."])
-        local scShadowRow = scenario:Add(w.scShadowCheck)
+            w.scShadowCheck = self:CreateCheckbox(content, L["Text Shadow"],
+                function() return DB().scenarioTextShadow ~= false end,
+                function(v) bannerRestyle("scenarioTextShadow", v); syncDependents() end,
+                L["Draws a drop-shadow behind the scenario / delve banner text (the Stage and name lines). This is SEPARATE from the Text Shadow above, which affects only the quest and objective text. The banner is styled on its own."])
+            local scShadowRow = scenario:Add(w.scShadowCheck)
 
-        w.scShadowPicker = self:CreateColorPicker(content, L["Shadow Color"],
-            function() return DB().scenarioTextShadowColor end,
-            function(v) bannerRestyle("scenarioTextShadowColor", v) end,
-            L["Color and opacity of the banner's drop shadow."], true, nil, true)
-        satellite(self, scShadowRow, w.scShadowPicker)
+            w.scShadowPicker = self:CreateColorPicker(content, L["Shadow Color"],
+                function() return DB().scenarioTextShadowColor end,
+                function(v) bannerRestyle("scenarioTextShadowColor", v) end,
+                L["Color and opacity of the banner's drop shadow."], true, nil, true)
+            satellite(self, scShadowRow, w.scShadowPicker)
 
-        w.scShadowSizeSlider = self:CreateSlider(content, L["Shadow Size"], 1, 6, 0.5,
-            function() return DB().scenarioTextShadowStrength or 1 end,
-            function(v) bannerRestyle("scenarioTextShadowStrength", v) end,
-            L["How far the scenario banner's drop-shadow is cast. Higher values give a larger, more pronounced shadow. Lower values keep it tight. Only applies while the Scenario Text Shadow above is on."])
-        scenario:Add(w.scShadowSizeSlider, DEPENDENT)
+            w.scShadowSizeSlider = self:CreateSlider(content, L["Shadow Size"], 1, 6, 0.5,
+                function() return DB().scenarioTextShadowStrength or 1 end,
+                function(v) bannerRestyle("scenarioTextShadowStrength", v) end,
+                L["How far the scenario banner's drop-shadow is cast. Higher values give a larger, more pronounced shadow. Lower values keep it tight. Only applies while the Scenario Text Shadow above is on."])
+            scenario:Add(w.scShadowSizeSlider, DEPENDENT)
 
-        scenario:Add(self:CreateRadioGroup(content, L["Banner Alignment"],
-            SCENARIO_ALIGN,
-            function() return alignValue(DB().scenarioTextAlign) end,
-            function(v) relayout("scenarioTextAlign", v) end,
-            nil, nil,
-            L["Banner Alignment"],
-            L["Positions the scenario / delve banner within the tracker. Left lines it up with the quest text, Center keeps it centered (the default), and Right pushes it to the tracker's right edge."]))
+            scenario:Add(self:CreateRadioGroup(content, L["Banner Alignment"],
+                SCENARIO_ALIGN,
+                function() return alignValue(DB().scenarioTextAlign) end,
+                function(v) relayout("scenarioTextAlign", v) end,
+                nil, nil,
+                L["Banner Alignment"],
+                L["Positions the scenario / delve banner within the tracker. Left lines it up with the quest text, Center keeps it centered (the default), and Right pushes it to the tracker's right edge."]))
 
-        w.scSizeSlider = self:CreateSlider(content, L["Banner Text Size"], -4, 6, 0.5,
-            function() return DB().scenarioTextSizeDelta or 0 end,
-            function(v) relayout("scenarioTextSizeDelta", v) end,
-            L["Grows or shrinks the scenario / delve banner's Stage and name text. 0 is the default size. The banner artwork is a fixed size, so large values may overflow it."])
-        scenario:Add(w.scSizeSlider)
+            w.scSizeSlider = self:CreateSlider(content, L["Banner Text Size"], -4, 6, 0.5,
+                function() return DB().scenarioTextSizeDelta or 0 end,
+                function(v) relayout("scenarioTextSizeDelta", v) end,
+                L["Grows or shrinks the scenario / delve banner's Stage and name text. 0 is the default size. The banner artwork is a fixed size, so large values may overflow it."])
+            scenario:Add(w.scSizeSlider)
 
-        local scCritSizeSlider = self:CreateSlider(content, L["Criteria Text Size"], 8, 24, 0.5,
-            function() return DB().scenarioFontSize or 13 end,
-            function(v) relayout("scenarioFontSize", v) end,
-            L["Sizes the scenario / delve objective (criteria) lines shown under the banner, separately from the Banner Text Size above. Raise it if the criteria text looks small next to your quest and World Quest text."])
-        scenario:Add(scCritSizeSlider)
+            local scCritSizeSlider = self:CreateSlider(content, L["Criteria Text Size"], 8, 24, 0.5,
+                function() return DB().scenarioFontSize or 13 end,
+                function(v) relayout("scenarioFontSize", v) end,
+                L["Sizes the scenario / delve objective (criteria) lines shown under the banner, separately from the Banner Text Size above. Raise it if the criteria text looks small next to your quest and World Quest text."])
+            scenario:Add(scCritSizeSlider)
 
-        -- Out of syncDependents: they dim on nothing.
-        local scTitleSizeSlider = self:CreateSlider(content, L["Event Title Text Size"], -4, 12, 0.5,
-            function() return DB().scenarioTitleSizeDelta or 4 end,
-            function(v) relayout("scenarioTitleSizeDelta", v) end,
-            L["Grows or shrinks the event title above the scenario / delve banner, the line naming the scenario itself. This value is added to the Font Size above, and 4 is the default. A long title wraps rather than trailing off, so large values make the panel taller."])
-        scenario:Add(scTitleSizeSlider)
+            -- Out of syncDependents: they dim on nothing.
+            local scTitleSizeSlider = self:CreateSlider(content, L["Event Title Text Size"], -4, 12, 0.5,
+                function() return DB().scenarioTitleSizeDelta or 4 end,
+                function(v) relayout("scenarioTitleSizeDelta", v) end,
+                L["Grows or shrinks the event title above the scenario / delve banner, the line naming the scenario itself. This value is added to the Font Size above, and 4 is the default. A long title wraps rather than trailing off, so large values make the panel taller."])
+            scenario:Add(scTitleSizeSlider)
 
-        scenario:Add(self:CreateColorPicker(content, L["Event Title Color"],
-            function() return DB().scenarioTitleColor end,
-            function(v) relayout("scenarioTitleColor", v) end,
-            L["Color of the event title above the scenario / delve banner. It is set apart from the Section Header Color, because the scenario panel is not one of the tracker's sections."], nil, nil, true))
+            scenario:Add(self:CreateColorPicker(content, L["Event Title Color"],
+                function() return DB().scenarioTitleColor end,
+                function(v) relayout("scenarioTitleColor", v) end,
+                L["Color of the event title above the scenario / delve banner. It is set apart from the Section Header Color, because the scenario panel is not one of the tracker's sections."], nil, nil, true))
+        end
 
         -- Whether the provider registered, which the TOC already decides per flavor. ns.Has
         -- is a CAPABILITY probe and reads true on Classic, where the client keeps the
         -- functions and ships no scenarios behind them.
-        if ns.Has.ScenarioBonus and ns:GetModule("Registry"):Get("scenarios") then
+        if ns.Has.ScenarioBonus and ns:GetModule("Registry"):Get("scenarios") and not ns.ContentLacks("scenarios") then
             local bonus = stack(self:CreateGroup(content, L["Scenario Bonus Objectives"]))
 
             bonus:Add(self:CreateCheckbox(content, L["Show bonus objectives HUD"],

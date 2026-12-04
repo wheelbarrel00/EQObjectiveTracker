@@ -9,6 +9,14 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.30.1", date = "2026-12-03",
+        sections = {
+            { head = "Improvements", items = {
+                "The options and the tracker's filter menu no longer show settings that can never do anything on your version of the game. On WoW Forever that is the World Quests, Bonus Objectives, Campaign quests and Scheduled quests filters, Always show campaign quests, the World Quests settings and World Quests Position, the Campaign, World Quests, Endeavors, Achievements and Profession section boxes, the Campaign, Bonus Objectives, Profession, Endeavors and Achievements rows of Section Order, Simplify tracked achievements, Show the Mythic+ timer, Hide tracker in Mythic+, and the Scenario and Scenario Bonus Objectives cards on the Appearance tab, whose preview no longer shows a sample Campaign section there either. On Classic Era and TBC Anniversary it is Simplify tracked achievements, Keep focused quest after relog, Hide tracker in Mythic+ and the Scenario card on the Appearance tab. Nothing you saved is changed.",
+            } },
+        },
+    },
+    {
         version = "2.30.0", date = "2026-12-02",
         sections = {
             { head = "New Features", items = {
@@ -341,18 +349,6 @@ ns.Changelog = {
             { head = "Improvements", items = {
                 "/eqot status now names the two groups of event widgets under a scenario's objectives on its widgets line, lists a widget type it cannot read instead of leaving it out, and says when the sort order is reversed.",
                 "Updated for World of Warcraft patch 12.1.7.",
-            } },
-        },
-    },
-    {
-        version = "2.9.0", date = "2026-10-24",
-        sections = {
-            { head = "New Features", items = {
-                "To-Do Mode, on its own card on the Tracker tab, turns the Quests header, and the Campaign header on retail, into four counts: your unfinished quests in the zone you are in, the ones ready to turn in there, every quest there and every quest you have. Click a count and the section shows exactly those quests, with the count you picked underlined. It starts on your unfinished quests in the zone, each character remembers the count it picked, and a header stays up while a count you show is above 0, so you can always switch back. While it is on it decides which quests are in your zone, so Show only quests in current zone is dimmed and keeps your own setting for when you turn it off. The quest type filters, Show only tracked quests, pinned quests and every other section stay as they are, and the counts follow them. Quest popup boxes and pinned quests show whichever count you pick, as they always have. The card can hide any of the four counts, give each one its own color with a Class button, and size them. Off by default, on every version of the game. Requested by Tjuv.",
-                "Two new count colors on the Appearance tab's Quest Colors card, Count Color: Half Done and Count Color: Mostly Done, color a count like 5/10 from half done and one like 7/10 from seven tenths done. Both start unset, so no count changes color until you pick one, and Mostly Done takes Half Done's color while it is unset. Requested by Tjuv.",
-            } },
-            { head = "Improvements", items = {
-                "/eqot status now has a To-Do Mode line naming the count you picked and the four counts of each quest section.",
             } },
         },
     },
