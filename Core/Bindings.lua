@@ -5,5 +5,6 @@ local L = ns.L
 _G.BINDING_HEADER_EQOBJECTIVETRACKER = "EQ Objective Tracker"
 _G.BINDING_NAME_EQOT_FOLLOW_NEXT = L["Follow next quest"]
 _G.BINDING_NAME_EQOT_FOLLOW_PREV = L["Follow previous quest"]
+_G.BINDING_NAME_EQOT_FOLLOW_CLOSEST = L["Follow the closest quest"]
 _G["BINDING_NAME_CLICK EQOTQuestItem:LeftButton"] = L["Use the followed quest's item"]
 _G.BINDING_NAME_EQOT_TOGGLE = L["Show or hide the tracker"]

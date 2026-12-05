@@ -50,11 +50,20 @@ L["Disable drag-to-move and resize."] = "禁用拖拽移動與縮放。"
 L["Hide tracker in combat"] = "戰斗中隱藏追蹤器"
 L["Hides the tracker while you are in combat and brings it back when you leave."] = "進入戰斗隱藏追蹤器，脫離戰斗恢復顯示。"
 L["Hide tracker in instances"] = "副本內隱藏追蹤器"
-L["Raids, dungeons, delves."] = "團隊副本、地下城、探究。"
+L["Hides the tracker inside an instance and brings it back when you leave. The boxes below pick which kinds of instance count."] = "進入副本隱藏追蹤器，離開副本恢復顯示。下方的選項決定哪些類型的副本生效。"
+L["Untick to keep the tracker up in this kind of instance while Hide tracker in instances is on."] = "取消勾選，則在開啟「副本內隱藏追蹤器」時，此類副本中仍顯示追蹤器。"
+L["Dungeons"] = "地下城"
+L["Raids"] = "團隊副本"
+L["Delves and scenarios"] = "探究和場景戰役"
+L["Battlegrounds and arenas"] = "戰場和競技場"
 L["Hide tracker when world map is open"] = "打開世界地圖時隱藏追蹤器"
 L["Hides the tracker while the world map is up, so it does not sit over the map."] = "打開世界地圖時隱藏追蹤器，避免遮擋地圖。"
 L["Hide tracker in Mythic+"] = "史詩鑰石地下城中隱藏追蹤器"
 L["Hides the tracker during an active Mythic+ run, then brings it back when the run ends."] = "史詩鑰石副本進行時隱藏追蹤器，副本結束自動恢復。"
+L["Hide tracker in pet battles"] = "寵物對戰中隱藏追蹤器"
+L["Hides the tracker during a pet battle and brings it back when the battle ends."] = "寵物對戰時隱藏追蹤器，對戰結束恢復顯示。"
+L["Hide tracker in cities and inns"] = "城市和旅店中隱藏追蹤器"
+L["Hides the tracker while you are resting, in a city or an inn, and brings it back when you leave."] = "在城市或旅店中休息時隱藏追蹤器，離開後恢復顯示。"
 L["Hide tracker when no quests are showing"] = "當無任務可顯示時隱藏追蹤器"
 L["Hides the whole tracker while you have no quest or campaign rows, and brings it back the moment you accept one. Nothing else keeps it on screen by itself, including world quests, achievements, the zone progress bar, and the delve or scenario panel."] = "當您沒有任務或戰役行時隱藏整個追蹤器，並在您接受任務或戰役時將其帶回來。沒有其他東西可以將其單獨保留在螢幕上，包括世界任務、成就、區域進度條以及探究或場景面板。"
 L["Auto-track accepted quests"] = "自動追蹤已接受任務"
@@ -187,6 +196,8 @@ L["Show hand-in text on finished quests"] = "在已完成任務上顯示提交�
 L["A quest ready to turn in shows one line in place of its finished objectives, saying where to hand it in when the game says, or that it is ready for turn-in. A failed quest shows that it failed. On by default. Compact Mode's short finished line shows Ready for turn-in even with this box off."] = "可提交的任務以一行文字代替已完成的目標：遊戲提供時顯示提交地點，否則顯示可提交。失敗的任務會顯示已失敗。預設開啟。「緊湊模式」的簡短完成行即使在此項關閉時也會顯示可提交。"
 L["Simplify tracked achievements"] = "簡化已追蹤成就顯示"
 L["Show only incomplete criteria for tracked achievements."] = "追蹤的成就僅顯示未完成條件。"
+L["Track achievements as you make progress"] = "取得進度時追蹤成就"
+L["When you earn a step of an achievement you have not finished, it is added to the tracker. Statistics and guild achievements are left out, and nothing is added once the game's tracking limit is full."] = "完成某個未完成成就的一個步驟時，該成就會加入追蹤器。統計和公會成就除外，遊戲的追蹤數量達到上限後不再加入。"
 L["Sort Order"] = "排序方式"
 L["Drag and drop the quests in the tracker to reorder them however you like."] = "在追蹤器內拖拽任務來自定義排序。"
 L["Finished quests last"] = "已完成任務排在最後"
@@ -629,6 +640,7 @@ L["Search results"] = "搜尋結果"
 -- Core/Bindings.lua
 L["Follow next quest"] = "超級追蹤下一個任務"
 L["Follow previous quest"] = "超級追蹤上一個任務"
+L["Follow the closest quest"] = "超級追蹤最近的任務"
 L["Use the followed quest's item"] = "使用超級追蹤任務的物品"
 
 -- Core/Init.lua
@@ -700,9 +712,6 @@ L["Lives:"] = "生命："
 -- Data/Widgets.lua
 L["Tier %d"] = "%d 級"
 
--- Data/ZoneGroups.lua
-L["Dungeons"] = "地下城"
-
 -- UI/AutoQuestPopup.lua
 L["Click to view quest"] = "點擊查看任務"
 L["Quest Complete!"] = "任務完成！"
@@ -714,6 +723,8 @@ L["tracker unlocked."] = "追蹤框已解鎖。"
 L["position and size reset."] = "位置與大小已重置。"
 L["Blizzard's quest tracker is in use - see /eqot, General."] = "正在使用暴雪任務追蹤器，請查看 /eqot 的通用設置。"
 L["No quests to follow."] = "沒有可超級追蹤的任務。"
+L["On this version of the game, following the closest quest needs Everything Quests installed."] = "此版本的遊戲中，超級追蹤最近的任務需要安裝 Everything Quests。"
+L["None of your quests has a distance to follow."] = "沒有可測距離的任務可供超級追蹤。"
 L["no Everything Quests configuration found to import."] = "未找到可導入的 Everything Quests 配置。"
 L["Import from Everything Quests"] = "從 Everything Quests 導入"
 L["Reset this profile to defaults and replace it with your Everything Quests tracker settings?\n\nThis cannot be undone. Make a new profile first if you want to keep the current one."] = "將該設定檔恢復預設，並替換為Everything Quests追蹤器設置？\n\n此操作不可撤銷。如需保留當前配置，請先新建設定檔。"
@@ -729,6 +740,10 @@ L["Not now"] = "暫不"
 L["You are using the Gamepad UI. The game's own quest tracker works with a controller, and this one does not yet."] = "你正在使用手把界面。遊戲內建的任務追蹤器支援手把，而本追蹤器暫不支援。"
 L["Use the game's quest tracker while the Gamepad UI is on? The interface reloads. You can change this later on the General tab."] = "啟用手把界面時使用遊戲的任務追蹤器嗎？界面將會重載。之後可在【通用】標籤頁中更改。"
 L["No"] = "否"
+
+-- UI/Masque.lua
+L["Quest Item Buttons"] = "任務物品按鈕"
+L["Delve and Scenario Spells"] = "探究和場景戰役法術"
 
 -- UI/QuestieCoexist.lua
 L["Questie's own quest tracker is on screen alongside this one.\n\nHide Questie's tracker? You can change this later on the General tab. This only hides the frame, and leaves Questie's settings and tracked quests alone."] = "Questie 內建的任務追蹤器正與此追蹤器一同顯示在螢幕上。\n\n是否隱藏 Questie 的追蹤器？之後可在【通用】標籤頁中更改。此操作僅隱藏框體，不會改動 Questie 的設置或它所追蹤的任務。"

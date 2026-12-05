@@ -51,6 +51,23 @@ end
 handlers.next = function() step(1) end
 handlers.prev = function() step(-1) end
 
+handlers.closest = function()
+    local Walk = ns:GetModule("FollowWalk")
+    if not Walk:CanMeasure() then
+        ns:Print(L["On this version of the game, following the closest quest needs Everything Quests installed."])
+        return
+    end
+    local n
+    if not ns:UsesBlizzardTracker() then n = tracker():FollowOrder(followIds, followProvs) end
+    if not n then n = Walk:WatchOrder(followIds, followProvs) end
+    local i = Walk:Closest(followIds, n)
+    if not i then
+        ns:Print(n and n > 0 and L["None of your quests has a distance to follow."] or L["No quests to follow."])
+        return
+    end
+    Walk:Follow(followProvs[i], followIds[i])
+end
+
 handlers.whatsnew = function()
     local WN = ns:GetModule("WhatsNew")
     if WN then WN:Show() end
@@ -220,6 +237,7 @@ handlers.status = function()
         debugLine("Keystone")
         debugLine("MythicPlus")
     end
+    debugLine("Masque")
     debugLine("ManualOrder")
     debugLine("Distance")
     debugLine("Migrate")
@@ -557,7 +575,7 @@ function Commands:OnEnable()
         else
             -- The subcommands are literals the dispatcher matches, so they stay outside
             -- L. Only the word introducing them is translated.
-            ns:Print(L["commands:"] .. " lock, unlock, reset, toggle, next, prev, whatsnew, status, debug, "
+            ns:Print(L["commands:"] .. " lock, unlock, reset, toggle, next, prev, closest, whatsnew, status, debug, "
                 .. "bonushud [test], mplus [test|late], popup [test], timer [test], importeq, modules, disable <m>, enable <m>")
         end
     end

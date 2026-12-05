@@ -65,9 +65,10 @@ focusing a quest also points a TomTom arrow at it.
   quest.
 - The zone progress bar stays empty. Its zone routing data covers Midnight only, and Everything
   Quests counts zones for it on WoW Forever alone so far.
-- **Distances need Everything Quests** (2.14.0 or later), for the Distance sort order and for Show
-  distance after quest titles, since these clients cannot measure how far away a quest is. Without
-  it the Distance order does nothing and no distance shows.
+- **Distances need Everything Quests** (2.14.0 or later), for the Distance sort order, for Show
+  distance after quest titles and for Follow the closest quest, since these clients cannot measure
+  how far away a quest is. Without it the Distance order does nothing, no distance shows, and Follow
+  the closest quest says it needs Everything Quests.
 - Some options still appear that cannot do anything on Classic, for the same reasons.
 
 ### Questie
@@ -97,6 +98,12 @@ Tracker asks EllesmereUI to hide that window, through the call EllesmereUI uses 
 itself, so the two do not sit side by side. It waits for a fight to end before asking. With Use
 Blizzard's quest tracker on, EllesmereUI's tracker is left alone. Without that option, EllesmereUI
 uses the game's tracker, which this addon hides already.
+
+### Masque
+
+With Masque installed, the quest item buttons and the delve and scenario spell buttons take
+your Masque skin. Each kind gets its own group under EQ Objective Tracker in Masque's own options
+once the tracker has shown a button of that kind, and either group can be switched off there.
 
 ### AllTheThings
 
@@ -164,9 +171,13 @@ Custom Quest Tracker or Questie's tracker installed, this addon stops hiding the
 tracker is in use, so theirs can come back, and if one of them hides the game's tracker the
 shortcut still reaches nothing.
 
-The same macros, and four key bindings in Key Bindings under the EQ Objective Tracker heading (Follow
-next quest, Follow previous quest, Use the followed quest's item, Show or hide the tracker), work on
-every game version from the keyboard.
+The same macros, and five key bindings in Key Bindings under the EQ Objective Tracker heading (Follow
+next quest, Follow previous quest, Follow the closest quest, Use the followed quest's item, Show or
+hide the tracker), work on every game version from the keyboard. Follow the closest quest, also
+`/eqot closest`, follows the nearest quest the tracker shows, or of your tracked quests while the
+game's tracker is in use or this one is hidden, and leaves the one you follow alone when none can
+be measured. On Classic Era and TBC Anniversary it needs Everything Quests for the
+distances, as the Distance sort does.
 
 ## What it tracks
 
@@ -203,7 +214,8 @@ every game version from the keyboard.
   covering the bonus loot mechanics inside a delve and a lives and deaths readout for the run.
   Its background and its border are yours to recolor, or to switch off entirely and leave the
   text floating. Off by default
-- **Achievements**, **professions** with reagent counts, and **endeavors**, covering both the
+- **Achievements** (with Track achievements as you make progress, an achievement you earn a step of
+  joins the tracker), **professions** with reagent counts, and **endeavors**, covering both the
   Traveler's Log monthly activities and the neighborhood tasks you have tracked, which the
   default tracker draws together under that same header
 - **Progress bars** for objectives that report a percentage or a running total, drawn the way
@@ -255,6 +267,7 @@ events, which would otherwise not appear anywhere.
 | `/eqot reset` | Restore the default position and size |
 | `/eqot toggle` | Show or hide the tracker |
 | `/eqot next` / `prev` | Follow the next or previous quest the tracker shows |
+| `/eqot closest` | Follow the nearest quest the tracker shows |
 | `/eqot whatsnew` | Open the What's New window |
 | `/eqot status` | Print what each provider emitted and what reached the screen |
 | `/eqot bonushud` | Print what the bonus objectives HUD can see, or `test` to place it |
@@ -380,11 +393,14 @@ with or without that box, leaving open any you open again and any you can hand i
 Both boxes are off by default, and folds are saved per character until the quest is handed in or
 abandoned.
 
-The tracker can hide itself while you are in combat, inside an instance, on a Mythic+ run,
-while the world map is open, or while you have no quests showing. Each is its own toggle, and
-all are off by default. The last of those counts quest and campaign rows only, so nothing else
-keeps the tracker on screen by itself, including world quests, achievements, the zone progress
-bar, and the delve or scenario panel.
+The tracker can hide itself while you are in combat, inside an instance, on a Mythic+ run, in a pet
+battle (retail), while you are resting in a city or an inn, while the world map is open, or while
+you have no quests showing. Each is its own toggle, and all are off by default. The last of those
+counts quest and campaign rows only, so nothing else keeps the tracker on screen by itself,
+including world quests, achievements, the zone progress bar, and the delve or scenario panel. Hide
+tracker in instances has a box under it for each kind of instance (dungeons, raids, battlegrounds
+and arenas, and on retail delves and scenarios), all ticked, so unticking one keeps the tracker up
+there.
 
 Almost everything is configurable: fonts (42 bundled, plus anything from LibSharedMedia, each
 shown in its own typeface in the picker; a Russian game client offers the 25 with Russian letters,
@@ -584,9 +600,11 @@ Everything Quests uses these on WoW Forever, where the game has no questlines to
 `distance` is called with a quest ID and returns how many yards away the quest's nearest point is
 (an objective, or where it is handed in once finished), or nil when it does not know or the quest
 is on another continent, which sorts the quest last. Sources are asked only on versions of the game
-with no distance of their own (Classic Era and TBC Anniversary), only while the sort order is
-Distance or Show distance after quest titles is on, and only for the quests that pass the tracker's
-filters. The title shows the answer rounded to 10 yards, and nothing for nil. Each answer is kept until the player
+with no distance of their own (Classic Era and TBC Anniversary): while the sort order is Distance
+or Show distance after quest titles is on, for the quests that pass the tracker's filters, and once
+for each quest the tracker could follow when Follow the closest quest is used, an answer that is
+not kept. The title shows the answer rounded to 10 yards, and nothing for nil. Each kept answer
+lasts until the player
 moves, five seconds pass, a quest is accepted, a source is added or removed, or `DistanceChanged()`
 is called, which drops the kept answers a frame later however many times it was called, so the
 tracker's next redraw asks every one of those quests again. The

@@ -48,11 +48,20 @@ L["Disable drag-to-move and resize."] = "Désactive le glisser-déposer et le re
 L["Hide tracker in combat"] = "Cacher le module de suivi pendant le combat"
 L["Hides the tracker while you are in combat and brings it back when you leave."] = "Cache le module de suivi pendant que vous êtes en combat et le réaffiche dès que vous en sortez."
 L["Hide tracker in instances"] = "Cacher le module de suivi en instance"
-L["Raids, dungeons, delves."] = "Raids, donjons, gouffres."
+L["Hides the tracker inside an instance and brings it back when you leave. The boxes below pick which kinds of instance count."] = "Cache le module de suivi dans une instance et le réaffiche dès que vous en sortez. Les cases ci-dessous choisissent les types d'instance concernés."
+L["Untick to keep the tracker up in this kind of instance while Hide tracker in instances is on."] = "Décochez cette case pour garder le module de suivi affiché dans ce type d'instance tant que « Cacher le module de suivi en instance » est activé."
+L["Dungeons"] = "Donjons"
+L["Raids"] = "Raids"
+L["Delves and scenarios"] = "Gouffres et scénarios"
+L["Battlegrounds and arenas"] = "Champs de bataille et arènes"
 L["Hide tracker when world map is open"] = "Cacher le module de suivi quand la carte du monde est ouverte"
 L["Hides the tracker while the world map is up, so it does not sit over the map."] = "Cache le module de suivi tant que la carte du monde est ouverte, pour qu'il ne la recouvre pas."
 L["Hide tracker in Mythic+"] = "Cacher le module de suivi en Mythique+"
 L["Hides the tracker during an active Mythic+ run, then brings it back when the run ends."] = "Cache le module de suivi pendant une course Mythique+ en cours, puis le réaffiche une fois la course terminée."
+L["Hide tracker in pet battles"] = "Cacher le module de suivi en combat de mascottes"
+L["Hides the tracker during a pet battle and brings it back when the battle ends."] = "Cache le module de suivi pendant un combat de mascottes et le réaffiche une fois le combat terminé."
+L["Hide tracker in cities and inns"] = "Cacher le module de suivi en ville et à l'auberge"
+L["Hides the tracker while you are resting, in a city or an inn, and brings it back when you leave."] = "Cache le module de suivi pendant que vous vous reposez, en ville ou dans une auberge, et le réaffiche dès que vous partez."
 L["Hide tracker when no quests are showing"] = "Cacher le module de suivi quand aucune quête n'est affichée"
 L["Hides the whole tracker while you have no quest or campaign rows, and brings it back the moment you accept one. Nothing else keeps it on screen by itself, including world quests, achievements, the zone progress bar, and the delve or scenario panel."] = "Cache tout le module de suivi tant que vous n'avez aucune ligne de quête ou de campagne, et le fait réapparaître dès que vous acceptez une quête. Rien d'autre ne le garde affiché à lui seul, pas même les expéditions, les hauts-faits, la barre de progrès de la zone ni le panneau de gouffre ou de scénario."
 L["Auto-track accepted quests"] = "Suivi automatique des quêtes acceptées"
@@ -185,6 +194,8 @@ L["Show hand-in text on finished quests"] = "Afficher le texte de remise sur les
 L["A quest ready to turn in shows one line in place of its finished objectives, saying where to hand it in when the game says, or that it is ready for turn-in. A failed quest shows that it failed. On by default. Compact Mode's short finished line shows Ready for turn-in even with this box off."] = "Une quête prête à être rendue affiche une seule ligne à la place de ses objectifs accomplis, qui indique où la rendre quand le jeu le précise, ou qu'elle est prête à être rendue. Une quête échouée indique qu'elle a échoué. Activé par défaut. La ligne de fin courte du Mode compact indique que la quête est prête à être rendue, même si cette option est désactivée."
 L["Simplify tracked achievements"] = "Simplifier les hauts-faits suivis"
 L["Show only incomplete criteria for tracked achievements."] = "Affiche uniquement les critères incomplets des hauts-faits suivis."
+L["Track achievements as you make progress"] = "Suivre les hauts-faits quand vous progressez"
+L["When you earn a step of an achievement you have not finished, it is added to the tracker. Statistics and guild achievements are left out, and nothing is added once the game's tracking limit is full."] = "Quand vous accomplissez une étape d'un haut-fait que vous n'avez pas terminé, il est ajouté au module de suivi. Les statistiques et les hauts-faits de guilde sont exclus, et rien n'est ajouté une fois la limite de suivi du jeu atteinte."
 L["Sort Order"] = "Ordre de tri"
 L["Drag and drop the quests in the tracker to reorder them however you like."] = "Glisser-déposer les quêtes dans le module de suivi pour les réorganiser comme vous le souhaitez."
 L["Finished quests last"] = "Quêtes terminées en dernier"
@@ -627,6 +638,7 @@ L["Search results"] = "Résultats de la recherche"
 -- Core/Bindings.lua
 L["Follow next quest"] = "Super-suivre la quête suivante"
 L["Follow previous quest"] = "Super-suivre la quête précédente"
+L["Follow the closest quest"] = "Super-suivre la quête la plus proche"
 L["Use the followed quest's item"] = "Utiliser l'objet de la quête suivie"
 
 -- Core/Init.lua
@@ -698,9 +710,6 @@ L["Lives:"] = "Vies:"
 -- Data/Widgets.lua
 L["Tier %d"] = "Palier %d"
 
--- Data/ZoneGroups.lua
-L["Dungeons"] = "Donjons"
-
 -- UI/AutoQuestPopup.lua
 L["Click to view quest"] = "Cliquez pour voir la quête"
 L["Quest Complete!"] = "Quête Complétée!"
@@ -712,6 +721,8 @@ L["tracker unlocked."] = "Module déverrouillé"
 L["position and size reset."] = "Position et taille réinitialisées"
 L["Blizzard's quest tracker is in use - see /eqot, General."] = "Le module de suivi de Blizzard est actif - voir /eqot, Général."
 L["No quests to follow."] = "Aucune quête à super-suivre."
+L["On this version of the game, following the closest quest needs Everything Quests installed."] = "Sur cette version du jeu, super-suivre la quête la plus proche nécessite qu'Everything Quests soit installé."
+L["None of your quests has a distance to follow."] = "Aucune de vos quêtes n'a de distance connue."
 L["no Everything Quests configuration found to import."] = "Aucune configuration Everything Quests à importer"
 L["Import from Everything Quests"] = "Importer depuis Everything Quests"
 L["Reset this profile to defaults and replace it with your Everything Quests tracker settings?\n\nThis cannot be undone. Make a new profile first if you want to keep the current one."] = "Réinitialiser ce profil par défaut et le remplacer par vos réglages du module de suivi Everything Quests?\n\nCette action est irréversible. Créez d'abord un nouveau profil si vous souhaitez conserver l'actuel."
@@ -727,6 +738,10 @@ L["Not now"] = "Pas maintenant"
 L["You are using the Gamepad UI. The game's own quest tracker works with a controller, and this one does not yet."] = "Vous utilisez l'interface manette. Le module de suivi des quêtes du jeu fonctionne avec une manette, celui-ci pas encore."
 L["Use the game's quest tracker while the Gamepad UI is on? The interface reloads. You can change this later on the General tab."] = "Utiliser le module de suivi du jeu tant que l'interface manette est active? L'interface se recharge. Vous pourrez changer cela plus tard dans l'onglet Général."
 L["No"] = "Non"
+
+-- UI/Masque.lua
+L["Quest Item Buttons"] = "Boutons d'objets de quête"
+L["Delve and Scenario Spells"] = "Sorts des gouffres et des scénarios"
 
 -- UI/QuestieCoexist.lua
 L["Questie's own quest tracker is on screen alongside this one.\n\nHide Questie's tracker? You can change this later on the General tab. This only hides the frame, and leaves Questie's settings and tracked quests alone."] = "Le suivi de quêtes de Questie est affiché à l'écran en même temps que celui-ci.\n\nMasquer le suivi de Questie ? Vous pourrez changer cela plus tard dans l'onglet Général. Cela masque seulement le cadre et ne touche ni aux réglages de Questie ni aux quêtes qu'il suit."

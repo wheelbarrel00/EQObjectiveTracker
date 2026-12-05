@@ -13,6 +13,13 @@ DB.defaults = {
             hideInInstances  = false,
             hideOnMapOpen    = false,
             hideInMythicPlus = false,
+            hideInPetBattles = false,
+            hideWhileResting = false,
+            -- New keys under hideInInstances, each true so the main box hides in every instance as it always has.
+            hideInstanceDungeons  = true,
+            hideInstanceRaids     = true,
+            hideInstanceScenarios = true,
+            hideInstancePvP       = true,
             -- Counted by Tracker:Render and read by UI/Visibility.lua. New key, so no stored
             -- value exists for a default to silently overrule - see the AceDB note below.
             hideWhenNoQuests = false,
@@ -75,6 +82,7 @@ DB.defaults = {
             sortFinishedLast     = false,
             sortMarkedFirst      = false,
             showWorldQuestFaction = false,
+            autoTrackAchievements = false,
             manualOrder          = {},
             simplifyMode         = false,
             hideFinishedObjectives = false,

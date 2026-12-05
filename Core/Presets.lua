@@ -49,6 +49,7 @@ Presets.KEPT_KEYS = {
     "questAcceptSound", "questTurnInSoundEnabled", "questTurnInSound", "objectiveDoneSoundEnabled",
     "objectiveDoneSound", "objectiveProgressSoundEnabled", "objectiveProgressSound", "soundChannel",
     "showOnlyWatched", "sortMode", "sortReverse", "sortFinishedLast", "sortMarkedFirst", "showWorldQuestFaction",
+    "autoTrackAchievements",
     "manualOrder", "filters.showNormal", "filters.showDaily", "filters.showWeekly", "filters.showScheduled",
     "filters.showCampaign", "filters.showWorld", "filters.showBonus",
     "filters.onlyCurrentZone", "filters.campaignAnyZone", "filters.showInstance", "filters.showOutsideInstance",

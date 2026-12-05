@@ -64,7 +64,7 @@ read_globals = {
     -- Only probed, so the quest tooltip can run other addons' post-calls where the system exists.
     "TooltipDataProcessor",
     "C_VignetteInfo", "C_UnitAuras", "C_UIWidgetManager", "C_Spell",
-    "IsInInstance", "C_ChallengeMode", "WorldMapFrame",
+    "IsInInstance", "C_ChallengeMode", "WorldMapFrame", "C_PetBattles", "IsResting",
     -- The Mythic+ key timer: the world timer it runs on, the current affixes for the sample
     -- key, and the leader check that picks the time's-up tooltip line
     "GetWorldElapsedTimers", "GetWorldElapsedTime", "C_MythicPlus", "UnitIsGroupLeader",

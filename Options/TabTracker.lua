@@ -352,6 +352,9 @@ Options:RegisterTab({
                     render()
                 end,
                 L["Show only incomplete criteria for tracked achievements."]))
+            local trackGet, trackSet = trackerSetting("autoTrackAchievements")
+            onScreen:Add(self:CreateCheckbox(content, L["Track achievements as you make progress"], trackGet, trackSet,
+                L["When you earn a step of an achievement you have not finished, it is added to the tracker. Statistics and guild achievements are left out, and nothing is added once the game's tracking limit is full."]))
         end
 
         local manualHint

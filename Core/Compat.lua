@@ -81,6 +81,7 @@ Has.ScenarioBonus       = method(C_Scenario, "GetBonusSteps")
                           and method(C_ScenarioInfo, "GetCriteriaInfoByStep")
 Has.Map                 = method(C_Map, "GetBestMapForUnit")
 Has.MythicPlus          = method(C_ChallengeMode, "IsChallengeModeActive")
+Has.PetBattles          = method(C_PetBattles, "IsInBattle")
 -- The reads Blizzard's own key timer cannot do without. The death count and affix names are
 -- each pcalled where they are read, so a client lacking one still draws the timer.
 Has.ChallengeTimer      = method(C_ChallengeMode, "GetActiveChallengeMapID")
@@ -119,7 +120,7 @@ end
 local FOREVER_LACKS = {
     campaign = true, worldquest = true, bonus = true, scheduled = true,
     worldquests = true, bonusobjectives = true, endeavors = true, achievements = true, profession = true,
-    scenarios = true, mythicplus = true,
+    scenarios = true, mythicplus = true, petbattles = true,
 }
 
 function ns.ContentLacks(key)

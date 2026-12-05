@@ -17,6 +17,25 @@ local function inMythicPlus()
     return C_ChallengeMode.IsChallengeModeActive() and true or false
 end
 
+-- The kinds a box under Hide tracker in instances can spare. A kind not listed here follows the main box
+-- alone, as every instance did before the boxes.
+local INSTANCE_KIND = {
+    party = "hideInstanceDungeons", raid = "hideInstanceRaids", scenario = "hideInstanceScenarios",
+    pvp = "hideInstancePvP", arena = "hideInstancePvP",
+}
+
+local function instanceHides(g)
+    if not (g.hideInInstances and IsInInstance) then return false end
+    local inside, kind = IsInInstance()
+    if not inside then return false end
+    local key = INSTANCE_KIND[kind]
+    return key == nil or g[key] ~= false
+end
+
+local function inPetBattle()
+    return ns.Has.PetBattles and C_PetBattles.IsInBattle() and true or false
+end
+
 -- Installed lazily, and ONLY once the map rule is actually switched on, because a Blizzard
 -- frame should not be hooked for a feature the player has switched off. That is hygiene and
 -- NOT a fix for anything: this was made lazy while chasing the SetPassThroughButtons blocked
@@ -64,8 +83,10 @@ local function shouldHide(f)
     local g = cfg()
     if not g then return false end
     if g.hideInCombat     and inCombat()                                then return true, "combat" end
-    if g.hideInInstances  and IsInInstance and (IsInInstance())         then return true, "instance" end
+    if instanceHides(g)                                                 then return true, "instance" end
     if g.hideInMythicPlus and inMythicPlus()                            then return true, "mythicplus" end
+    if g.hideInPetBattles and inPetBattle()                             then return true, "petbattle" end
+    if g.hideWhileResting and IsResting and IsResting()                 then return true, "resting" end
     if g.hideOnMapOpen    and WorldMapFrame and WorldMapFrame:IsShown() then return true, "map" end
     if g.hideWhenNoQuests and questRows == 0                            then return true, "noquests" end
     return false
@@ -468,13 +489,19 @@ function Visibility:DebugLine()
     local g = cfg() or {}
     local Tracker = ns:GetModule("Tracker")
     local f = Tracker and Tracker.frame
-    return ("visibility: ruleHide=%s | cfg combat=%s inst=%s m+=%s map=%s | now combat=%s inst=%s m+=%s map=%s | frame %s alpha=%.2f pending=%s | released %d mouse, %d wheel | %s")
+    local kind
+    if IsInInstance then kind = select(2, IsInInstance()) end
+    return ("visibility: ruleHide=%s | cfg combat=%s inst=%s (dungeons=%s raids=%s scenarios=%s pvp=%s) m+=%s map=%s pet=%s rest=%s | now combat=%s inst=%s (%s) m+=%s pet=%s rest=%s map=%s | frame %s alpha=%.2f pending=%s | released %d mouse, %d wheel | %s")
         :format(tostring(self:IsRuleHiding()),
                 tostring(g.hideInCombat), tostring(g.hideInInstances),
+                tostring(g.hideInstanceDungeons ~= false), tostring(g.hideInstanceRaids ~= false),
+                tostring(g.hideInstanceScenarios ~= false), tostring(g.hideInstancePvP ~= false),
                 tostring(g.hideInMythicPlus), tostring(g.hideOnMapOpen),
+                tostring(g.hideInPetBattles), tostring(g.hideWhileResting),
                 tostring(inCombat()),
-                tostring(IsInInstance and (IsInInstance()) or false),
-                tostring(inMythicPlus()),
+                tostring(IsInInstance and (IsInInstance()) or false), tostring(kind),
+                tostring(inMythicPlus()), tostring(inPetBattle()),
+                tostring(IsResting and IsResting() and true or false),
                 tostring(WorldMapFrame and WorldMapFrame:IsShown() or false),
                 f and (f:IsShown() and "shown" or "hidden") or "none",
                 f and f:GetAlpha() or -1,
@@ -501,6 +528,11 @@ function Visibility:OnEnable()
     end)
     Events:On("CHALLENGE_MODE_START",     apply)
     Events:On("CHALLENGE_MODE_COMPLETED", apply)
+    Events:On("PLAYER_UPDATE_RESTING",    apply)
+    if ns.Has.PetBattles then
+        Events:On("PET_BATTLE_OPENING_START", apply)
+        Events:On("PET_BATTLE_CLOSE",         apply)
+    end
 
     -- The map frame is load-on-demand, so ensureMapHook retries here rather than at load.
     Events:On("PLAYER_ENTERING_WORLD", apply)

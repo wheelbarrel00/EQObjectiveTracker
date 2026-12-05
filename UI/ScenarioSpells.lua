@@ -81,6 +81,7 @@ local function buildButton(container)
 
     b:Hide()
     IB:Adopt(b)
+    ns:GetModule("Masque"):Skin(b, "spell")
     return b
 end
 

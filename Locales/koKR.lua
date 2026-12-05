@@ -48,11 +48,20 @@ L["Disable drag-to-move and resize."] = "드래그 이동/크기 조정 비활�
 L["Hide tracker in combat"] = "전투 중 추적기 숨김"
 L["Hides the tracker while you are in combat and brings it back when you leave."] = "전투 중에는 추적기를 숨기고, 전투가 끝나면 다시 표시합니다."
 L["Hide tracker in instances"] = "인스턴스에서 추적기 숨김"
-L["Raids, dungeons, delves."] = "공격대, 던전, 구렁."
+L["Hides the tracker inside an instance and brings it back when you leave. The boxes below pick which kinds of instance count."] = "인스턴스 안에서는 추적기를 숨기고, 나오면 다시 표시합니다. 아래 체크 상자에서 어떤 종류의 인스턴스에 적용할지 고릅니다."
+L["Untick to keep the tracker up in this kind of instance while Hide tracker in instances is on."] = "'인스턴스에서 추적기 숨김'이 켜져 있어도 이 종류의 인스턴스에서는 추적기를 계속 표시하려면 체크를 해제하세요."
+L["Dungeons"] = "던전"
+L["Raids"] = "공격대"
+L["Delves and scenarios"] = "구렁 및 시나리오"
+L["Battlegrounds and arenas"] = "전장 및 투기장"
 L["Hide tracker when world map is open"] = "지도 열면 추적기 숨김"
 L["Hides the tracker while the world map is up, so it does not sit over the map."] = "세계 지도가 열려 있는 동안 추적기를 숨겨 지도를 가리지 않게 합니다."
 L["Hide tracker in Mythic+"] = "쐐기에서 추적기 숨김"
 L["Hides the tracker during an active Mythic+ run, then brings it back when the run ends."] = "쐐기 진행 중에는 추적기를 숨기고, 종료되면 다시 표시합니다."
+L["Hide tracker in pet battles"] = "애완동물 대전에서 추적기 숨김"
+L["Hides the tracker during a pet battle and brings it back when the battle ends."] = "애완동물 대전 중에는 추적기를 숨기고, 대전이 끝나면 다시 표시합니다."
+L["Hide tracker in cities and inns"] = "도시와 여관에서 추적기 숨김"
+L["Hides the tracker while you are resting, in a city or an inn, and brings it back when you leave."] = "도시나 여관에서 휴식 중일 때 추적기를 숨기고, 떠나면 다시 표시합니다."
 L["Hide tracker when no quests are showing"] = "표시할 퀘스트가 없으면 추적기 숨김"
 L["Hides the whole tracker while you have no quest or campaign rows, and brings it back the moment you accept one. Nothing else keeps it on screen by itself, including world quests, achievements, the zone progress bar, and the delve or scenario panel."] = "퀘스트나 대장정 줄이 하나도 없는 동안 추적기 전체를 숨기고, 하나라도 수락하는 즉시 다시 표시합니다. 전역 퀘스트, 업적, 지역 진행 막대, 구렁·시나리오 패널을 포함해 그 무엇도 이것만으로는 추적기를 화면에 유지하지 않습니다."
 L["Auto-track accepted quests"] = "수락한 퀘스트 자동 추적"
@@ -185,6 +194,8 @@ L["Show hand-in text on finished quests"] = "완료된 퀘스트에 반납 안�
 L["A quest ready to turn in shows one line in place of its finished objectives, saying where to hand it in when the game says, or that it is ready for turn-in. A failed quest shows that it failed. On by default. Compact Mode's short finished line shows Ready for turn-in even with this box off."] = "완료 가능한 퀘스트는 완료한 목표 대신 한 줄을 표시합니다. 게임이 알려 주면 반납할 곳을, 그렇지 않으면 완료 가능하다는 것을 보여줍니다. 실패한 퀘스트는 실패했다고 표시합니다. 기본은 켜짐. '컴팩트 모드'의 짧은 완료 줄은 이 설정이 꺼져 있어도 완료 가능하다고 표시합니다."
 L["Simplify tracked achievements"] = "추적 업적 간소화"
 L["Show only incomplete criteria for tracked achievements."] = "추적 업적의 미완료 조건만 표시."
+L["Track achievements as you make progress"] = "진행한 업적 자동 추적"
+L["When you earn a step of an achievement you have not finished, it is added to the tracker. Statistics and guild achievements are left out, and nothing is added once the game's tracking limit is full."] = "아직 달성하지 않은 업적의 단계를 완료하면 그 업적이 추적기에 추가됩니다. 통계와 길드 업적은 제외되며, 게임의 추적 한도가 차면 더 이상 추가되지 않습니다."
 L["Sort Order"] = "정렬 순서"
 L["Drag and drop the quests in the tracker to reorder them however you like."] = "추적기의 퀘스트를 드래그해서 원하는 대로 순서를 바꿀 수 있습니다."
 L["Finished quests last"] = "완료 퀘스트를 마지막에"
@@ -627,6 +638,7 @@ L["Search results"] = "검색 결과"
 -- Core/Bindings.lua
 L["Follow next quest"] = "다음 퀘스트 집중 추적"
 L["Follow previous quest"] = "이전 퀘스트 집중 추적"
+L["Follow the closest quest"] = "가장 가까운 퀘스트 집중 추적"
 L["Use the followed quest's item"] = "집중 추적 중인 퀘스트의 아이템 사용"
 
 -- Core/Init.lua
@@ -698,9 +710,6 @@ L["Lives:"] = "생명:"
 -- Data/Widgets.lua
 L["Tier %d"] = "%d단계"
 
--- Data/ZoneGroups.lua
-L["Dungeons"] = "던전"
-
 -- UI/AutoQuestPopup.lua
 L["Click to view quest"] = "클릭하여 퀘스트 보기"
 L["Quest Complete!"] = "퀘스트 완료!"
@@ -712,6 +721,8 @@ L["tracker unlocked."] = "추적기 잠금 해제됨."
 L["position and size reset."] = "위치/크기 초기화됨."
 L["Blizzard's quest tracker is in use - see /eqot, General."] = "블리자드 퀘스트 추적기를 사용 중입니다. /eqot 의 일반 탭을 확인하세요."
 L["No quests to follow."] = "집중 추적할 퀘스트가 없습니다."
+L["On this version of the game, following the closest quest needs Everything Quests installed."] = "이 버전의 게임에서는 가장 가까운 퀘스트를 집중 추적하려면 Everything Quests 설치가 필요합니다."
+L["None of your quests has a distance to follow."] = "거리를 알 수 있는 퀘스트가 없습니다."
 L["no Everything Quests configuration found to import."] = "가져올 Everything Quests 설정을 찾지 못했습니다."
 L["Import from Everything Quests"] = "Everything Quests에서 가져오기"
 L["Reset this profile to defaults and replace it with your Everything Quests tracker settings?\n\nThis cannot be undone. Make a new profile first if you want to keep the current one."] = "이 프로필을 기본값으로 되돌린 뒤 Everything Quests 추적기 설정으로 교체할까요?\n\n되돌릴 수 없습니다. 현재 프로필을 남기려면 먼저 새 프로필을 만드세요."
@@ -727,6 +738,10 @@ L["Not now"] = "나중에"
 L["You are using the Gamepad UI. The game's own quest tracker works with a controller, and this one does not yet."] = "게임패드 UI를 사용 중입니다. 게임 자체 퀘스트 추적기는 컨트롤러로 조작할 수 있지만 이 추적기는 아직 그렇지 않습니다."
 L["Use the game's quest tracker while the Gamepad UI is on? The interface reloads. You can change this later on the General tab."] = "게임패드 UI가 켜져 있는 동안 게임의 퀘스트 추적기를 사용할까요? 인터페이스를 다시 불러옵니다. 나중에 일반 탭에서 바꿀 수 있습니다."
 L["No"] = "아니요"
+
+-- UI/Masque.lua
+L["Quest Item Buttons"] = "퀘스트 아이템 버튼"
+L["Delve and Scenario Spells"] = "구렁 및 시나리오 주문"
 
 -- UI/QuestieCoexist.lua
 L["Questie's own quest tracker is on screen alongside this one.\n\nHide Questie's tracker? You can change this later on the General tab. This only hides the frame, and leaves Questie's settings and tracked quests alone."] = "Questie 자체 퀘스트 추적기가 이 추적기와 함께 화면에 표시되고 있습니다.\n\nQuestie의 추적기를 숨길까요? 나중에 일반 탭에서 바꿀 수 있습니다. 프레임만 숨길 뿐, Questie의 설정과 추적 중인 퀘스트는 그대로 둡니다."

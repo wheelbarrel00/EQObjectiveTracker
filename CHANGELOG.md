@@ -5,6 +5,16 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.31.0] - 2026-12-04
+
+### New Features
+
+- Hide tracker in instances now has four boxes under it on the General tab: Dungeons, Raids, Delves and scenarios (retail only), and Battlegrounds and arenas. Every box starts ticked, so the tracker still hides in every instance until you untick one, and then it stays up in that kind of instance. The boxes are dimmed while Hide tracker in instances is off.
+- Hide tracker in pet battles (retail only) and Hide tracker in cities and inns, two new boxes on the General tab, both off by default. The second hides the tracker while you are resting, in a city or an inn, and brings it back when you leave.
+- Follow the closest quest, a new key binding under the EQ Objective Tracker heading in Key Bindings, and the command /eqot closest. Both follow the nearest quest the tracker shows, world quests included on retail, or the nearest of your tracked quests while the game's tracker is in use or this one is hidden. If no quest has a distance that can be measured, the quest you follow stays as it is. On Classic Era and TBC Anniversary it needs Everything Quests for the distances, as the Distance sort does.
+- Masque support. With Masque installed, the quest item buttons and the delve and scenario spell buttons take your Masque skin. Each kind gets its own group under EQ Objective Tracker in Masque's own options once the tracker has shown a button of that kind, and either group can be switched off there.
+- Track achievements as you make progress, a new box on the Tracker tab's On-Screen Tracker card, on retail only, off by default. When you earn a step of an achievement you have not finished, the achievement is added to the tracker. Statistics and guild achievements are left out, and nothing is added once the game's tracking limit is full.
+
 ## [2.30.1] - 2026-12-03
 
 ### Improvements

@@ -48,11 +48,20 @@ L["Disable drag-to-move and resize."] = "Отключить перетаскив
 L["Hide tracker in combat"] = "Скрывать трекер в бою"
 L["Hides the tracker while you are in combat and brings it back when you leave."] = "Скрывает трекер, пока вы находитесь в бою, и возвращает его после выхода из боя."
 L["Hide tracker in instances"] = "Скрывать трекер в подземельях"
-L["Raids, dungeons, delves."] = "Рейды, обычные подземелья, приключения."
+L["Hides the tracker inside an instance and brings it back when you leave. The boxes below pick which kinds of instance count."] = "Скрывает трекер в подземелье и возвращает его после выхода. Галочки ниже выбирают, в каких видах подземелий он скрывается."
+L["Untick to keep the tracker up in this kind of instance while Hide tracker in instances is on."] = "Снимите галочку, чтобы трекер оставался виден в подземельях этого вида, пока включено «Скрывать трекер в подземельях»."
+L["Dungeons"] = "Подземелья"
+L["Raids"] = "Рейды"
+L["Delves and scenarios"] = "Вылазки и сценарии"
+L["Battlegrounds and arenas"] = "Поля боя и арены"
 L["Hide tracker when world map is open"] = "Скрывать трекер при открытой карте мира"
 L["Hides the tracker while the world map is up, so it does not sit over the map."] = "Скрывает трекер, пока открыта карта мира, чтобы он её не перекрывал."
 L["Hide tracker in Mythic+"] = "Скрывать трекер в Мифик+"
 L["Hides the tracker during an active Mythic+ run, then brings it back when the run ends."] = "Скрывает трекер во время активного забега Мифик+ и возвращает его после завершения."
+L["Hide tracker in pet battles"] = "Скрывать трекер в битвах питомцев"
+L["Hides the tracker during a pet battle and brings it back when the battle ends."] = "Скрывает трекер во время битвы питомцев и возвращает его после её окончания."
+L["Hide tracker in cities and inns"] = "Скрывать трекер в городах и тавернах"
+L["Hides the tracker while you are resting, in a city or an inn, and brings it back when you leave."] = "Скрывает трекер, пока вы отдыхаете в городе или таверне, и возвращает его, когда вы уходите."
 L["Hide tracker when no quests are showing"] = "Скрывать трекер, когда нет видимых заданий"
 L["Hides the whole tracker while you have no quest or campaign rows, and brings it back the moment you accept one. Nothing else keeps it on screen by itself, including world quests, achievements, the zone progress bar, and the delve or scenario panel."] = "Скрывает весь трекер, пока у вас нет строк заданий или кампании, и возвращает его, как только вы примете задание. Ничто другое само по себе не удерживает его на экране, включая локальные задания, достижения, полосу прогресса зоны и панель вылазки или сценария."
 L["Auto-track accepted quests"] = "Авто-отслеживание принятых заданий"
@@ -185,6 +194,8 @@ L["Show hand-in text on finished quests"] = "Показывать текст с�
 L["A quest ready to turn in shows one line in place of its finished objectives, saying where to hand it in when the game says, or that it is ready for turn-in. A failed quest shows that it failed. On by default. Compact Mode's short finished line shows Ready for turn-in even with this box off."] = "Задание, готовое к сдаче, показывает вместо выполненных целей одну строку: где его сдать, если игра это сообщает, или что оно готово к сдаче. Проваленное задание показывает, что оно провалено. По умолчанию вкл. Если включён «Компактный режим» с короткой строкой завершения, она показывает, что задание готово к сдаче, даже если этот параметр выключен."
 L["Simplify tracked achievements"] = "Упрощать отслеживаемые достижения"
 L["Show only incomplete criteria for tracked achievements."] = "Показывать только невыполненные критерии для отслеживаемых достижений."
+L["Track achievements as you make progress"] = "Отслеживать достижения по мере прогресса"
+L["When you earn a step of an achievement you have not finished, it is added to the tracker. Statistics and guild achievements are left out, and nothing is added once the game's tracking limit is full."] = "Когда вы выполняете этап незавершённого достижения, оно добавляется в трекер. Статистика и достижения гильдии не учитываются, а когда игровой лимит отслеживания заполнен, ничего не добавляется."
 L["Sort Order"] = "Порядок сортировки"
 L["Drag and drop the quests in the tracker to reorder them however you like."] = "Перетаскивайте задания в трекере, чтобы изменить их порядок как угодно."
 L["Finished quests last"] = "Выполненные задания в конце"
@@ -627,6 +638,7 @@ L["Search results"] = "Результаты поиска"
 -- Core/Bindings.lua
 L["Follow next quest"] = "Выбрать следующее задание"
 L["Follow previous quest"] = "Выбрать предыдущее задание"
+L["Follow the closest quest"] = "Выбрать ближайшее задание"
 L["Use the followed quest's item"] = "Использовать предмет выбранного задания"
 
 -- Core/Init.lua
@@ -698,9 +710,6 @@ L["Lives:"] = "Жизни:"
 -- Data/Widgets.lua
 L["Tier %d"] = "Уровень %d"
 
--- Data/ZoneGroups.lua
-L["Dungeons"] = "Подземелья"
-
 -- UI/AutoQuestPopup.lua
 L["Click to view quest"] = "Нажмите, чтобы посмотреть задание"
 L["Quest Complete!"] = "Задание выполнено!"
@@ -712,6 +721,8 @@ L["tracker unlocked."] = "Трекер разблокирован"
 L["position and size reset."] = "Положение и размер сброшены"
 L["Blizzard's quest tracker is in use - see /eqot, General."] = "Используется трекер заданий Blizzard - см. /eqot, «Основные»."
 L["No quests to follow."] = "Нет заданий для выбора."
+L["On this version of the game, following the closest quest needs Everything Quests installed."] = "В этой версии игры для выбора ближайшего задания нужен установленный Everything Quests."
+L["None of your quests has a distance to follow."] = "Ни для одного вашего задания расстояние не известно."
 L["no Everything Quests configuration found to import."] = "Не найдено настроек Everything Quests для импорта"
 L["Import from Everything Quests"] = "Импорт из Everything Quests"
 L["Reset this profile to defaults and replace it with your Everything Quests tracker settings?\n\nThis cannot be undone. Make a new profile first if you want to keep the current one."] = "Сбросить этот профиль к значениям по умолчанию и заменить его вашими настройками трекера из Everything Quests?\n\nЭто нельзя отменить. Сначала создайте новый профиль, если хотите сохранить текущий."
@@ -727,6 +738,10 @@ L["Not now"] = "Не сейчас"
 L["You are using the Gamepad UI. The game's own quest tracker works with a controller, and this one does not yet."] = "Вы используете интерфейс геймпада. Встроенный трекер заданий игры работает с контроллером, а этот пока нет."
 L["Use the game's quest tracker while the Gamepad UI is on? The interface reloads. You can change this later on the General tab."] = "Использовать трекер заданий игры, пока включён интерфейс геймпада? Интерфейс будет перезагружен. Изменить это можно позже на вкладке «Основные»."
 L["No"] = "Нет"
+
+-- UI/Masque.lua
+L["Quest Item Buttons"] = "Кнопки предметов заданий"
+L["Delve and Scenario Spells"] = "Заклинания вылазок и сценариев"
 
 -- UI/QuestieCoexist.lua
 L["Questie's own quest tracker is on screen alongside this one.\n\nHide Questie's tracker? You can change this later on the General tab. This only hides the frame, and leaves Questie's settings and tracked quests alone."] = "Собственный трекер заданий Questie находится на экране рядом с этим.\n\nСкрыть трекер Questie? Позже это можно изменить на вкладке Общие. Скрывается только рамка, настройки Questie и отслеживаемые в нём задания остаются нетронутыми."

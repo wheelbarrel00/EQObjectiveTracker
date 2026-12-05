@@ -141,20 +141,43 @@ Options:RegisterTab({
             L["Disable drag-to-move and resize."])
         general:Add(lock)
 
-        local function hideRule(key, label, tooltip)
-            general:Add(self:CreateCheckbox(content, label,
-                function() return DB:General()[key] end,
+        local syncInstanceKinds
+        local function hideRule(key, label, tooltip, opts)
+            local box = self:CreateCheckbox(content, label,
+                function()
+                    local v = DB:General()[key]
+                    if opts then return v ~= false end
+                    return v
+                end,
                 function(v)
                     DB:General()[key] = v
+                    if syncInstanceKinds then syncInstanceKinds() end
                     ns:GetModule("Visibility"):Apply()
                 end,
-                tooltip))
+                tooltip)
+            general:Add(box, opts)
+            return box
         end
 
         hideRule("hideInCombat", L["Hide tracker in combat"],
             L["Hides the tracker while you are in combat and brings it back when you leave."])
         hideRule("hideInInstances", L["Hide tracker in instances"],
-            L["Raids, dungeons, delves."])
+            L["Hides the tracker inside an instance and brings it back when you leave. The boxes below pick which kinds of instance count."])
+        local kindTip = L["Untick to keep the tracker up in this kind of instance while Hide tracker in instances is on."]
+        local KIND = { dependent = true }
+        local kinds = {
+            hideRule("hideInstanceDungeons", L["Dungeons"], kindTip, KIND),
+            hideRule("hideInstanceRaids", L["Raids"], kindTip, KIND),
+        }
+        -- Era, TBC and Forever have no delves or scenarios.
+        if ns:GetModule("Registry"):Get("scenarios") and not ns.ContentLacks("scenarios") then
+            kinds[#kinds + 1] = hideRule("hideInstanceScenarios", L["Delves and scenarios"], kindTip, KIND)
+        end
+        kinds[#kinds + 1] = hideRule("hideInstancePvP", L["Battlegrounds and arenas"], kindTip, KIND)
+        syncInstanceKinds = function()
+            for _, box in ipairs(kinds) do self:SetDependent(box, DB:General().hideInInstances == true) end
+        end
+        syncInstanceKinds()
         hideRule("hideOnMapOpen", L["Hide tracker when world map is open"],
             L["Hides the tracker while the world map is up, so it does not sit over the map."])
         -- Era and TBC keep the Mythic+ calls with no keys behind them, so this also asks for the
@@ -163,6 +186,13 @@ Options:RegisterTab({
             hideRule("hideInMythicPlus", L["Hide tracker in Mythic+"],
                 L["Hides the tracker during an active Mythic+ run, then brings it back when the run ends."])
         end
+        -- Asks for the scenario provider too, as Hide tracker in Mythic+ does, so Era and TBC never build it.
+        if ns.Has.PetBattles and ns:GetModule("Registry"):Get("scenarios") and not ns.ContentLacks("petbattles") then
+            hideRule("hideInPetBattles", L["Hide tracker in pet battles"],
+                L["Hides the tracker during a pet battle and brings it back when the battle ends."])
+        end
+        hideRule("hideWhileResting", L["Hide tracker in cities and inns"],
+            L["Hides the tracker while you are resting, in a city or an inn, and brings it back when you leave."])
         -- The tooltip has to name what does NOT count, because a player with world quests or a
         -- zone bar on screen and the tracker gone would otherwise read this as a bug.
         hideRule("hideWhenNoQuests", L["Hide tracker when no quests are showing"],

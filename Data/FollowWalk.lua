@@ -1,7 +1,7 @@
 local _, ns = ...
 
--- /eqot next and /eqot prev: which quest comes next in an order, the tracked quests for when the
--- window draws none, and the follow a row click makes. The UI hands in the drawn order.
+-- /eqot next, prev and closest: which quest comes next in an order or is nearest, the tracked quests for
+-- when the window draws none, and the follow a row click makes. The UI hands in the drawn order.
 local FollowWalk = ns:RegisterModule("FollowWalk", {})
 
 -- The Classic log walk's ceiling, as Data/QuestItems.lua's: the count call drops collapsed rows.
@@ -55,6 +55,36 @@ function FollowWalk:WatchOrder(ids, provs)
     end
     for i = n + 1, #ids do ids[i], provs[i] = nil, nil end
     return n
+end
+
+-- Yards where a source answers, squared yards where the game measures: only the order matters here.
+local function measure(questID)
+    if ns.Has.QuestDistance then
+        local distSq, onContinent = C_QuestLog.GetDistanceSqToQuest(questID)
+        -- distSq == distSq rejects the NaN the game answers for a quest with no position.
+        if distSq and onContinent and distSq == distSq then return distSq end
+        return nil
+    end
+    -- Safe mode asks no other addon, like the Distance sort.
+    if ns:SafeMode() then return nil end
+    local API = ns:GetModule("API")
+    return API and API:DistanceFor(questID) or nil
+end
+
+-- Era and TBC measure only through another addon's distance source.
+function FollowWalk:CanMeasure()
+    if ns.Has.QuestDistance then return true end
+    local API = ns:GetModule("API")
+    return (API and API.distanceSources and #API.distanceSources > 0) and true or false
+end
+
+function FollowWalk:Closest(ids, n)
+    local best, bestD
+    for i = 1, n or 0 do
+        local d = measure(ids[i])
+        if d and (not bestD or d < bestD) then best, bestD = i, d end
+    end
+    return best
 end
 
 function FollowWalk:Follow(providerID, questID)

@@ -92,6 +92,7 @@ local function buildButton()
     b:SetScript("OnUpdate", onRangeUpdate)
     b:Hide()
     ItemButtons:Adopt(b)
+    ns:GetModule("Masque"):Skin(b, "item")
     return b
 end
 

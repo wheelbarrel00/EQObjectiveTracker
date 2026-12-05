@@ -47,11 +47,20 @@ L["Disable drag-to-move and resize."] = true
 L["Hide tracker in combat"] = true
 L["Hides the tracker while you are in combat and brings it back when you leave."] = true
 L["Hide tracker in instances"] = true
-L["Raids, dungeons, delves."] = true
+L["Hides the tracker inside an instance and brings it back when you leave. The boxes below pick which kinds of instance count."] = true
+L["Untick to keep the tracker up in this kind of instance while Hide tracker in instances is on."] = true
+L["Dungeons"] = true
+L["Raids"] = true
+L["Delves and scenarios"] = true
+L["Battlegrounds and arenas"] = true
 L["Hide tracker when world map is open"] = true
 L["Hides the tracker while the world map is up, so it does not sit over the map."] = true
 L["Hide tracker in Mythic+"] = true
 L["Hides the tracker during an active Mythic+ run, then brings it back when the run ends."] = true
+L["Hide tracker in pet battles"] = true
+L["Hides the tracker during a pet battle and brings it back when the battle ends."] = true
+L["Hide tracker in cities and inns"] = true
+L["Hides the tracker while you are resting, in a city or an inn, and brings it back when you leave."] = true
 L["Hide tracker when no quests are showing"] = true
 L["Hides the whole tracker while you have no quest or campaign rows, and brings it back the moment you accept one. Nothing else keeps it on screen by itself, including world quests, achievements, the zone progress bar, and the delve or scenario panel."] = true
 L["Auto-track accepted quests"] = true
@@ -184,6 +193,8 @@ L["Show hand-in text on finished quests"] = true
 L["A quest ready to turn in shows one line in place of its finished objectives, saying where to hand it in when the game says, or that it is ready for turn-in. A failed quest shows that it failed. On by default. Compact Mode's short finished line shows Ready for turn-in even with this box off."] = true
 L["Simplify tracked achievements"] = true
 L["Show only incomplete criteria for tracked achievements."] = true
+L["Track achievements as you make progress"] = true
+L["When you earn a step of an achievement you have not finished, it is added to the tracker. Statistics and guild achievements are left out, and nothing is added once the game's tracking limit is full."] = true
 L["Sort Order"] = true
 L["Drag and drop the quests in the tracker to reorder them however you like."] = true
 L["Finished quests last"] = true
@@ -626,6 +637,7 @@ L["Search results"] = true
 -- Core/Bindings.lua
 L["Follow next quest"] = true
 L["Follow previous quest"] = true
+L["Follow the closest quest"] = true
 L["Use the followed quest's item"] = true
 
 -- Core/Init.lua
@@ -697,9 +709,6 @@ L["Lives:"] = true
 -- Data/Widgets.lua
 L["Tier %d"] = true
 
--- Data/ZoneGroups.lua
-L["Dungeons"] = true
-
 -- UI/AutoQuestPopup.lua
 L["Click to view quest"] = true
 L["Quest Complete!"] = true
@@ -711,6 +720,8 @@ L["tracker unlocked."] = true
 L["position and size reset."] = true
 L["Blizzard's quest tracker is in use - see /eqot, General."] = true
 L["No quests to follow."] = true
+L["On this version of the game, following the closest quest needs Everything Quests installed."] = true
+L["None of your quests has a distance to follow."] = true
 L["no Everything Quests configuration found to import."] = true
 L["Import from Everything Quests"] = true
 L["Reset this profile to defaults and replace it with your Everything Quests tracker settings?\n\nThis cannot be undone. Make a new profile first if you want to keep the current one."] = true
@@ -726,6 +737,10 @@ L["Not now"] = true
 L["You are using the Gamepad UI. The game's own quest tracker works with a controller, and this one does not yet."] = true
 L["Use the game's quest tracker while the Gamepad UI is on? The interface reloads. You can change this later on the General tab."] = true
 L["No"] = true
+
+-- UI/Masque.lua
+L["Quest Item Buttons"] = true
+L["Delve and Scenario Spells"] = true
 
 -- UI/QuestieCoexist.lua
 L["Questie's own quest tracker is on screen alongside this one.\n\nHide Questie's tracker? You can change this later on the General tab. This only hides the frame, and leaves Questie's settings and tracked quests alone."] = true

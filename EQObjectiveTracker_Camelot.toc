@@ -2,11 +2,12 @@
 ## Title: EQ Objective Tracker
 ## Notes: Standalone replacement for the default objective tracker.
 ## Author: Wheelbarrel00
-## Version: 2.30.1
+## Version: 2.31.0
 ## SavedVariables: EQObjectiveTrackerDB
 ## X-Curse-Project-ID: 1637002
 ## X-Website: https://github.com/wheelbarrel00/EQObjectiveTracker
 ## Category: Quests & Leveling
+## OptionalDeps: Masque
 
 # Forever build 69913 loads _Mainline.toc over this file, so today it only tags the
 # CurseForge upload for Forever. docs\check_toc.py holds it to _Mainline line for line.
@@ -96,6 +97,7 @@ UI\Card.lua
 UI\DragDrop.lua
 UI\Row.lua
 UI\RowMenu.lua
+UI\Masque.lua
 UI\ItemButtons.lua
 UI\QuestItemKey.lua
 UI\AutoQuestPopup.lua

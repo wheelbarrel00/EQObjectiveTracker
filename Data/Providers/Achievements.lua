@@ -17,6 +17,8 @@ local Achievements = {
 -- are only detectable through this GetAchievementCriteriaInfo flag bit.
 local PROGRESS_BAR_FLAG = 0x1
 local MAX_CRITERIA      = 12
+-- GetAchievementInfo's flags bit for a statistic, which can never be finished.
+local STATISTIC_FLAG    = 0x1
 
 local ACH_TYPE    = Enum and Enum.ContentTrackingType and Enum.ContentTrackingType.Achievement
 local STOP_MANUAL = (Enum and Enum.ContentTrackingStopType and Enum.ContentTrackingStopType.Manual) or 2
@@ -113,8 +115,36 @@ function Achievements:OnEntryTooltip(entry, tooltip)
     tooltip:AddLine(L["Left-click to open, right-click to untrack."], 0.6, 0.6, 0.6)
 end
 
+-- What the last earned criterion did, for /eqot status.
+local autoLast = "none yet"
+
+local function autoTrack(_, achievementID)
+    local cfg = ns:GetModule("DB"):Tracker()
+    if not (cfg and cfg.autoTrackAchievements) then return end
+    if type(achievementID) ~= "number" or not (ns.Has.ContentTracking and ACH_TYPE) then return end
+    local _, name, _, completed, _, _, _, _, flags, _, _, isGuild = GetAchievementInfo(achievementID)
+    if not name or completed or isGuild or (type(flags) == "number" and bit.band(flags, STATISTIC_FLAG) ~= 0) then
+        autoLast = achievementID .. " skipped"
+        return
+    end
+    if C_ContentTracking.IsTracking and C_ContentTracking.IsTracking(ACH_TYPE, achievementID) then
+        autoLast = achievementID .. " already tracked"
+        return
+    end
+    -- The game refuses past its tracking limit, and the answer is kept for the status line.
+    local okCall, err = pcall(C_ContentTracking.StartTracking, ACH_TYPE, achievementID)
+    autoLast = achievementID .. (okCall and (" tracked, answer " .. tostring(err)) or " raised")
+end
+
+function Achievements:DebugLine()
+    local cfg = ns:GetModule("DB"):Tracker()
+    return ("track as you progress: %s | last %s"):format(
+        tostring(cfg and cfg.autoTrackAchievements == true), autoLast)
+end
+
 function Achievements:Enable(notifyDirty)
     local Events = ns:GetModule("Events")
+    Events:On("CRITERIA_EARNED", autoTrack)
     Events:On("TRACKED_ACHIEVEMENT_LIST_CHANGED", notifyDirty)
     Events:On("TRACKED_ACHIEVEMENT_UPDATE",       notifyDirty)
     Events:On("CONTENT_TRACKING_UPDATE",          notifyDirty)
