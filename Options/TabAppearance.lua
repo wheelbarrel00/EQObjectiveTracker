@@ -336,6 +336,14 @@ Options:RegisterTab({
             end)
         questColors:Add(w.titlePicker, DEPENDENT)
 
+        -- A picked type color gives Use title color for completed quests work in every mode, so a change of
+        -- its nil state re-runs the sweep.
+        local function setTypeColor(key, v)
+            local had = (DB()[key] or {}).r ~= nil
+            restyle(key, v)
+            if had ~= ((v or {}).r ~= nil) then syncDependents() end
+        end
+
         -- Its own key under By difficulty, so switching modes later never finds this mode's choice in the other's.
         local function recolorKey()
             return ns.Util.TitleColorMode(DB()) == "difficulty" and "difficultyFinishedColor" or "overrideCompleteGreen"
@@ -343,7 +351,7 @@ Options:RegisterTab({
         w.recolorCheck = self:CreateCheckbox(content, L["Use title color for completed quests"],
             function() return DB()[recolorKey()] ~= false end,
             function(v) restyle(recolorKey(), v) end,
-            L["A finished quest's title keeps the title color instead of turning green. Under By difficulty it keeps its difficulty color. A picked Finished Quest Color wins over it. Under Class color, Custom color and Original Style its finished objectives take the title color too, unless a Finished Objective Color is picked. Gold color gives no title color to keep."])
+            L["A finished quest's title keeps the title color instead of turning green. Under By difficulty it keeps its difficulty color. A picked Finished Quest Color wins over it. Under Class color, Custom color and Original Style its finished objectives take the title color too, unless a Finished Objective Color is picked. Gold color gives no title color to keep, but a picked Daily, Weekly or PvP Quest Color is kept in every mode."])
         questColors:Add(w.recolorCheck)
 
         -- Unset by default, so until one is picked a finished title keeps the rules above.
@@ -353,6 +361,27 @@ Options:RegisterTab({
             L["Color of a quest's title once all of its objectives are done, in every Quest Title Color mode. While unset, finished quests are green, or keep their title or difficulty color when Use title color for completed quests is on."],
             false,
             function() restyle("finishedQuestColor", nil) end, true))
+
+        questColors:Add(self:CreateColorPicker(content, L["Daily Quest Color"],
+            function() return DB().dailyQuestColor end,
+            function(v) setTypeColor("dailyQuestColor", v) end,
+            L["Color of a daily quest's title, in every Quest Title Color mode. While unset it takes the title color as any other quest does. Once finished it follows Finished Quest Color and Use title color for completed quests."],
+            false,
+            function() setTypeColor("dailyQuestColor", nil) end, true))
+
+        questColors:Add(self:CreateColorPicker(content, L["Weekly Quest Color"],
+            function() return DB().weeklyQuestColor end,
+            function(v) setTypeColor("weeklyQuestColor", v) end,
+            L["Color of the title of a weekly quest, or of one that resets on the game's own schedule, in every Quest Title Color mode. While unset it takes the title color as any other quest does. Once finished it follows Finished Quest Color and Use title color for completed quests."],
+            false,
+            function() setTypeColor("weeklyQuestColor", nil) end, true))
+
+        questColors:Add(self:CreateColorPicker(content, L["PvP Quest Color"],
+            function() return DB().pvpQuestColor end,
+            function(v) setTypeColor("pvpQuestColor", v) end,
+            L["Color of a player versus player quest's title, in every Quest Title Color mode, ahead of Daily Quest Color and Weekly Quest Color. While unset it takes the title color as any other quest does. Once finished it follows Finished Quest Color and Use title color for completed quests."],
+            false,
+            function() setTypeColor("pvpQuestColor", nil) end, true))
 
         questColors:Add(self:CreateColorPicker(content, L["NEW Tag Color"],
             function() return DB().newTagColor end,
@@ -463,7 +492,7 @@ Options:RegisterTab({
         local holdSlider = self:CreateSlider(content, L["Mouseover Hold"], 0, 5, 0.1,
             function() return DB().fadeHoldTime or 0.5 end,
             function(v) DB().fadeHoldTime = tenths(v) end,
-            L["How many seconds the tracker stays at full opacity after the mouse leaves it, before it fades back. Used by Full opacity on mouseover and by Background on Mouseover. 0.5 by default."],
+            L["How many seconds the tracker stays at full opacity after the mouse leaves it, before it fades back. Used by Full opacity on mouseover, Background on Mouseover and Show quest item buttons only on mouseover. 0.5 by default."],
             seconds)
         tracker:Add(holdSlider, DEPENDENT)
 
@@ -499,10 +528,12 @@ Options:RegisterTab({
             local bgHover = (tonumber(t.backgroundHoverAlpha) or 0) > 0
             self:SetDependent(fadeHover, faded)
             self:SetDependent(fadeFocus, faded)
-            self:SetDependent(holdSlider, (faded and t.trackerAlphaHover ~= false) or bgHover)
-            self:SetDependent(fadeTimeSlider, faded or bgHover)
+            local items = t.itemButtonsOnMouseover == true and t.showItemButtons ~= false
+            self:SetDependent(holdSlider, (faded and t.trackerAlphaHover ~= false) or bgHover or items)
+            self:SetDependent(fadeTimeSlider, faded or bgHover or items)
         end
         syncFade()
+        content._syncFade = syncFade
 
         local bgRow = tracker:Add(self:CreateCheckbox(content, L["Background"],
             function() return DB().showBackground end,
@@ -647,6 +678,14 @@ Options:RegisterTab({
             function(v) relayout("zoneHeaderColor", v) end,
             L["Color of the zone names, their counts and their collapse signs. Gold by default."])
         zoneHeads:Add(w.zoneColor, DEPENDENT)
+
+        -- The label shows with zone headers off too, so it is never dimmed.
+        zoneHeads:Add(self:CreateColorPicker(content, L["Zone Label Color"],
+            function() return DB().zoneLabelColor end,
+            function(v) restyle("zoneLabelColor", v) end,
+            L["Color of the zone label under quest titles, switched on by Show zone label under quest titles on the Tracker tab. While unset it is light blue."],
+            false,
+            function() restyle("zoneLabelColor", nil) end, true))
 
         w.zoneBarCheck = self:CreateCheckbox(content, L["Show zone header bars"],
             function() return DB().zoneHeaderBar end,
@@ -835,6 +874,14 @@ Options:RegisterTab({
             function(v) restyle("cardTintRaid", v) end,
             L["Card color for raid entries. Needs Tint cards by quest type switched on."], true, nil, true)
         questRows:Add(w.raidTint, DEPENDENT)
+
+        questRows:Add(self:CreateCheckbox(content, L["Fade the other quests while one is hovered"],
+            function() return DB().fadeOtherQuests == true end,
+            function(v)
+                DB().fadeOtherQuests = v
+                ns:GetModule("Row"):SyncDim()
+            end,
+            L["While you point at a quest, every other quest and its item button drops to half strength, so the one under the mouse stands out. Off by default."]))
 
         -- The quest row bars, the scenario criteria bars and the event widget bars share one
         -- style block. They all draw identically, so splitting the styling as well as the
@@ -1252,8 +1299,14 @@ Options:RegisterTab({
             dim(w.hbSoftSlider,   anyBar and cfg.headerBarSoftEdges)
 
             dim(w.titlePicker,  ns.Util.TitleColorMode(cfg) == "custom")
-            -- Inert while the mode has no color to keep instead of green: Gold, or Custom color before one is picked.
-            dim(w.recolorCheck, ns.Util.EffectiveTitleColor(cfg) ~= nil or ns.Util.TitleColorMode(cfg) == "difficulty")
+            -- Inert while nothing has a color to keep instead of green: Gold, or Custom color before one is picked,
+            -- with no type color picked.
+            local function picked(c)
+                c = ns.Util.Color(c)
+                return c ~= nil and c.r ~= nil
+            end
+            dim(w.recolorCheck, ns.Util.EffectiveTitleColor(cfg) ~= nil or ns.Util.TitleColorMode(cfg) == "difficulty"
+                or picked(cfg.dailyQuestColor) or picked(cfg.weeklyQuestColor) or picked(cfg.pvpQuestColor))
             dim(w.headerPicker, not cfg.headerColorUseClass)
 
             local card = (cfg.blockLayout or "classic") == "card"
@@ -1313,5 +1366,6 @@ Options:RegisterTab({
     refresh = function(_, content)
         if content._syncDependents then content._syncDependents() end
         if content._syncHUD then content._syncHUD() end
+        if content._syncFade then content._syncFade() end
     end,
 })

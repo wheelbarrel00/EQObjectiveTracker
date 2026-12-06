@@ -105,7 +105,8 @@ local MIN_ALPHA  = 0.1
 
 -- bg is how far Background on Mouseover has taken the fill, 0 at rest and 1 under the mouse.
 -- wakeUntil is when a pulse's stay at full opacity ends.
-local fade = { current = 1, over = false, leftAt = nil, poll = 0, bg = 0, wakeUntil = nil }
+-- items is how far Show quest item buttons only on mouseover has brought the buttons in, 1 while the box is off.
+local fade = { current = 1, over = false, leftAt = nil, poll = 0, bg = 0, wakeUntil = nil, items = 1 }
 local focusRow, focusQuestID
 local exemptRow, exemptButton
 local driver
@@ -148,9 +149,14 @@ local function bgHoverLevel()
     return nil
 end
 
--- For the fade, or for Background on Mouseover, which also works at full opacity.
+local function itemsOnHover()
+    local t = appearance()
+    return t ~= nil and t.itemButtonsOnMouseover == true
+end
+
+-- For the fade, for Background on Mouseover, which also works at full opacity, or for the item buttons.
 local function wantsHover()
-    return (fadeLevel() < 1 and hoverOn()) or bgHoverLevel() ~= nil
+    return (fadeLevel() < 1 and hoverOn()) or bgHoverLevel() ~= nil or itemsOnHover()
 end
 
 local function over(r)
@@ -198,6 +204,18 @@ local function bgTarget()
     return (bgHoverLevel() ~= nil and held()) and 1 or 0
 end
 
+local function itemsTarget()
+    if not itemsOnHover() then return 1 end
+    return held() and 1 or 0
+end
+
+local function setItems(v)
+    if fade.items == v then return end
+    fade.items = v
+    local IB = ns:GetModule("ItemButtons")
+    if IB and IB.SetReveal then IB:SetReveal(v) end
+end
+
 -- Repaints the backdrop alone, and only on a change. A render between two steps reads fade.bg too.
 local function setBackground(v)
     if fade.bg == v then return end
@@ -214,6 +232,7 @@ local function settle(f)
     fade.leftAt = nil
     fade.current = fadeTarget()
     setBackground(bgTarget())
+    setItems(itemsTarget())
     return fade.current
 end
 
@@ -234,6 +253,10 @@ local function stepFade(_, elapsed)
     local bg, bgTo = fade.bg, bgTarget()
     if bg ~= bgTo then
         if bg < bgTo then setBackground(math.min(bgTo, bg + step)) else setBackground(math.max(bgTo, bg - step)) end
+    end
+    local items, itemsTo = fade.items, itemsTarget()
+    if items ~= itemsTo then
+        if items < itemsTo then setItems(math.min(itemsTo, items + step)) else setItems(math.max(itemsTo, items - step)) end
     end
     local cur, target = fade.current, fadeTarget()
     if cur ~= target then
@@ -486,11 +509,15 @@ function Visibility:FadeLine()
     local Tracker = ns:GetModule("Tracker")
     local f = Tracker and Tracker.frame
     local bgLevel = bgHoverLevel()
-    return ("fade: opacity %.2f, mouseover %s, focused quest %s, background on mouseover %s, hold %.1fs, fade %.1fs | now %.2f, background %.2f, over %s, woken %s, driver %s | exempt quest %s, item button %s | ignore parent alpha %s")
+    local t = appearance()
+    local Row = ns:GetModule("Row")
+    return ("fade: opacity %.2f, mouseover %s, focused quest %s, background on mouseover %s, hold %.1fs, fade %.1fs | now %.2f, background %.2f, item buttons %s %.2f, over %s, woken %s, driver %s | fade other quests %s, lit %s | exempt quest %s, item button %s | ignore parent alpha %s")
         :format(fadeLevel(), hoverOn() and "on" or "off", focusOn() and "on" or "off",
                 bgLevel and ("%.2f"):format(bgLevel) or "off", holdTime(), fadeTime(),
-                fade.current, fade.bg, tostring(fade.over), tostring(woken()),
+                fade.current, fade.bg, itemsOnHover() and "on mouseover" or "shown", fade.items,
+                tostring(fade.over), tostring(woken()),
                 (driver and driver:IsShown()) and "running" or "idle",
+                (t and t.fadeOtherQuests == true) and "on" or "off", (Row and Row.Lit and Row:Lit()) and "yes" or "no",
                 exemptRow and tostring(focusQuestID) or "none",
                 exemptButton and "yes" or "no",
                 canExempt(f) and "supported" or "unsupported")

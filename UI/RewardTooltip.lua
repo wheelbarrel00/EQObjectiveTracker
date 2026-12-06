@@ -215,6 +215,11 @@ function RT:_DrawEntry(owner, questID, title, expiresAt, clickHint)
         tip:AddLine(L["Click the title to open the quest log."], 0.7, 0.7, 0.7, true)
     end
 
+    if QR:CannotShare(questID) then
+        tip:AddLine(" ")
+        tip:AddLine(L["This quest cannot be shared."], 0.7, 0.7, 0.7, true)
+    end
+
     -- A rebuild from data replays it with the lines above cleared and asks only the first data's pre-call, so
     -- every data appended here carries this redraw. The template never rebuilds this frame from its data (no
     -- OnUpdate), so it only guards against something else doing it.

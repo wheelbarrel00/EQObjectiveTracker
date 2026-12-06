@@ -241,11 +241,12 @@ function Row:TitleColorLine()
     local cr, cg, cb = Util.OriginalTitleColor(true)
     local hr, hg, hb = Util.OriginalTitleHighlight()
     return ("title color: %s | original %.2f %.2f %.2f, finished %.2f %.2f %.2f, hover %s"
-            .. " | finished keeps difficulty color %s | finished quest color %s, NEW tag color %s")
+            .. " | finished keeps difficulty color %s | finished quest color %s, NEW tag color %s, zone label color %s")
         :format(Util.TitleColorMode(cfg), r, g, b, cr, cg, cb,
                 hr and ("%.2f %.2f %.2f"):format(hr, hg, hb) or "none",
                 (cfg and cfg.difficultyFinishedColor == false) and "off" or "on",
-                picked(cfg and cfg.finishedQuestColor), picked(cfg and cfg.newTagColor))
+                picked(cfg and cfg.finishedQuestColor), picked(cfg and cfg.newTagColor),
+                picked(cfg and cfg.zoneLabelColor))
 end
 
 -- With no finished color picked and no title color to take, a finished line follows the done
@@ -282,7 +283,14 @@ local function titleColor(entry, cfg)
     local complete = entry.state == STATE.COMPLETE
     local fq = complete and Util.Color(cfg and cfg.finishedQuestColor)
     if fq and fq.r then return fq.r, fq.g, fq.b, false end
-    local r, g, b = Util.EffectiveTitleColor(cfg, complete)
+    local r, g, b = Util.TypeTitleColor(entry, cfg)
+    if r then
+        -- A picked type color is this quest's title color, kept when finished by the mode's own box.
+        local keep = Util.TitleColorMode(cfg) == "difficulty" and "difficultyFinishedColor" or "overrideCompleteGreen"
+        if complete and cfg[keep] == false then return 0.27, 0.85, 0.27, false end
+        return r, g, b, false
+    end
+    r, g, b = Util.EffectiveTitleColor(cfg, complete)
     local byDifficulty = not r and Util.TitleColorMode(cfg) == "difficulty"
     if complete then
         local keep = byDifficulty and (not cfg or cfg.difficultyFinishedColor ~= false) and difficultyColor(entry)
@@ -819,7 +827,7 @@ end
 -- the string is resolved there and only the insert happens here.
 local function chatLinkClick(row)
     if not (IsModifiedClick and IsModifiedClick("CHATLINK")) then return false end
-    if not (ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow()) then return false end
+    if not Util.ChatWindow() then return false end
 
     local provider = row._providerID and ns:GetModule("Registry"):Get(row._providerID)
     if not (provider and provider.idSpace == "quest") then return false end
@@ -828,7 +836,7 @@ local function chatLinkClick(row)
     local text  = ns:GetModule("QuestLink"):For(entry.id, entry.title, entry.level)
     if not text then return false end
 
-    return (ChatEdit_InsertLink and ChatEdit_InsertLink(text)) and true or false
+    return Util.InsertLink(text)
 end
 
 -- With no chat box focused the same press untracks the row instead, which is what Blizzard's own
@@ -837,9 +845,9 @@ end
 -- The IsShiftKeyDown fallback is UI/QuestLogChecks.lua's, for its reason: it keeps Shift working for
 -- a player who moved QUESTWATCHTOGGLE. That file is one step looser - a toggle rebound off the
 -- link's modifier still works there with chat open, where the chat test here runs first for every
--- branch. Note untrackClick fails OPEN if ChatEdit_GetActiveWindow is ever absent, where
--- chatLinkClick above fails closed on the same global, so "cannot fire while typing" holds only on
--- a client that has it.
+-- branch. Note untrackClick fails OPEN if Util.ChatWindow finds no chat call at all, where
+-- chatLinkClick above fails closed on the same answer, so "cannot fire while typing" holds only on
+-- a client that has one.
 --
 -- The provider's own menu is the capability test, so this path names no provider and calls no
 -- tracking API. A row falls through to its ordinary click rather than being swallowed either
@@ -848,7 +856,7 @@ end
 local UNTRACK_ITEM = "untrack"
 
 local function untrackClick(row)
-    if ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow() then return false end
+    if Util.ChatWindow() then return false end
     if not ((IsModifiedClick and IsModifiedClick("QUESTWATCHTOGGLE"))
             or (IsShiftKeyDown and IsShiftKeyDown())) then return false end
 
@@ -979,6 +987,7 @@ local function onEnter(row)
     row._hovered = true
     paintTitle(row)
     paintTooltip(row)
+    Row:SetLit(row)
     if FOCUS_TINT and splitClickWanted(row) then
         row._hintClock = 0
         row:SetScript("OnUpdate", onUpdateHalf)
@@ -988,6 +997,7 @@ end
 -- Shared with the group-finder button, which has no icon holder and never polls.
 function onLeave(frame)
     ns.Util.Tooltip():Hide()
+    Row:SetLit(nil)
     if frame and frame.iconHolder then
         frame:SetScript("OnUpdate", nil)
         frame._hintShown, frame._hintClock = nil, nil
@@ -996,6 +1006,57 @@ function onLeave(frame)
             paintTitle(frame)
         end
     end
+end
+
+-- Fade the other quests while one is hovered. Nothing else sets a row's own alpha, and the item buttons take
+-- theirs from ItemButtons.
+local DIM_ALPHA = 0.5
+local litRow
+local drawn = {}
+
+local function dimOn()
+    local DB = ns:GetModule("DB")
+    local cfg = DB and DB:Tracker()
+    return cfg ~= nil and cfg.fadeOtherQuests == true
+end
+
+-- A lit row a render retired, or one from the Appearance preview, lights nothing.
+function Row:SyncDim()
+    local RowPool = ns:GetModule("RowPool")
+    local lit = litRow
+    if lit and not (dimOn() and lit._entry and lit:IsVisible() and not clickThrough()
+                    and RowPool:Find(lit._providerID, lit._entry.id) == lit) then
+        lit, litRow = nil, nil
+    end
+    for i = #drawn, 1, -1 do drawn[i] = nil end
+    RowPool:Drawn(drawn)
+    for i = 1, #drawn do
+        local r = drawn[i]
+        local a = (lit and r ~= lit) and DIM_ALPHA or 1
+        if (r._dimA or 1) ~= a then
+            r:SetAlpha(a)
+            r._dimA = a
+        end
+    end
+    -- An item button belongs to a quest id, so a lit achievement or recipe fades every one.
+    local litQuest
+    if lit then
+        local provider = ns:GetModule("Registry"):Get(lit._providerID)
+        litQuest = (provider and provider.idSpace == "quest") and lit._entry.id or false
+    end
+    local IB = ns:GetModule("ItemButtons")
+    if IB and IB.SetDim then IB:SetDim(litQuest) end
+end
+
+function Row:SetLit(row)
+    if row == litRow then return end
+    if row and not litRow and not dimOn() then return end
+    litRow = row
+    self:SyncDim()
+end
+
+function Row:Lit()
+    return litRow
 end
 
 -- The Objective Numbers dropdown reads the same answer Row draws.
@@ -1058,6 +1119,7 @@ function Row:Build()
     end)
     r.groupFinder:SetScript("OnEnter", function(btn)
         if clickThrough() then return end
+        Row:SetLit(btn:GetParent())
         local tip = ns.Util.Tooltip()
         tip:SetOwner(btn, "ANCHOR_LEFT")
         tip:SetText(L["Find Group"], 1, 1, 1)
@@ -1086,6 +1148,9 @@ function Row:Reset(row)
     if tip:GetOwner() == row then tip:Hide() end
     row:SetScript("OnUpdate", nil)
     row._hintShown, row._hintClock, row._hovered = nil, nil, nil
+    if litRow == row then litRow = nil end
+    row._dimA = nil
+    row:SetAlpha(1)
     row._tR, row._tG, row._tB, row._tLit = nil, nil, nil, nil
     row._sTitle, row._sSub, row._sState  = nil, nil, nil
     row._sFocus, row._sWidth, row._sText = nil, nil, nil
@@ -1287,8 +1352,14 @@ function Row:Render(row, entry, width, cfg, sample)
     local anchor
     if subtitle and subtitle ~= "" then
         row.subtitle:SetText(subtitle)
-        local c = subSpent and SPENT_COLOR or SUBTITLE_COLOR
-        row.subtitle:SetTextColor(c[1], c[2], c[3])
+        local r, g, b = SUBTITLE_COLOR[1], SUBTITLE_COLOR[2], SUBTITLE_COLOR[3]
+        local picked = Util.Color(cfg and cfg.zoneLabelColor)
+        if subSpent then
+            r, g, b = SPENT_COLOR[1], SPENT_COLOR[2], SPENT_COLOR[3]
+        elseif picked and picked.r then
+            r, g, b = picked.r, picked.g, picked.b
+        end
+        row.subtitle:SetTextColor(r, g, b)
         row.subtitle:Show()
         anchor = row.subtitle
     else

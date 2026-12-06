@@ -36,16 +36,16 @@ read_globals = {
     -- Picks which Wowhead site a row menu link opens
     "GetExpansionLevel", "GetBuildInfo",
     -- Blizzard's Classic quest log, whose tracked checkmarks UI/QuestLogChecks.lua repaints.
-    -- UI/Row.lua reads ChatEdit_GetActiveWindow too, to tell a link click from an ordinary one.
+    -- Core/Util.lua's chat helpers read ChatEdit_GetActiveWindow too, to tell a link click from an ordinary one.
     "QuestLog_Update", "IsShiftKeyDown", "ChatEdit_GetActiveWindow", "NONE",
     "FauxScrollFrame_GetOffset", "QuestLogListScrollFrame", "ChatFrameUtil",
     -- Data/Providers/QuestsClassic.lua switches an open log to a clicked title with QuestLog_SetSelection
     -- and QuestLog_Update, the pair Blizzard's own title buttons call, and reads whether the log is open.
     "QuestLog_SetSelection", "QuestLogFrame",
 
-    -- Shift-clicking a tracker row into chat. GetQuestLink is the quest API half and stays in
-    -- Data/, ChatEdit_InsertLink is the frame half and stays in UI/.
-    "GetQuestLink", "ChatEdit_InsertLink",
+    -- A quest link into chat. GetQuestLink is the quest API half and stays in Data/, the chat calls
+    -- are the frame half, in Core/Util.lua's chat helpers for UI/.
+    "GetQuestLink", "ChatEdit_InsertLink", "ChatFrame_OpenChat",
 
     -- Everything Quests' saved variable, read one way for the config import. Never its
     -- addon table: EQ depends on EQOT, so EQOT loads first and that table is always nil.

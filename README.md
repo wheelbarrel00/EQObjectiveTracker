@@ -371,9 +371,10 @@ Shift-click a quest
 while a chat box is open to drop it into chat, or with no chat box open to untrack it. Right-click
 opens a menu to pin, fold it to its title (with Show a +/- on each quest ticked), track, focus,
 open the quest log, pop out the details,
-find a group, share it with your group, look the quest up on Wowhead or YouTube, or abandon it - the Classic
-menu is shorter, since those clients have no group finder for quests and no pop-out details window. Share Quest
-shows while you are in a group, on a quest the game lets you share, and Abandon Quest asks first
+find a group, share it with your group, link it in chat, look the quest up on Wowhead or YouTube, or abandon it - the
+Classic menu is shorter, since those clients have no group finder for quests and no pop-out details window. Share Quest
+shows while you are in a group, on a quest the game lets you share (on retail and WoW Forever a quest the game will not
+let you share says so in its tooltip), and Abandon Quest asks first
 with the game's own confirmation. Neither works from the tracker during a fight, and each says so in
 chat. On retail and WoW Forever, hovering a quest while you are in a group also lists your party
 members' progress on it, as Blizzard's quest log does. A pinned quest stays
@@ -413,8 +414,8 @@ and a Korean or Chinese client none, so the game's own fonts stay in use there),
 the mouse, held there as long as you set after it leaves and fading as quickly or slowly as you
 like, with the quest you are following kept solid), a background that fades in while the
 mouse is over the tracker, at an opacity you pick, a pulse on the tracker's edge when a quest it
-shows or one of its objectives finishes and a fading highlight behind a quest that makes progress (both off by
-default), the progress bars, the scroll bar's
+shows or one of its objectives finishes, a fading highlight behind a quest that makes progress, the other quests
+faded while you point at one, and quest item buttons that wait for the mouse (all four off by default), the progress bars, the scroll bar's
 width and texture, a card layout that can wrap the delve and scenario panel as well as your quests, section
 order, visibility and tabs, filters by quest type, finished objectives hidden or shown, and nine sort modes including by distance, by progress and by hand, all but Zone and Manual reversible from
 the sort button.
@@ -463,7 +464,8 @@ or in Original Style, the way the game's own tracker colors them on your version
 objective text, a count like 0/5 as it goes from none done to in progress, half done, mostly done
 and done, finished
 objectives, the title of a finished quest and the NEW tag on quests you accepted in the last hour
-can each be given their own color as well. Under By difficulty a finished quest keeps its difficulty
+can each be given their own color as well, and so can the titles of daily, weekly and PvP quests, which keep the
+title color until you pick one. Under By difficulty a finished quest keeps its difficulty
 color while Use title color for completed quests is ticked. A Class button beside almost every color,
 from the tracker's background to the scroll bar, makes that color follow your class color instead, at
 the opacity you picked. Section headers can also stay at the top of
@@ -485,7 +487,8 @@ zone headers off, your other quests stay as they are and the Dungeons header com
 With zone headers on, dungeon quests leave their zones for it, and under the current-zone-first
 order it moves to the top while one of its quests is on the map you are in, unless Keep Dungeons at
 the bottom is ticked. A quest under it keeps its zone label, if you show zone labels, so you can
-tell which dungeon it is for.
+tell which dungeon it is for. Zone Label Color on the same card colors that label wherever it shows,
+light blue until you pick one.
 
 Settings live in profiles, so you can keep separate setups and switch between them.
 Profiles are shared across all your characters.

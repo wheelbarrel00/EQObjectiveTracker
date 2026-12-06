@@ -16,6 +16,11 @@ local adopted  = {}
 local container
 local armed     = false
 local suspended = false
+-- Every quest item button's alpha is set here alone, from how far Show quest item buttons only on mouseover has
+-- brought them in and the quest Fade the other quests keeps lit: nil fades none, false every one.
+local DIM_ALPHA = 0.5
+local reveal    = 1
+local litQuest
 
 local function getContainer()
     if container then return container end
@@ -54,6 +59,40 @@ local function paint(b, questID)
     if d > 0 then b.cd:SetCooldown(s, d) else b.cd:Clear() end
 end
 
+local function paintAlpha(b)
+    local a = reveal
+    if litQuest ~= nil and b._questID ~= litQuest then a = a * DIM_ALPHA end
+    if b._alpha ~= a then
+        b:SetAlpha(a)
+        b._alpha = a
+    end
+end
+
+local function paintAlphas()
+    for _, b in pairs(ItemButtons.buttons) do paintAlpha(b) end
+end
+
+function ItemButtons:SetReveal(v)
+    if reveal == v then return end
+    reveal = v
+    paintAlphas()
+end
+
+function ItemButtons:SetDim(questID)
+    if litQuest == questID then return end
+    litQuest = questID
+    paintAlphas()
+end
+
+-- Pointing at a button keeps its own quest lit, as pointing at the row does.
+local function onButtonEnter(self)
+    ns:GetModule("Row"):SetLit(self._questID and wanted[self._questID] or nil)
+end
+
+local function onButtonLeave()
+    ns:GetModule("Row"):SetLit(nil)
+end
+
 local function onRangeUpdate(self, elapsed)
     local t = (self._rangeTimer or 0) - elapsed
     if t > 0 then self._rangeTimer = t; return end
@@ -90,6 +129,8 @@ local function buildButton()
     b.cd:SetAllPoints()
 
     b:SetScript("OnUpdate", onRangeUpdate)
+    b:SetScript("OnEnter", onButtonEnter)
+    b:SetScript("OnLeave", onButtonLeave)
     b:Hide()
     ItemButtons:Adopt(b)
     ns:GetModule("Masque"):Skin(b, "item")
@@ -124,6 +165,7 @@ function ItemButtons:_Apply(questID)
     end
     b._questID    = questID
     b._rangeTimer = 0
+    paintAlpha(b)
     b:SetAttribute("item", link)
     b:EnableMouse(not suspended)
     b:ClearAllPoints()
@@ -259,9 +301,10 @@ function ItemButtons:DebugLine()
     end
     local nWanted = 0
     for _ in pairs(wanted) do nWanted = nWanted + 1 end
-    return ("item buttons: %s | in log %d, wanted %d, live %d/%d, pooled %d | secure %s | container %s")
+    return ("item buttons: %s | in log %d, wanted %d, live %d/%d, pooled %d | secure %s | container %s | shown %.2f, lit %s")
         :format(enabled(ns:GetModule("DB"):Tracker()) and "on" or "off",
                 ns:GetModule("QuestItems"):CountInLog(),
                 nWanted, shown, total, #pool,
-                tostring(armed), container and "built" or "none")
+                tostring(armed), container and "built" or "none",
+                reveal, litQuest == nil and "none" or tostring(litQuest))
 end

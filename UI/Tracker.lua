@@ -2728,6 +2728,8 @@ function Tracker:Render()
     -- After Sweep, so a retired row's button retires with it, and after the sizing above so
     -- the anchor arithmetic reads settled positions.
     ItemButtons:Commit()
+    -- After Commit, so a button this pass built takes the fade too.
+    Row:SyncDim()
     self:_EnsureTimerTicker(hasTimed, soonestExpiry)
     self:_ArmHeightCheck()
 

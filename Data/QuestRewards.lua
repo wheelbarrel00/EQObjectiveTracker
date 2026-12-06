@@ -350,6 +350,20 @@ function QR:PartyOnQuest(questID)
     return n
 end
 
+-- In a group, a quest log quest the game will not let you share. Retail and Forever only: Era and TBC ask through
+-- the log's selection, which a hover never moves.
+function QR:CannotShare(questID)
+    local log = C_QuestLog
+    if not (ns.Has.QuestLog and log.IsPushableQuest and log.GetLogIndexForQuestID
+            and type(IsInGroup) == "function" and IsInGroup()) then
+        return false
+    end
+    local index = log.GetLogIndexForQuestID(questID)
+    local info = index and log.GetInfo(index)
+    if not info or info.isTask or info.isHidden then return false end
+    return not log.IsPushableQuest(questID)
+end
+
 -- Retail and Forever read a quest with nothing stored on the hover, by log index. Era and TBC answer from
 -- the sweep's store alone, since their call reads the selection.
 function QR:QuestText(questID)

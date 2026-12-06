@@ -34,12 +34,16 @@ local LABELS = {
     findgroup  = L["Find Group"],
     -- The game's own words, as Blizzard's tracker menu and Classic's quest log label Share.
     share      = SHARE_QUEST or "Share Quest",
+    link       = L["Link Quest"],
     wowhead    = L["Search on Wowhead"],
     youtube    = L["Search on YouTube"],
     abandon    = L["Abandon Quest"],
     minimize   = L["Minimize Quest"],
     maximize   = L["Maximize Quest"],
 }
+
+-- After Share Quest's 57, before Wowhead's 60.
+local LINK = { id = "link", order = 58 }
 
 -- Folding is a display action, so the menu adds it itself and no provider's menu changes.
 local MINIMIZE = { id = "minimize", order = 15 }
@@ -105,15 +109,27 @@ local function youtube(title)
     ns:ShowURL("https://www.youtube.com/results?search_query=" .. query)
 end
 
+local function linkQuest(entryID, title, level)
+    local text = ns:GetModule("QuestLink"):For(entryID, title, level)
+    if not text then return end
+    if ns.Util.ChatWindow() then
+        ns.Util.InsertLink(text)
+    else
+        ns.Util.OpenChat(text)
+    end
+end
+
 -- Dispatched against the entry ID rather than the entry table: the menu outlives the render
 -- that opened it, and entries are rebuilt on every quest event.
-local function run(providerID, entryID, item, snap, title)
+local function run(providerID, entryID, item, snap, title, level)
     if item.external then
         item.external.onClick(providerID, entryID)
     elseif item.id == "wowhead" then
         wowhead(entryID)
     elseif item.id == "youtube" then
         youtube(title)
+    elseif item == LINK then
+        linkQuest(entryID, title, level)
     elseif item == MINIMIZE or item == MAXIMIZE then
         local DB = ns:GetModule("DB")
         ns:GetModule("Fold"):Set(snap, item == MINIMIZE, DB and DB:Tracker())
@@ -142,7 +158,7 @@ function RowMenu:Show(row)
     local items = provider:GetEntryMenu(entry)
     if not items then return false end
 
-    local entryID, title = entry.id, entry.title
+    local entryID, title, level = entry.id, entry.title, entry.level
 
     for i = #scratch, 1, -1 do scratch[i] = nil end
     for i = 1, #items do
@@ -150,6 +166,7 @@ function RowMenu:Show(row)
         -- Beside Wowhead wherever a provider offers it. The same order, so the id breaks the tie.
         if items[i].id == "wowhead" then scratch[#scratch + 1] = { id = "youtube", order = items[i].order } end
     end
+    if provider.idSpace == "quest" and #items > 0 then scratch[#scratch + 1] = LINK end
     ns:GetModule("API"):MenuItemsFor(providerID, entryID, scratch)
     -- What the fold rule reads, kept as the menu opened: the row may show another quest by the click.
     local Fold, snap = ns:GetModule("Fold"), nil
@@ -183,7 +200,7 @@ function RowMenu:Show(row)
             local label = it.label or LABELS[it.id]
             if label then
                 menu[#menu + 1] = { text = label, danger = it.danger and true or nil,
-                                    onClick = function() run(providerID, entryID, it, snap, title) end }
+                                    onClick = function() run(providerID, entryID, it, snap, title, level) end }
             end
         end
     end

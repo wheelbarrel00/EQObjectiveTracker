@@ -9,6 +9,23 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.33.0", date = "2026-12-06",
+        sections = {
+            { head = "New Features", items = {
+                "Daily Quest Color, Weekly Quest Color and PvP Quest Color on the Appearance tab's Quest Colors card. Each starts unset, so no title changes until you pick one, and Clear turns it off again. A picked color colors that kind of quest's title in every Quest Title Color mode, PvP first for a PvP daily, and Weekly also covers quests that reset on the game's own schedule. A finished quest still follows Finished Quest Color and Use title color for completed quests. Each has a Class button, as most colors do.",
+                "Fade the other quests while one is hovered, a new box on the Appearance tab's Quest Rows card, off by default. While you point at a quest, every other quest and its item button drops to half strength, so the one under the mouse stands out.",
+                "Show quest item buttons only on mouseover, a new box on the Tracker tab under Show usable quest item buttons, off by default. The quest item buttons stay hidden until you point at the tracker, then fade in, following Mouseover Hold and Fade Duration. A key bound to the quest item still works while they are hidden.",
+                "Zone Label Color on the Appearance tab's Zone Headers card, for the small zone label under quest titles, such as the one a quest in the Dungeons header keeps. It starts unset, so the label stays light blue until you pick one, and it has Clear and Class buttons like most colors. On retail a world quest's faction line under its title takes it too, and still turns gray once that reputation no longer rewards you.",
+                "Link Quest in a quest's right-click menu, on every version of the game. With a chat box open it puts the quest's link there, and with none open it opens chat with the link in it.",
+                "In a group on retail and WoW Forever, a quest the game will not let you share says \"This quest cannot be shared.\" in its tooltip, which is why Share Quest is missing from its menu.",
+            } },
+            { head = "Improvements", items = {
+                "Shift-clicking a quest into chat, and the new Link Quest, ask the game's current chat calls first, so they keep working on a client that does not load the game's older chat functions.",
+                "/eqot status names the two new boxes on its fade line, how far the item buttons are shown and which quest is lit on its item buttons line, and the Zone Label Color on its title color line.",
+            } },
+        },
+    },
+    {
         version = "2.32.1", date = "2026-12-05",
         sections = {
             { head = "Bug Fixes", items = {
@@ -332,14 +349,6 @@ ns.Changelog = {
         sections = {
             { head = "New Features", items = {
                 "To-Do Mode's card on the Tracker tab has a new Show section names box. Untick it and the Quests header, and the Campaign header on retail, keep their counts and the collapse sign without their names, so the counts sit on their own. Zone headers keep theirs. To make the names smaller instead, the Header Size Offset button beside the box opens the Appearance tab at that slider. The counts follow it, and Count Size Offset sizes them back. The box starts ticked, so nothing changes until you untick it. Requested by Tjuv.",
-            } },
-        },
-    },
-    {
-        version = "2.10.3", date = "2026-11-03",
-        sections = {
-            { head = "Bug Fixes", items = {
-                "With Simplify tracked achievements on, an achievement with more than twelve criteria and its first twelve done showed a single finished criterion instead of the ones still left to do. Finished criteria that Simplify hides no longer use up the twelve lines an achievement shows, so up to twelve unfinished ones now appear, and Simplify Mode, which did the same, now shows the first unfinished one. Reported by Rubio9.",
             } },
         },
     },

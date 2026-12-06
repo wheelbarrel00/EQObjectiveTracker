@@ -56,6 +56,8 @@ DB.defaults = {
 
             pulseOnFinish       = false,
             highlightOnProgress = false,
+            fadeOtherQuests     = false,
+            itemButtonsOnMouseover = false,
 
             questSoundEnabled    = true,
             questCompleteSound   = "EQ: Work Complete",
@@ -245,6 +247,8 @@ DB.defaults = {
             -- finishedObjectiveColor is left unset: a finished line then takes the title color when
             -- Use title color for completed quests is on and the mode gives one, else the done color.
             -- finishedQuestColor is unset for the same reason, so a finished title keeps its old rules.
+            -- dailyQuestColor, weeklyQuestColor and pvpQuestColor are unset too: until one is picked, no title changes.
+            -- zoneLabelColor is unset too, so the label keeps its light blue.
             -- countColorHalf and countColorMost are unset too: until one is picked, a count half or seven
             -- tenths done takes the step below it, so no count changes color.
             -- titleColorMode must never get a default either. Absent, Util.TitleColorMode reads it
@@ -386,17 +390,20 @@ local APPEARANCE_KEYS = {
     "objectiveColor", "countColorNone", "countColorPartial", "countColorHalf", "countColorMost",
     "countColorDone", "finishedObjectiveColor",
     "finishedQuestColor", "newTagColor",
+    "dailyQuestColor", "weeklyQuestColor", "pvpQuestColor",
     "headerBar", "headerBarColor", "headerBarHeight", "headerBarStyle",
     "headerBarSoftEdges", "headerBarSoftEdgeStrength",
     -- The look only. The two switches and the two orders stay out, for the zone bar's reason below.
     "zoneHeaderSizeDelta", "zoneHeaderColor", "zoneHeaderColorUseClass", "zoneHeaderBar",
     "zoneHeaderBarColor", "zoneHeaderDivider", "zoneHeaderDividerColor", "zoneHeaderIndent",
+    "zoneLabelColor",
     -- The tabs' look. Show section tabs stays out, as the zone headers' switch does.
     "tabLineColor", "tabLineSize", "tabInactiveLineColor", "tabActiveColor", "tabInactiveColor",
     "tabActiveTextColor", "tabInactiveTextColor", "tabTextSize", "tabHeight",
     "blockSpacing", "lineSpacing", "headerSpacing", "scale", "trackerGrowth",
     "trackerAlpha", "trackerAlphaHover", "trackerAlphaFocus", "fadeHoldTime", "fadeDuration",
     "pulseOnFinish", "highlightOnProgress",
+    "fadeOtherQuests",
     "blockLayout", "cardColor", "cardBorderColor", "cardBorderSize", "cardPadding",
     "cardTintByType", "cardTintCampaign", "cardTintLegendary", "cardTintDungeon", "cardTintRaid",
     "scenarioCard",

@@ -790,11 +790,26 @@ Options:RegisterTab({
             and L["Adds how far away each quest is after its title, in gray, such as (120 yd), updated as you move. A quest ready to turn in measures to its turn-in point, and a quest with no known place shows nothing. Off by default."]
             or L["Adds how far away each quest is after its title, in gray, such as (120 yd), updated as you move. A quest ready to turn in measures to its turn-in point, and a quest with no known place shows nothing. Off by default. On this version of the game, distances need Everything Quests installed."])
 
-        local itemBtnCheck = self:CreateCheckbox(content, L["Show usable quest item buttons"],
-            rowSetting("showItemButtons", true))
+        local getItems, setItems = rowSetting("showItemButtons", true)
+        local itemBtnCheck = self:CreateCheckbox(content, L["Show usable quest item buttons"], getItems, function(v)
+            setItems(v)
+            content._syncItemFade()
+        end)
         questRows:Add(itemBtnCheck)
         self:AttachTooltip(itemBtnCheck, L["Show usable quest item buttons"],
             L["Puts a button on the tracker row of any quest that carries a usable item, so you can use it without opening your bags."])
+
+        local itemFade = self:CreateCheckbox(content, L["Show quest item buttons only on mouseover"],
+            function() return DB().itemButtonsOnMouseover == true end,
+            function(v)
+                DB().itemButtonsOnMouseover = v
+                ns:GetModule("Visibility"):ApplyFade()
+            end)
+        questRows:Add(itemFade)
+        self:AttachTooltip(itemFade, L["Show quest item buttons only on mouseover"],
+            L["Hides the quest item buttons until you point at the tracker, then fades them in, following Mouseover Hold and Fade Duration on the Appearance tab. A key bound to the quest item still works while they are hidden. Off by default."])
+        content._syncItemFade = function() self:SetDependent(itemFade, getItems()) end
+        content._syncItemFade()
 
         local foldCheck = self:CreateCheckbox(content, L["Show a +/- on each quest"], rowSetting("showFoldButtons"))
         questRows:Add(foldCheck)
@@ -1099,6 +1114,7 @@ Options:RegisterTab({
         if content._syncManualHint then content._syncManualHint() end
         if content._syncHideFinished then content._syncHideFinished() end
         if content._syncCountsLast then content._syncCountsLast() end
+        if content._syncItemFade then content._syncItemFade() end
         if content._syncDelveRows then content._syncDelveRows() end
         if content._renderOrderRows then content._renderOrderRows() end
     end,

@@ -129,6 +129,26 @@ function Util.GetPlayerClassColor()
     end
 end
 
+-- Blizzard's own frames ask ChatFrameUtil. On retail and Forever the ChatEdit_ and ChatFrame_ names are
+-- aliases loaded only while the loadDeprecationFallbacks CVar is on.
+function Util.ChatWindow()
+    if ChatFrameUtil and ChatFrameUtil.GetActiveWindow then return ChatFrameUtil.GetActiveWindow() end
+    return ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow()
+end
+
+function Util.InsertLink(text)
+    local insert = (ChatFrameUtil and ChatFrameUtil.InsertLink) or ChatEdit_InsertLink
+    if not insert then return false end
+    return insert(text) and true or false
+end
+
+function Util.OpenChat(text)
+    local open = (ChatFrameUtil and ChatFrameUtil.OpenChat) or ChatFrame_OpenChat
+    if not open then return false end
+    open(text)
+    return true
+end
+
 -- A color whose Class toggle is on (class = true) reads as the class color at its own opacity. One
 -- table per stored color, so the card's repaint gate, which compares tables, sees the same one.
 local followed = setmetatable({}, { __mode = "k" })
@@ -190,6 +210,18 @@ end
 function Util.OriginalTitleHighlight()
     if watchFrameClient() then return nil end
     return normalFontColor()
+end
+
+-- Daily, Weekly and PvP Quest Color, unset until picked. PvP wins for a PvP daily, and Weekly covers a quest that
+-- resets on the game's own schedule, as Compact Mode's !! does.
+function Util.TypeTitleColor(entry, cfg)
+    if not (cfg and entry) then return nil end
+    local tags = entry.tags
+    local c
+    if entry.typeKey == "pvp" then c = Util.Color(cfg.pvpQuestColor) end
+    if not (c and c.r) and tags and tags.daily then c = Util.Color(cfg.dailyQuestColor) end
+    if not (c and c.r) and tags and (tags.weekly or tags.scheduled) then c = Util.Color(cfg.weeklyQuestColor) end
+    if c and c.r then return c.r, c.g, c.b end
 end
 
 -- The color a mode gives a title. Nothing for By difficulty, which differs per quest, for Gold,
