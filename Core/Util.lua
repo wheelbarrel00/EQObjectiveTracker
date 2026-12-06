@@ -56,6 +56,15 @@ function Util.MoveLeadingCount(text)
     return rest .. " " .. count
 end
 
+-- The text and its count apart, for a count drawn at the right edge. A line that is only its count
+-- keeps it, and answers no count.
+function Util.SplitLeadingCount(text)
+    if not text then return "" end
+    local count, rest = text:match("^%s*(%d+%s*/%s*%d+)%s+(.-)%s*$")
+    if not (count and rest ~= "") then return text end
+    return rest, count
+end
+
 -- requirementText arrives pre-bulleted and with padded fractions, like "- 1 / 15 Quests
 -- completed". Both are presentation the renderer owns, so they are stripped before the string
 -- becomes an objective line. The bullet must be followed by whitespace or the pattern eats the

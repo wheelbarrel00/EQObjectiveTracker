@@ -5,6 +5,19 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.32.0] - 2026-12-05
+
+### New Features
+
+- Objective counts at the right edge. Show objective numbers at the end on the Tracker tab is now a dropdown named Objective Numbers, with Before the text, After the text and At the right edge. At the right edge every objective's count lines up in one column at the right of the quest's text, left of any item button, and the objective's text wraps to its left. Nothing moves on update, since a profile with the old box ticked reads After the text. Retail and WoW Forever only, as the box was. Suggested by Tjuv.
+- Mouseover Hold and Fade Duration, two new sliders under Tracker Opacity on the Appearance tab. Mouseover Hold sets how many seconds the tracker stays at full opacity after the mouse leaves it, from 0 to 5, and Fade Duration how many seconds a full fade takes, from 0 to 2, where 0 changes at once and a smaller change is quicker. They start at the half second and 0.2 seconds the tracker has always used, and Background on Mouseover follows them too. Suggested by Tjuv.
+- Pulse the tracker when a quest or objective finishes, a new box on the Appearance tab, off by default. The tracker's edge glows twice when a quest it shows, or one of that quest's objectives, is finished, and a tracker faded by Tracker Opacity comes up to full opacity for a few seconds. Suggested by Tjuv.
+- Highlight a quest when it makes progress, a new box beside it, off by default. A soft band lights up behind a quest when one of its counts goes up, and fades out over about 10 seconds. Suggested by Tjuv.
+
+### Improvements
+
+- /eqot status names the hold and fade times on its fade line, and a new pulse line says whether the two new boxes are on and how many pulses and highlights it has drawn.
+
 ## [2.31.0] - 2026-12-04
 
 ### New Features

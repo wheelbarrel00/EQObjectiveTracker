@@ -9,6 +9,20 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.32.0", date = "2026-12-05",
+        sections = {
+            { head = "New Features", items = {
+                "Objective counts at the right edge. Show objective numbers at the end on the Tracker tab is now a dropdown named Objective Numbers, with Before the text, After the text and At the right edge. At the right edge every objective's count lines up in one column at the right of the quest's text, left of any item button, and the objective's text wraps to its left. Nothing moves on update, since a profile with the old box ticked reads After the text. Retail and WoW Forever only, as the box was. Suggested by Tjuv.",
+                "Mouseover Hold and Fade Duration, two new sliders under Tracker Opacity on the Appearance tab. Mouseover Hold sets how many seconds the tracker stays at full opacity after the mouse leaves it, from 0 to 5, and Fade Duration how many seconds a full fade takes, from 0 to 2, where 0 changes at once and a smaller change is quicker. They start at the half second and 0.2 seconds the tracker has always used, and Background on Mouseover follows them too. Suggested by Tjuv.",
+                "Pulse the tracker when a quest or objective finishes, a new box on the Appearance tab, off by default. The tracker's edge glows twice when a quest it shows, or one of that quest's objectives, is finished, and a tracker faded by Tracker Opacity comes up to full opacity for a few seconds. Suggested by Tjuv.",
+                "Highlight a quest when it makes progress, a new box beside it, off by default. A soft band lights up behind a quest when one of its counts goes up, and fades out over about 10 seconds. Suggested by Tjuv.",
+            } },
+            { head = "Improvements", items = {
+                "/eqot status names the hold and fade times on its fade line, and a new pulse line says whether the two new boxes are on and how many pulses and highlights it has drawn.",
+            } },
+        },
+    },
+    {
         version = "2.31.0", date = "2026-12-04",
         sections = {
             { head = "New Features", items = {
@@ -332,15 +346,6 @@ ns.Changelog = {
                 "Under the Distance sort, a quest accepted while standing still now takes its place right away rather than sitting at the bottom until you move.",
                 "A tracked recipe's currency reagent count now updates when the currency changes.",
                 "A tracked recipe with a reagent the game could not answer for could stop the whole tracker from drawing. The tracker now keeps drawing, though that reagent's count may read low.",
-            } },
-        },
-    },
-    {
-        version = "2.10.1", date = "2026-11-01",
-        sections = {
-            { head = "Bug Fixes", items = {
-                "The first quest you accept after logging in with an empty quest log, such as a new character's first quest, now shows its NEW tag. It was being saved as a quest you already had, so it never got one.",
-                "The first click on the About tab after logging in could end in a \"script ran too long\" error on Classic Era. Its changelog now lists the 30 newest versions instead of all of them, which makes that click far lighter, and the rest are on CurseForge.",
             } },
         },
     },

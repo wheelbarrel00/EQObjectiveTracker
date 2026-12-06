@@ -35,6 +35,7 @@ Transfer.NO_DEFAULT = {
         countColorHalf         = "color",
         countColorMost         = "color",
         compactTagColor        = "color",
+        objectiveCountsAt      = "string",
         showQuestTypeTag       = "boolean",
         otherAddonTooltipLines = "boolean",
         todoShowNames          = "boolean",

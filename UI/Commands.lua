@@ -261,6 +261,7 @@ handlers.status = function()
     debugLine("QuestLogChecks")
     debugLine("Visibility")
     debugLine("Visibility", nil, "FadeLine")
+    debugLine("Pulse")
 
     local ZP = ns:GetModule("ZoneProgress")
     if ZP and ZP.DebugLines then

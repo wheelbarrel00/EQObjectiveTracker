@@ -94,14 +94,18 @@ end
 
 -- The hide below owns alpha 0 and the opacity option owns every alpha a SHOWN tracker has, so
 -- the two can never disagree about the frame.
+-- Fade Duration and Mouseover Hold in seconds when the profile holds no usable value, then each slider's top.
 local FADE_TIME  = 0.2
 local HOLD_TIME  = 0.5
+local MAX_FADE   = 2
+local MAX_HOLD   = 5
 local HOVER_POLL = 0.05
 -- A faded tracker still takes clicks, so no stored value may make it invisible.
 local MIN_ALPHA  = 0.1
 
 -- bg is how far Background on Mouseover has taken the fill, 0 at rest and 1 under the mouse.
-local fade = { current = 1, over = false, leftAt = nil, poll = 0, bg = 0 }
+-- wakeUntil is when a pulse's stay at full opacity ends.
+local fade = { current = 1, over = false, leftAt = nil, poll = 0, bg = 0, wakeUntil = nil }
 local focusRow, focusQuestID
 local exemptRow, exemptButton
 local driver
@@ -126,6 +130,16 @@ local function focusOn()
     local t = appearance()
     return not (t and t.trackerAlphaFocus == false)
 end
+
+local function seconds(key, default, max)
+    local t = appearance()
+    local v = t and tonumber(t[key])
+    if not v or v ~= v then return default end
+    return math.max(0, math.min(max, v))
+end
+
+local function fadeTime() return seconds("fadeDuration", FADE_TIME, MAX_FADE) end
+local function holdTime() return seconds("fadeHoldTime", HOLD_TIME, MAX_HOLD) end
 
 local function bgHoverLevel()
     local t = appearance()
@@ -164,13 +178,17 @@ local function mouseOverDrawn(f)
 end
 
 local function held()
-    return fade.over or (fade.leftAt ~= nil and GetTime() - fade.leftAt < HOLD_TIME)
+    return fade.over or (fade.leftAt ~= nil and GetTime() - fade.leftAt < holdTime())
+end
+
+local function woken()
+    return fade.wakeUntil ~= nil and GetTime() < fade.wakeUntil
 end
 
 local function fadeTarget()
     local level = fadeLevel()
     if level >= 1 then return 1 end
-    if hoverOn() and held() then
+    if (hoverOn() and held()) or woken() then
         return 1
     end
     return level
@@ -210,22 +228,27 @@ local function stepFade(_, elapsed)
         if fade.over and not now then fade.leftAt = GetTime() end
         fade.over = now
     end
+    -- A Fade Duration of 0 takes each target at once.
+    local span = fadeTime()
+    local step = span > 0 and elapsed / span or 1
     local bg, bgTo = fade.bg, bgTarget()
     if bg ~= bgTo then
-        local by = elapsed / FADE_TIME
-        if bg < bgTo then setBackground(math.min(bgTo, bg + by)) else setBackground(math.max(bgTo, bg - by)) end
+        if bg < bgTo then setBackground(math.min(bgTo, bg + step)) else setBackground(math.max(bgTo, bg - step)) end
     end
     local cur, target = fade.current, fadeTarget()
-    if cur == target then return end
-    local step = elapsed / FADE_TIME
-    if cur < target then cur = math.min(target, cur + step) else cur = math.max(target, cur - step) end
-    fade.current = cur
-    f:SetAlpha(cur)
+    if cur ~= target then
+        if cur < target then cur = math.min(target, cur + step) else cur = math.max(target, cur - step) end
+        fade.current = cur
+        f:SetAlpha(cur)
+    end
+    -- With no mouseover rule to poll for, only a pulse keeps the driver, so it stops once the tracker is back at
+    -- its level.
+    if driver and not wantsHover() and not woken() and cur == target then driver:Hide() end
 end
 
--- Runs only while a shown tracker polls the mouse, so the default costs nothing.
+-- Runs only while a shown tracker polls the mouse or a pulse holds it up, so the default costs nothing.
 local function syncDriver(visible)
-    if visible and wantsHover() then
+    if visible and (wantsHover() or woken()) then
         if not driver then
             driver = CreateFrame("Frame")
             driver:SetScript("OnUpdate", stepFade)
@@ -313,7 +336,10 @@ end
 local function setVisible(f, visible)
     local IB = ns:GetModule("ItemButtons")
     -- The alpha-only path fires no OnHide, so the frame's own hook cannot catch this one
-    if not visible then ns.Util.Tooltip():Hide() end
+    if not visible then
+        ns.Util.Tooltip():Hide()
+        fade.wakeUntil = nil
+    end
     f:SetAlpha(visible and settle(f) or 0)
     f._eqotHidden = (not visible) or nil
     -- Hiding for real once a secure button has been built strands the frame: Show is
@@ -441,6 +467,16 @@ function Visibility:SetFocus(row, questID)
     syncExempt(f ~= nil and not f._eqotHidden)
 end
 
+-- A pulse brings a faded tracker up to full for secs, then it fades back over Fade Duration.
+function Visibility:Wake(secs)
+    if not self._started then return end
+    local Tracker = ns:GetModule("Tracker")
+    local f = Tracker and Tracker.frame
+    if not f or f._eqotHidden or fadeLevel() >= 1 then return end
+    fade.wakeUntil = GetTime() + secs
+    syncDriver(true)
+end
+
 -- The tracker's skin pass reads this on every render, so a render under the mouse keeps the fill.
 function Visibility:BackgroundHover()
     return fade.bg
@@ -450,10 +486,10 @@ function Visibility:FadeLine()
     local Tracker = ns:GetModule("Tracker")
     local f = Tracker and Tracker.frame
     local bgLevel = bgHoverLevel()
-    return ("fade: opacity %.2f, mouseover %s, focused quest %s, background on mouseover %s | now %.2f, background %.2f, over %s, driver %s | exempt quest %s, item button %s | ignore parent alpha %s")
+    return ("fade: opacity %.2f, mouseover %s, focused quest %s, background on mouseover %s, hold %.1fs, fade %.1fs | now %.2f, background %.2f, over %s, woken %s, driver %s | exempt quest %s, item button %s | ignore parent alpha %s")
         :format(fadeLevel(), hoverOn() and "on" or "off", focusOn() and "on" or "off",
-                bgLevel and ("%.2f"):format(bgLevel) or "off",
-                fade.current, fade.bg, tostring(fade.over),
+                bgLevel and ("%.2f"):format(bgLevel) or "off", holdTime(), fadeTime(),
+                fade.current, fade.bg, tostring(fade.over), tostring(woken()),
                 (driver and driver:IsShown()) and "running" or "idle",
                 exemptRow and tostring(focusQuestID) or "none",
                 exemptButton and "yes" or "no",

@@ -748,12 +748,19 @@ Options:RegisterTab({
 
         -- Era and TBC already write the count last.
         if ns.Has.QuestLog then
-            local countsLast = self:CreateCheckbox(content, L["Show objective numbers at the end"],
-                rowSetting("objectiveCountsRight"))
-            questRows:Add(countsLast)
-            self:AttachTooltip(countsLast, L["Show objective numbers at the end"],
-                L["Moves the count of each objective, such as 0/8, from the start of its line to the end."])
-            content._syncCountsLast = function() self:SetDependent(countsLast, getNums()) end
+            local Row = ns:GetModule("Row")
+            local countsAt = self:CreateDropdown(content, L["Objective Numbers"],
+                { { value = "start", label = L["Before the text"] }, { value = "end", label = L["After the text"] },
+                  { value = "edge", label = L["At the right edge"] } },
+                function() return Row:CountsPlace(DB()) end,
+                function(v)
+                    DB().objectiveCountsAt = v
+                    Row:Invalidate()
+                    render()
+                end,
+                L["Where the count of each objective, such as 0/8, sits on its line. At the right edge lines the counts up in one column at the right of the quest's text, left of any item button, and the text wraps to their left."])
+            questRows:Add(countsAt)
+            content._syncCountsLast = function() self:SetDependent(countsAt, getNums()) end
             content._syncCountsLast()
         end
 

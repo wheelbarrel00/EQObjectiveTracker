@@ -443,6 +443,7 @@ Options:RegisterTab({
             function(v)
                 DB().trackerAlphaHover = v
                 ns:GetModule("Visibility"):ApplyFade()
+                syncFade()
             end,
             L["Brings the tracker back to full while the mouse is over its quests or headers. Only used while Tracker Opacity is below 100."])
         tracker:Add(fadeHover, DEPENDENT)
@@ -456,12 +457,50 @@ Options:RegisterTab({
             L["The quest you are following stays fully solid while the rest of the tracker is faded. Only used while Tracker Opacity is below 100."])
         tracker:Add(fadeFocus, DEPENDENT)
 
+        -- Seconds, read by Visibility on every step, so a change needs no apply.
+        local function seconds(v) return ("%.1f"):format(v) end
+        local function tenths(v) return math.floor(v * 10 + 0.5) / 10 end
+        local holdSlider = self:CreateSlider(content, L["Mouseover Hold"], 0, 5, 0.1,
+            function() return DB().fadeHoldTime or 0.5 end,
+            function(v) DB().fadeHoldTime = tenths(v) end,
+            L["How many seconds the tracker stays at full opacity after the mouse leaves it, before it fades back. Used by Full opacity on mouseover and by Background on Mouseover. 0.5 by default."],
+            seconds)
+        tracker:Add(holdSlider, DEPENDENT)
+
+        local fadeTimeSlider = self:CreateSlider(content, L["Fade Duration"], 0, 2, 0.1,
+            function() return DB().fadeDuration or 0.2 end,
+            function(v) DB().fadeDuration = tenths(v) end,
+            L["How many seconds a full fade takes, from fully clear to fully solid. A smaller change takes less. At 0 it changes at once. 0.2 by default."],
+            seconds)
+        tracker:Add(fadeTimeSlider, DEPENDENT)
+
+        tracker:Add(self:CreateCheckbox(content, L["Pulse the tracker when a quest or objective finishes"],
+            function() return DB().pulseOnFinish == true end,
+            function(v)
+                DB().pulseOnFinish = v
+                if not v then ns:GetModule("Pulse"):StopPulse() end
+            end,
+            L["The tracker's edge glows twice when a quest it shows, or one of that quest's objectives, is finished. While Tracker Opacity is below 100, the tracker also comes up to full opacity for a few seconds. Off by default."]))
+
+        tracker:Add(self:CreateCheckbox(content, L["Highlight a quest when it makes progress"],
+            function() return DB().highlightOnProgress == true end,
+            function(v)
+                DB().highlightOnProgress = v
+                if not v then ns:GetModule("Pulse"):StopHighlights() end
+            end,
+            L["A soft band lights up behind a quest when it makes progress, and fades out over about 10 seconds. Off by default."]))
+
         -- Swept on its own rather than through syncDependents: the slider calls it on every
-        -- step of a drag, and these two boxes are all that step can change.
+        -- step of a drag, and these four controls are all that step can change. Mouseover Hold
+        -- acts only through a mouseover, and Fade Duration through any fade.
         syncFade = function()
-            local faded = (DB().trackerAlpha or 1) < 1
+            local t = DB()
+            local faded = (t.trackerAlpha or 1) < 1
+            local bgHover = (tonumber(t.backgroundHoverAlpha) or 0) > 0
             self:SetDependent(fadeHover, faded)
             self:SetDependent(fadeFocus, faded)
+            self:SetDependent(holdSlider, (faded and t.trackerAlphaHover ~= false) or bgHover)
+            self:SetDependent(fadeTimeSlider, faded or bgHover)
         end
         syncFade()
 
@@ -485,6 +524,7 @@ Options:RegisterTab({
                 ns:GetModule("Visibility"):ApplyFade()
                 ns:GetModule("Tracker"):PaintBackground()
                 syncDependents()
+                syncFade()
             end,
             L["Fills the tracker behind the text while the mouse is over its quests or headers, at this opacity and in the Background Color. It works with Background off too, so the fill shows only then. Off by default."],
             function(v) return v > 0 and ("%d"):format(v) or L["Off"] end))

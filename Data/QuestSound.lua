@@ -79,11 +79,33 @@ end
 
 -- Read before any work rather than only at the play below. The scan walks the whole quest log, so
 -- gating at the end paid the feature's full cost while it was switched off.
+-- The pulse and the highlight hear the changes the objective sounds hear, so they keep the scan running too,
+-- but only while their module listens. It stands down under Blizzard's tracker.
+local listener
 local function soundEnabled()
     local cfg = ns:GetModule("DB"):Tracker()
     if not cfg then return false end
     return cfg.questSoundEnabled ~= false or cfg.objectiveDoneSoundEnabled == true
         or cfg.objectiveProgressSoundEnabled == true
+        or (listener ~= nil and (cfg.pulseOnFinish == true or cfg.highlightOnProgress == true))
+end
+
+-- The quests the log does not hide that finished or moved this scan, in the order seen, for the one listener.
+local moved, movedSet, nMoved = {}, {}, 0
+local finished = {}
+
+local function noteMoved(id, done)
+    if done then finished[id] = true end
+    if movedSet[id] then return end
+    movedSet[id] = true
+    nMoved = nMoved + 1
+    moved[nMoved] = id
+end
+
+-- fn(ids, n, finished): ids[1..n] moved, and finished[id] is set for each that finished or finished an
+-- objective. UI/Pulse.lua sets it, so nothing here touches a frame.
+function QuestSound:SetMoveListener(fn)
+    listener = fn
 end
 
 -- No fallback name. Three paths share this now, so a default here would mean "if the turn in
@@ -155,7 +177,10 @@ local function visit(id, title, flag, failed, hidden)
     -- must stay silent, or a quest that arrives finished sounds as though it just finished
     if armed and now and lastComplete[id] == false then
         pending = pending + 1
-        if not hidden then pendingShown = pendingShown + 1 end
+        if not hidden then
+            pendingShown = pendingShown + 1
+            noteMoved(id, true)
+        end
         stats.scanSaw = stats.scanSaw + 1
         -- "done", not "played": one chime plays per SCAN while this is written per QUEST,
         -- so three finishing together would otherwise read as three sounds on the very line
@@ -182,9 +207,11 @@ local function visit(id, title, flag, failed, hidden)
         if fin > oldFin then
             pendingFin = pendingFin + 1
             stats.finSeen = stats.finSeen + 1
+            noteMoved(id, true)
         elseif sum > oldSum then
             pendingProg = pendingProg + 1
             stats.progSeen = stats.progSeen + 1
+            noteMoved(id)
         end
     end
     scratchFin[id], scratchSum[id] = fin, sum
@@ -243,6 +270,9 @@ local function detectTransitions()
     end
 
     pending, pendingShown, pendingFin, pendingProg = 0, 0, 0, 0
+    wipe(movedSet)
+    wipe(finished)
+    nMoved = 0
     stats.scans    = stats.scans + 1
     stats.scanAt   = GetTime()
     stats.walked   = 0
@@ -293,6 +323,11 @@ local function detectTransitions()
     elseif pendingShown + pendingFin + pendingProg > 0 and cfg.objectiveProgressSoundEnabled == true then
         stats.progPlayed = stats.progPlayed + 1
         playFile(cfg.objectiveProgressSound)
+    end
+    -- After the sound, so a raise in the listener never costs the chime.
+    if listener and nMoved > 0 then
+        local ok, err = pcall(listener, moved, nMoved, finished)
+        if not ok then geterrorhandler()(err) end
     end
 end
 

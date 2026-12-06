@@ -951,6 +951,13 @@ function Tracker:ListBounds()
     return left * k, right * k, top * k, bottom * k
 end
 
+-- ListBounds' height back in the frame's own units. UI/Pulse.lua sizes its edge by it.
+function Tracker:DrawnHeight()
+    local _, _, top, bottom = self:ListBounds()
+    if not (top and bottom) then return nil end
+    return (top - bottom) * UIParent:GetEffectiveScale() / self.frame:GetEffectiveScale()
+end
+
 local function renderWhenSafe() Tracker:Render() end
 local function applyWQPosWhenSafe() Tracker:ApplyWorldQuestsPosition() end
 local function resetPositionWhenSafe() Tracker:ResetPosition() end

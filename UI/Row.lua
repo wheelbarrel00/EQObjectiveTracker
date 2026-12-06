@@ -56,6 +56,7 @@ local BAR_GAP     = 2
 local BAR_PAD     = 4
 local CHECK_SIZE  = 12
 local CHECK_GAP   = 4
+local COUNT_GAP   = 6
 
 -- A client with super-track marks its focused row with the -SuperTracked atlas, and that art
 -- does not exist anywhere else, so a client without the API gets a title tint instead. Nil is
@@ -313,7 +314,7 @@ end
 -- on every repaint and a fresh table per row would allocate proportionally to tracker length.
 -- Only buildBlocks writes them, and only Render and blocksKey read them.
 local _scratch = {}
-local _bKind, _bText, _bCur, _bReq, _bPct = {}, {}, {}, {}, {}
+local _bKind, _bText, _bCur, _bReq, _bPct, _bCount = {}, {}, {}, {}, {}, {}
 local _nBlocks, _nText = 0, 0
 
 local function flushText()
@@ -321,6 +322,7 @@ local function flushText()
     _nBlocks = _nBlocks + 1
     _bKind[_nBlocks] = nil
     _bPct[_nBlocks]  = nil
+    _bCount[_nBlocks] = nil
     _bText[_nBlocks] = table.concat(_scratch, "\n", 1, _nText)
     _nText = 0
 end
@@ -333,6 +335,26 @@ local function pushCheckLine(text)
     _scratch[1] = text
     flushText()
     _bKind[_nBlocks] = BLOCK_CHECK
+end
+
+-- A count drawn at the right edge sits beside its own text, so its line is a block of its own.
+local function pushCountedLine(text, count, checked)
+    if checked then
+        pushCheckLine(text)
+    else
+        flushText()
+        _nText = 1
+        _scratch[1] = text
+        flushText()
+    end
+    _bCount[_nBlocks] = count
+end
+
+-- Objective Numbers: "start", "end" or "edge". Unset, it follows the 2.29.0 box it replaced.
+local function countsPlace(cfg)
+    local at = cfg and cfg.objectiveCountsAt
+    if at == "start" or at == "end" or at == "edge" then return at end
+    return (cfg and cfg.objectiveCountsRight == true) and "end" or "start"
 end
 
 -- A completed line keeps its checkmark and its text rather than drawing a full bar, matching
@@ -366,7 +388,7 @@ local function buildBlocks(entry, cfg, folded)
     local lines  = entry.lines
     local hex    = doneHex(cfg)
     local hideN  = cfg and cfg.showObjectiveNumbers == false
-    local countsLast = cfg and cfg.objectiveCountsRight == true
+    local countsAt = countsPlace(cfg)
     local simple = cfg and cfg.simplifyMode
 
     local groups   = cfg and cfg.simplifyGroups
@@ -427,7 +449,7 @@ local function buildBlocks(entry, cfg, folded)
                     _bReq[_nBlocks] = ln.required
                 end
             else
-                local text, checked = ln.text or "", false
+                local text, checked, count = ln.text or "", false, nil
                 if not ln.richText then
                     if (ln.kind == LINE.PROGRESSBAR or ln.kind == LINE.WEIGHTED)
                        and ln.required and ln.required > 0 then
@@ -444,19 +466,25 @@ local function buildBlocks(entry, cfg, folded)
                         -- A finished bar with no label is its count, so the count stays.
                         local stripped = Util.StripLeadingCount(text)
                         if stripped ~= "" or not ln.completed then text = stripped end
-                    elseif countsLast then
+                    elseif countsAt == "edge" and ln.kind ~= LINE.NOTE then
+                        text, count = Util.SplitLeadingCount(text)
+                    elseif countsAt == "end" then
                         text = Util.MoveLeadingCount(text)
                     end
                     if ln.completed then
                         checked = true
                         text = "|cff" .. hex .. text .. "|r"
+                        if count then count = "|cff" .. hex .. count .. "|r" end
                     elseif ln.kind == LINE.NOTE then
                         text = "|cff999999- " .. text .. "|r"
                     else
                         text = "- " .. Util.ColorizeProgress(text, cfg)
+                        if count then count = Util.ColorizeProgress(count, cfg) end
                     end
                 end
-                if checked then
+                if count then
+                    pushCountedLine(text, count, checked)
+                elseif checked then
                     pushCheckLine(text)
                 else
                     _nText = _nText + 1
@@ -473,13 +501,16 @@ local function buildBlocks(entry, cfg, folded)
     -- bare title and reads as though it had no objectives at all
     if _nBlocks == 0 and hideDone and #lines > 0 then
         local last = lines[#lines]
-        local text = last.text or ""
+        local text, count = last.text or "", nil
         if text == "" and last.required and last.required > 0 then
             text = tostring(last.current or 0) .. "/" .. tostring(last.required)
-        elseif countsLast and not hideN and not last.richText then
+        elseif countsAt == "edge" and not hideN and not last.richText and last.kind ~= LINE.NOTE then
+            text, count = Util.SplitLeadingCount(text)
+        elseif countsAt == "end" and not hideN and not last.richText then
             text = Util.MoveLeadingCount(text)
         end
         pushCheckLine("|cff" .. hex .. text .. "|r")
+        if count then _bCount[_nBlocks] = "|cff" .. hex .. count .. "|r" end
     end
 end
 
@@ -496,6 +527,7 @@ local function blocksKey()
                 i, _bPct[i] and " pct" or "", _bCur[i], _bReq[i])
         else
             _keyBuf[i] = i .. (_bKind[i] == BLOCK_CHECK and " check " or " ") .. _bText[i]
+                .. (_bCount[i] and (" count " .. _bCount[i]) or "")
         end
     end
     return table.concat(_keyBuf, "\n", 1, _nBlocks)
@@ -564,9 +596,38 @@ local function hideBlocks(row, firstText, firstBar)
         t[i]:SetText("")
         t[i]:Hide()
         if t[i].check then t[i].check:Hide() end
+        if t[i].count then t[i].count:Hide() end
     end
     local b = row._barBlocks
     for i = firstBar, (b and #b or 0) do b[i]:Hide() end
+end
+
+-- Placed from the block's left at the column's width, so every count on the row ends at one edge.
+-- Answers the room it takes, which the block's own width gives up.
+local function placeCount(block, count, span, Media)
+    local fs = block.count
+    if not count then
+        if fs then fs:Hide() end
+        return 0
+    end
+    if not fs then
+        fs = block:GetParent():CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        fs:SetJustifyH("RIGHT")
+        fs:SetWordWrap(false)
+        block.count = fs
+    end
+    Media:ApplyFont(fs, -2)
+    fs:SetTextColor(block:GetTextColor())
+    -- Unbounded first: a width kept from the last paint would measure a longer count short.
+    fs:SetWidth(0)
+    fs:SetText(count)
+    -- A pixel of slack, so a width measured a hair short never cuts the count to dots.
+    local w = math.ceil(fs:GetStringWidth() or 0) + 1
+    fs:SetWidth(w)
+    fs:ClearAllPoints()
+    fs:SetPoint("TOPRIGHT", block, "TOPLEFT", span, 0)
+    fs:Show()
+    return w + COUNT_GAP
 end
 
 -- Centered on the block's first line, so a wrapped objective keeps it beside its start.
@@ -936,6 +997,11 @@ function onLeave(frame)
     end
 end
 
+-- The Objective Numbers dropdown reads the same answer Row draws.
+function Row:CountsPlace(cfg)
+    return countsPlace(cfg)
+end
+
 function Row:Build()
     local r = CreateFrame("Frame")
 
@@ -1274,7 +1340,8 @@ function Row:Render(row, entry, width, cfg, sample)
             block:SetTextColor(oR, oG, oB)
             block:SetSpacing(lineGap)
             block:SetWordWrap(not oneLine)
-            if textW > 0 then block:SetWidth(math.max(1, blockW - indent)) end
+            local countW = placeCount(block, _bCount[i], blockW - indent, Media)
+            if textW > 0 then block:SetWidth(math.max(1, blockW - indent - countW)) end
             block:SetText(_bText[i])
             block:Show()
             blockH = block:GetStringHeight()

@@ -50,6 +50,12 @@ DB.defaults = {
             trackerAlpha      = 1.0,
             trackerAlphaHover = true,
             trackerAlphaFocus = true,
+            -- Seconds, the fixed hold and fade before 2.32.0.
+            fadeHoldTime      = 0.5,
+            fadeDuration      = 0.2,
+
+            pulseOnFinish       = false,
+            highlightOnProgress = false,
 
             questSoundEnabled    = true,
             questCompleteSound   = "EQ: Work Complete",
@@ -178,6 +184,7 @@ DB.defaults = {
             scrollBarWidth       = 16,
             showZoneTag          = false,
             showObjectiveNumbers = true,
+            -- objectiveCountsAt (2.32.0) has no default: unset, Row reads this box it replaced.
             objectiveCountsRight = false,
             -- A NEW key, so nobody has a stored value a default could silently revert.
             -- On matches the default tracker, which draws a real bar for these.
@@ -388,7 +395,8 @@ local APPEARANCE_KEYS = {
     "tabLineColor", "tabLineSize", "tabInactiveLineColor", "tabActiveColor", "tabInactiveColor",
     "tabActiveTextColor", "tabInactiveTextColor", "tabTextSize", "tabHeight",
     "blockSpacing", "lineSpacing", "headerSpacing", "scale", "trackerGrowth",
-    "trackerAlpha", "trackerAlphaHover", "trackerAlphaFocus",
+    "trackerAlpha", "trackerAlphaHover", "trackerAlphaFocus", "fadeHoldTime", "fadeDuration",
+    "pulseOnFinish", "highlightOnProgress",
     "blockLayout", "cardColor", "cardBorderColor", "cardBorderSize", "cardPadding",
     "cardTintByType", "cardTintCampaign", "cardTintLegendary", "cardTintDungeon", "cardTintRaid",
     "scenarioCard",

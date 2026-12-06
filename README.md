@@ -236,9 +236,11 @@ distances, as the Distance sort does.
   box on the Tracker tab and off by default. The distance follows you as you move and leaves the
   order of your quests alone, and on Classic Era and TBC Anniversary it needs Everything Quests.
   Neither shows on world quests or bonus objectives
-- **Objective counts at the end of the line**, such as Kobold Vermin slain 0/8 in place of 0/8
-  Kobold Vermin slain, behind Show objective numbers at the end on the Tracker tab, off by default.
-  Retail and WoW Forever only, since Classic Era and TBC Anniversary already write the count last
+- **Objective counts where you want them**, picked with Objective Numbers on the Tracker tab: before
+  the text as the game writes them (the default), at the end of the line, such as Kobold Vermin
+  slain 0/8, or lined up in one column at the right of the quest's text, left of any item button,
+  with the text wrapping to their left. Retail and WoW Forever only, since Classic Era and TBC
+  Anniversary already write the count last
 - **Quest popups** for newly discovered quests and ones ready to hand in remotely
 - **Hover any quest** for its objectives and full rewards, including item level
   comparisons against what you have equipped. World quests and timed quests also show their
@@ -405,8 +407,11 @@ there.
 Almost everything is configurable: fonts (42 bundled, plus anything from LibSharedMedia, each
 shown in its own typeface in the picker; a Russian game client offers the 25 with Russian letters,
 and a Korean or Chinese client none, so the game's own fonts stay in use there), sizes, spacing, colors, opacity (back to full under
-the mouse, with the quest you are following kept solid), a background that fades in while the
-mouse is over the tracker, at an opacity you pick, the progress bars, the scroll bar's
+the mouse, held there as long as you set after it leaves and fading as quickly or slowly as you
+like, with the quest you are following kept solid), a background that fades in while the
+mouse is over the tracker, at an opacity you pick, a pulse on the tracker's edge when a quest it
+shows or one of its objectives finishes and a fading highlight behind a quest that makes progress (both off by
+default), the progress bars, the scroll bar's
 width and texture, a card layout that can wrap the delve and scenario panel as well as your quests, section
 order, visibility and tabs, filters by quest type, finished objectives hidden or shown, and nine sort modes including by distance, by progress and by hand, all but Zone and Manual reversible from
 the sort button.

@@ -48,6 +48,12 @@ function RowPool:Sweep(reset)
     end
 end
 
+-- The row an entry was drawn into, or nil. Between renders it is the last render's.
+function RowPool:Find(providerID, id)
+    local byID = self.byProvider[providerID]
+    return byID and byID[id] or nil
+end
+
 -- Every row the last render drew, appended to out: Sweep has already let go of the rest.
 function RowPool:Drawn(out)
     for _, byID in pairs(self.byProvider) do

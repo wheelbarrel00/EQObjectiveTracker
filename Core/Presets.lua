@@ -34,8 +34,8 @@ Presets.OTHER_LIST = {
     "zoneProgressBar.showBackground", "zoneProgressBar.backgroundColor", "zoneProgressBar.font",
     "zoneProgressBar.barTexture", "scenarioBonusHUD.enabled", "scenarioBonusHUD.showBorder",
     "scenarioBonusHUD.showBackground", "scenarioBonusHUD.borderColor", "scenarioBonusHUD.backgroundColor",
-    "showQuestTypeTag", "showZoneTag", "showObjectiveNumbers", "objectiveCountsRight", "showQuestID", "showQuestXP",
-    "showQuestDistance", "showQuestText", "otherAddonTooltipLines", "showRecentlyAddedTag", "showFoldButtons",
+    "showQuestTypeTag", "showZoneTag", "showObjectiveNumbers", "objectiveCountsRight", "objectiveCountsAt", "showQuestID",
+    "showQuestXP", "showQuestDistance", "showQuestText", "otherAddonTooltipLines", "showRecentlyAddedTag", "showFoldButtons",
     "simplifyMode", "hideFinishedObjectives", "autoMinimizeFinished", "showHandInText", "simplifyGroups.achievements",
     "compactMode", "compactTags", "compactFinished", "compactOneLine", "compactTagColor", "showQuestTotal",
     "stickySectionHeaders", "showOptionsIcon", "showSortButton", "showFilterButton", "showLogCount", "buttonSize",
@@ -45,7 +45,8 @@ Presets.OTHER_LIST = {
 -- The player's own: no preset sets them, though Loaded turns To-Do Mode on. Only docs/test_presets.lua reads this list.
 Presets.KEPT_KEYS = {
     "anchor", "relativePoint", "xOffset", "yOffset", "width", "maxHeight", "scale", "trackerAlpha",
-    "trackerAlphaHover", "trackerAlphaFocus", "questSoundEnabled", "questCompleteSound", "questAcceptSoundEnabled",
+    "trackerAlphaHover", "trackerAlphaFocus", "fadeHoldTime", "fadeDuration", "pulseOnFinish", "highlightOnProgress",
+    "questSoundEnabled", "questCompleteSound", "questAcceptSoundEnabled",
     "questAcceptSound", "questTurnInSoundEnabled", "questTurnInSound", "objectiveDoneSoundEnabled",
     "objectiveDoneSound", "objectiveProgressSoundEnabled", "objectiveProgressSound", "soundChannel",
     "showOnlyWatched", "sortMode", "sortReverse", "sortFinishedLast", "sortMarkedFirst", "showWorldQuestFaction",
@@ -183,6 +184,7 @@ Presets.BASE = {
     ["showZoneTag"] = false,
     ["showObjectiveNumbers"] = true,
     ["objectiveCountsRight"] = false,
+    ["objectiveCountsAt"] = UNSET,
     ["showQuestID"] = false,
     ["showQuestXP"] = false,
     ["showQuestDistance"] = false,
