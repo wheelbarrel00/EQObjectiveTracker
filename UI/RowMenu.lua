@@ -10,7 +10,13 @@ local REFUSALS = {
     shareCombat = L["You cannot share a quest while in combat."],
     unavailable = L["This game version cannot abandon quests from the tracker."],
     stale       = L["That quest is no longer in your quest log."],
+    mapCombat   = L["You cannot open the map from the tracker while in combat."],
+    mapGamepad  = L["While the Gamepad UI is on, open the map with your controller."],
 }
+
+function RowMenu:Refuse(token)
+    if token and REFUSALS[token] then ns:Print(REFUSALS[token]) end
+end
 
 -- Providers return item IDs, never translatable wording, so Data/ stays free of display text
 -- and the manifest has one place to harvest. The title row carries the quest name as data, and
@@ -114,8 +120,7 @@ local function run(providerID, entryID, item, snap, title)
     else
         local provider = ns:GetModule("Registry"):Get(providerID)
         if provider and provider.OnEntryMenuSelect then
-            local refused = provider:OnEntryMenuSelect(entryID, item.id)
-            if refused and REFUSALS[refused] then ns:Print(REFUSALS[refused]) end
+            RowMenu:Refuse(provider:OnEntryMenuSelect(entryID, item.id))
         end
     end
     local Tracker = ns:GetModule("Tracker")

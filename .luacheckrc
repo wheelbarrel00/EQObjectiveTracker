@@ -126,6 +126,7 @@ read_globals = {
     "GetQuestLogCompletionText", "QUEST_WATCH_QUEST_READY", "FAILED",
     "QuestUtils_IsQuestWorldQuest", "QuestUtils_GetQuestName",
     "QuestMapFrame_OpenToQuestDetails", "QuestMapFrame_GetDetailQuestID", "QuestMapFrame", "ToggleQuestLog",
+    "GetQuestUiMapID",
     "GetQuestLogQuestText",
     "ObjectiveTrackerFrame",
     "QuestMapFrame_UpdateQuestDetailsButtons",

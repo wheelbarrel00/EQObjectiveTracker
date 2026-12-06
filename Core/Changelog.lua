@@ -9,6 +9,14 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.32.1", date = "2026-12-05",
+        sections = {
+            { head = "Bug Fixes", items = {
+                "On WoW Forever, Open in Map & Quest Log no longer leaves the world map in the state that is the likeliest cause of a blocked-action error naming EQ Objective Tracker ('Button:SetPassThroughButtons()' in BugSack), seen when a kill finished an objective in combat. The item, and the quest title when Split quest click is on, now open the map on the quest's zone, and you click the quest in the map's list to read it. A second title click no longer closes the map. In a fight, or while the Gamepad UI is on, the map is not opened from the tracker, and a line in chat says so. Retail, Classic Era and TBC Anniversary are unchanged.",
+            } },
+        },
+    },
+    {
         version = "2.32.0", date = "2026-12-05",
         sections = {
             { head = "New Features", items = {
@@ -332,20 +340,6 @@ ns.Changelog = {
         sections = {
             { head = "Bug Fixes", items = {
                 "With Simplify tracked achievements on, an achievement with more than twelve criteria and its first twelve done showed a single finished criterion instead of the ones still left to do. Finished criteria that Simplify hides no longer use up the twelve lines an achievement shows, so up to twelve unfinished ones now appear, and Simplify Mode, which did the same, now shows the first unfinished one. Reported by Rubio9.",
-            } },
-        },
-    },
-    {
-        version = "2.10.2", date = "2026-11-01",
-        sections = {
-            { head = "Bug Fixes", items = {
-                "Classic Era and TBC: with the quest log scrolled, its tracked checks landed on the wrong rows and Shift-clicking a quest could toggle a different one. Checks now stay on their own quests, and Shift-click toggles the quest you clicked.",
-                "Classic Era and TBC: Shift-clicking a quest in the quest log to link it with a chat box open also changed whether it was tracked. It now only links.",
-                "A world quest you tracked yourself could be lost at login if the game had auto-watched it first, such as when you log in standing in its area. It now stays tracked.",
-                "A quest item button now updates its cooldown sweep and charges right after you use the item, rather than at the tracker's next update.",
-                "Under the Distance sort, a quest accepted while standing still now takes its place right away rather than sitting at the bottom until you move.",
-                "A tracked recipe's currency reagent count now updates when the currency changes.",
-                "A tracked recipe with a reagent the game could not answer for could stop the whole tracker from drawing. The tracker now keeps drawing, though that reagent's count may read low.",
             } },
         },
     },

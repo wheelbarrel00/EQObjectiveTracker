@@ -773,7 +773,7 @@ local function dispatch(row, fnName, ...)
     local Registry = ns:GetModule("Registry")
     local provider = row._providerID and Registry:Get(row._providerID)
     if not (provider and provider[fnName] and row._entry) then return end
-    provider[fnName](provider, row._entry, ...)
+    return provider[fnName](provider, row._entry, ...)
 end
 
 local function splitClickWanted(row)
@@ -896,7 +896,8 @@ local function onMouseUp(row, button, upInside)
 
     local splitIcon = button == "LeftButton" and splitClickWanted(row) and overIcon(row)
     if button == "LeftButton" and splitClickWanted(row) and not overIcon(row) then
-        dispatch(row, "OnEntryOpenLog")
+        local refused = dispatch(row, "OnEntryOpenLog")
+        if refused then ns:GetModule("RowMenu"):Refuse(refused) end
         return
     end
 

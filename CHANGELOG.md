@@ -5,6 +5,12 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.32.1] - 2026-12-05
+
+### Bug Fixes
+
+- On WoW Forever, Open in Map & Quest Log no longer leaves the world map in the state that is the likeliest cause of a blocked-action error naming EQ Objective Tracker ('Button:SetPassThroughButtons()' in BugSack), seen when a kill finished an objective in combat. The item, and the quest title when Split quest click is on, now open the map on the quest's zone, and you click the quest in the map's list to read it. A second title click no longer closes the map. In a fight, or while the Gamepad UI is on, the map is not opened from the tracker, and a line in chat says so. Retail, Classic Era and TBC Anniversary are unchanged.
+
 ## [2.32.0] - 2026-12-05
 
 ### New Features

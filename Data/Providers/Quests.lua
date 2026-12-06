@@ -768,8 +768,29 @@ function Quests:OnEntryClick(entry, button, splitIcon)
     end
 end
 
+local function usesClientMap()
+    return ns.IsForever() and C_Map ~= nil and C_Map.OpenWorldMap ~= nil
+end
+
+-- On WoW Forever, the details call in openQuestLog run from here left the map's details quest id
+-- tainted (measured 2026-12-05), and Blizzard's quest pins read it on super-track changes while the
+-- map is closed, the likeliest cause of taint bug C. The client's call opens the map instead, its quest unopened, so
+-- Blizzard's own handler sets the map. Refused in a fight, and under the Gamepad UI.
+local function openClientMap(id)
+    if InCombatLockdown() then return "mapCombat" end
+    local Gamepad = ns:GetModule("Gamepad")
+    if Gamepad and Gamepad:LiveOn() then return "mapGamepad" end
+    if C_QuestLog.SetSelectedQuest then C_QuestLog.SetSelectedQuest(id) end
+    local map = GetQuestUiMapID and GetQuestUiMapID(id)
+    if (not map or map == 0) and C_QuestLog.GetNextWaypoint then map = (C_QuestLog.GetNextWaypoint(id)) end
+    if (not map or map == 0) and C_Map.GetBestMapForUnit then map = C_Map.GetBestMapForUnit("player") end
+    if map == 0 then map = nil end
+    C_Map.OpenWorldMap(map)
+end
+
 -- The menu calls this directly. Its Open item never hands a quest in, and neither does Blizzard's.
 local function openQuestLog(id)
+    if usesClientMap() then return openClientMap(id) end
     if C_AddOns and C_AddOns.LoadAddOn then C_AddOns.LoadAddOn("Blizzard_QuestLog") end
     if QuestMapFrame_OpenToQuestDetails then
         QuestMapFrame_OpenToQuestDetails(id)
@@ -782,9 +803,11 @@ end
 -- EQ having it on quest blocks alone. The title half hands a quest in as Blizzard's header click does,
 -- and unlike it closes the map while the map shows that quest's details. The map's Legend and Events
 -- tabs keep the quest set but hide its details, so both are read. Left open in combat, where a world
--- map close was seen once raising a blocked action.
+-- map close was seen once raising a blocked action. On Forever the close is left to the player too,
+-- since closing it from here would drive the map as well.
 function Quests:OnEntryOpenLog(entry)
     if turnIn(self, entry.id) then return end
+    if usesClientMap() then return openClientMap(entry.id) end
     local shown = QuestMapFrame_GetDetailQuestID and QuestMapFrame_GetDetailQuestID()
     local details = QuestMapFrame and QuestMapFrame.DetailsFrame
     if shown == entry.id and details and details:IsVisible() and ToggleQuestLog and not InCombatLockdown() then
@@ -930,7 +953,7 @@ function Quests:OnEntryMenuSelect(entryID, itemID)
     elseif itemID == "unfocus" then
         if ns.Has.SuperTrack then C_SuperTrack.SetSuperTrackedQuestID(0) end
     elseif itemID == "openlog" then
-        openQuestLog(entryID)
+        refused = openQuestLog(entryID)
     elseif itemID == "popout" then
         openQuestDetailsPopup(entryID)
     elseif itemID == "findgroup" then
