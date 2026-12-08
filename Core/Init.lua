@@ -2,7 +2,7 @@ local addonName, ns = ...
 
 _G.EQObjectiveTracker = ns
 ns.NAME    = addonName
-ns.VERSION = "2.33.0"
+ns.VERSION = "2.34.0"
 
 ns.modules     = {}
 ns.moduleOrder = {}
@@ -90,6 +90,7 @@ local STAND_DOWN = {
     Widgets = true, WidgetBlock = true, Visibility = true,
     SuperTrackPersist = true, WatchPersist = true,
     WorldQuestKeep = true, Pulse = true,
+    Minimize = true,
 }
 
 -- Latched by DB:OnInitialize, so it reads false until then and never changes mid-session.

@@ -40,7 +40,7 @@ Presets.OTHER_LIST = {
     "simplifyMode", "hideFinishedObjectives", "autoMinimizeFinished", "showHandInText", "simplifyGroups.achievements",
     "compactMode", "compactTags", "compactFinished", "compactOneLine", "compactTagColor", "showQuestTotal",
     "stickySectionHeaders", "showOptionsIcon", "showSortButton", "showFilterButton", "showLogCount", "buttonSize",
-    "buttonsOnMouseover",
+    "buttonsOnMouseover", "showMinimizeButton",
 }
 
 -- The player's own: no preset sets them, though Loaded turns To-Do Mode on. Only docs/test_presets.lua reads this list.
@@ -216,6 +216,7 @@ Presets.BASE = {
     ["showLogCount"] = false,
     ["buttonSize"] = 13,
     ["buttonsOnMouseover"] = false,
+    ["showMinimizeButton"] = false,
 }
 
 -- What each preset changes from BASE, from profiles dialed in game, beside the game's own tracker for Forever and Modern.

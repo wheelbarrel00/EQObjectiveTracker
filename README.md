@@ -171,9 +171,10 @@ Custom Quest Tracker or Questie's tracker installed, this addon stops hiding the
 tracker is in use, so theirs can come back, and if one of them hides the game's tracker the
 shortcut still reaches nothing.
 
-The same macros, and five key bindings in Key Bindings under the EQ Objective Tracker heading (Follow
+The same macros, and six key bindings in Key Bindings under the EQ Objective Tracker heading (Follow
 next quest, Follow previous quest, Follow the closest quest, Use the followed quest's item, Show or
-hide the tracker), work on every game version from the keyboard. Follow the closest quest, also
+hide the tracker, Minimize or expand the tracker), work on every game version from the keyboard.
+Follow the closest quest, also
 `/eqot closest`, follows the nearest quest the tracker shows, or of your tracked quests while the
 game's tracker is in use or this one is hidden, and leaves the one you follow alone when none can
 be measured. On Classic Era and TBC Anniversary it needs Everything Quests for the
@@ -260,6 +261,17 @@ and from any sound other addons share through LibSharedMedia, a highlight on the
 tracked quest, and the extra bars and status lines the default tracker shows during world
 events, which would otherwise not appear anywhere.
 
+Show the minimize button on the tracker, on the Tracker tab's Headers and Buttons card, puts a minus
+at the right end of the button bar that minimizes the tracker to the bar, folding away the quests,
+World Quests and the scenario, delve and Mythic+ panel, and a plus that expands it again. While
+minimized the plus stays drawn even with Show the buttons only on mouseover on. Right-clicking the
+bar, the Minimize or expand the tracker key binding and `/eqot minimize` do the same, and the
+tracker stays minimized on that character until you expand it. Minimize tracker in combat and
+Minimize tracker in instances, on the General tab, minimize it for you and expand it when the fight
+ends or you leave, unless you expanded it yourself in between, and a hide rule that also applies
+wins. A tracker minimized when a fight starts with a quest item button out stays minimized until
+the fight ends, since the game holds its size until then. All three are off by default.
+
 ## Usage
 
 | Command | Effect |
@@ -268,6 +280,7 @@ events, which would otherwise not appear anywhere.
 | `/eqot lock` / `unlock` | Lock or unlock moving and resizing |
 | `/eqot reset` | Restore the default position and size |
 | `/eqot toggle` | Show or hide the tracker |
+| `/eqot minimize` | Minimize the tracker to its button bar, or expand it again |
 | `/eqot next` / `prev` | Follow the next or previous quest the tracker shows |
 | `/eqot closest` | Follow the nearest quest the tracker shows |
 | `/eqot whatsnew` | Open the What's New window |
@@ -300,21 +313,22 @@ sets what happens after an update, a Popup window, a Chat link or Off, for every
 account, and the first window starts with a short note and a button that opens that setting. `/eqot whatsnew`, the
 card's Show What's New button and the About tab's What's New button open the window any time.
 
-While the tracker is unlocked, drag the strip along the top to move it and the corner grip to
-resize it. With the options window open, or after an unlock, that strip turns gold with a check
-button that locks the tracker again, and a gold outline shows its edges. Right-click the strip or
-the cogwheel for Unlock or Lock position, Reset position and size, and Open the options panel. The
-strip is the tracker's button bar: the cogwheel sits at its right end and the sort and filter
-buttons at its left. Show the button bar at the bottom of the tracker, on the Tracker tab's Headers
-and Buttons card, moves it to the bottom edge beside the corner grip, so the quests start at the
-very top and the tracker can sit flush against the top of the screen. On Grow upward the corner
-grip sits at the top instead, just above the quests. Show the buttons only on
-mouseover, on the same card, hides the cogwheel, the sort and filter buttons, the quest log count and
-other addons' buttons until you point at the bar. Show the quest log count on the tracker, on the
-same card, puts how many quests your log holds and how many it can, such as 14/25, at the bar's
-left end, red once the log is full. On retail the Warband quests and callings, which the limit leaves
-out, follow it, such as 19/35 +6. Button Size, the card's last row, sets the size of every button on
-the bar, from 10 to 24. The bar is sized to fit them, and the count grows with larger buttons.
+While the tracker is unlocked, drag the strip along the top to move it and the corner grip to resize
+it. With the options window open, or after an unlock, that strip turns gold with a check button that
+locks the tracker again, and a gold outline shows its edges. Right-click the strip or the cogwheel
+for Minimize or Expand the tracker, Unlock or Lock position, Reset position and size, and Open the
+options panel. The strip is the tracker's button bar: the cogwheel sits at its right end, or just
+left of the minimize button when that is on, and the sort and filter buttons at its left. Show the
+button bar at the bottom of the tracker, on the Tracker tab's Headers and Buttons card, moves it to
+the bottom edge beside the corner grip, so the quests start at the very top and the tracker can sit
+flush against the top of the screen. On Grow upward the corner grip sits at the top instead, just
+above the quests. Show the buttons only on mouseover, on the same card, hides the cogwheel, the sort
+and filter buttons, the quest log count, the minimize button while the tracker is open and other
+addons' buttons until you point at the bar. Show the quest log count on the tracker, on the same
+card, puts how many quests your log holds and how many it can, such as 14/25, at the bar's left end,
+red once the log is full. On retail the Warband quests and callings, which the limit leaves out,
+follow it, such as 19/35 +6. Button Size, the card's last row, sets the size of every button on the
+bar, from 10 to 24. The bar is sized to fit them, and the count grows with larger buttons.
 
 Tracker Growth, on the Appearance tab's Tracker card, decides how the box sizes itself. Fixed size,
 the default, keeps the size you set with the corner grip. Grow downward and Grow upward fit the box
@@ -586,7 +600,8 @@ Chain Guide" menu entries, and for its TomTom arrow.
 `GetListBounds` returns the left, right, top and bottom of what the tracker draws, in UIParent
 units, or nil while it is hidden or the game's own tracker is in use. The bottom is where the
 last quest ends, or the world quests under them, not the bottom of the window, unless
-Background, Border or move mode's outline is on or the button bar sits at the bottom. `onLayout` is called with no arguments a frame
+Background, Border or move mode's outline is on or the button bar sits at the bottom. While the
+tracker is minimized they cover the button bar alone. `onLayout` is called with no arguments a frame
 after the list moves, changes size, or is hidden or shown, only when the answer changed, and
 once more after any listener is added, so read `GetListBounds` from it. `RemoveLayoutListener(id)` takes a
 listener back, as `RemoveFocusListener(id)` does. Shortest Path Forever uses these to keep its

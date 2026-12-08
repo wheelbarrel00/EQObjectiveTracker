@@ -9,6 +9,18 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.34.0", date = "2026-12-07",
+        sections = {
+            { head = "New Features", items = {
+                "The tracker can be minimized to its button bar. A new Show the minimize button on the tracker box, on the Tracker tab's Headers and Buttons card, puts a minus button at the right end of the bar. Clicking it folds away the quests, World Quests, the scenario, delve and Mythic+ panel and everything else but the bar, and the button turns into a plus that brings them back. Right-clicking the bar, a new key binding and /eqot minimize do the same, so the button is not needed for any of it. The tracker stays minimized on that character, through reloads and logouts, until you expand it. While minimized, the plus stays drawn even with Show the buttons only on mouseover on. The floating zone bar and the bonus objectives HUD stay up, as they do when the tracker fades. /eqot status has a new line for it.",
+                "Two new boxes on the General tab, Minimize tracker in combat and Minimize tracker in instances, minimize the tracker for you and expand it again when the fight ends or you leave the instance. If you expand it yourself in the meantime, it stays open until the next fight or instance. A hide rule that also applies wins, so Hide tracker in combat still hides the whole tracker. With a quest item button out, a fold made during a fight hides the quests at once, but the box itself only shrinks when the fight ends, since the game does not let addons resize it until then. For the same reason a tracker already minimized when a fight starts with a quest item button out stays minimized until it ends, and says so in chat if you try to expand it. The two boxes and the minimize button are all off by default.",
+            } },
+            { head = "Improvements", items = {
+                "Retail TOC update for the upcoming 12.2.0 patch. The retail .toc now lists 12.1.7 and the upcoming 12.2.0, so EQ Objective Tracker does not show as out of date when that patch arrives.",
+            } },
+        },
+    },
+    {
         version = "2.33.0", date = "2026-12-06",
         sections = {
             { head = "New Features", items = {
@@ -341,14 +353,6 @@ ns.Changelog = {
                 "On WoW Forever, Shortest Path Forever's journey column now sits right under the tracker's quests rather than over them, or above or beside the tracker when there is no room below. It follows the list as it grows and shrinks. With Background or Border on, or move mode's outline showing, it keeps clear of the whole tracker box. This needs Shortest Path Forever 1.22.35 or later. Reported by AnotherDamnDave.",
                 "On WoW Forever, EllesmereUI's Custom Quest Tracker, a quest tracker window of its own, now hides while this tracker is in use, as EllesmereUI's tracker did before that option existed, so the two no longer sit side by side. If a fight is on, it hides when the fight ends. With Use Blizzard's quest tracker on, EllesmereUI's tracker is left alone.",
                 "Other addons can keep their own frames clear of the quest list through new calls on the public API: GetListBounds, which says where the list is drawn, and AddLayoutListener, which registers a function called whenever that changes (RemoveLayoutListener takes it back).",
-            } },
-        },
-    },
-    {
-        version = "2.11.0", date = "2026-11-05",
-        sections = {
-            { head = "New Features", items = {
-                "To-Do Mode's card on the Tracker tab has a new Show section names box. Untick it and the Quests header, and the Campaign header on retail, keep their counts and the collapse sign without their names, so the counts sit on their own. Zone headers keep theirs. To make the names smaller instead, the Header Size Offset button beside the box opens the Appearance tab at that slider. The counts follow it, and Count Size Offset sizes them back. The box starts ticked, so nothing changes until you untick it. Requested by Tjuv.",
             } },
         },
     },

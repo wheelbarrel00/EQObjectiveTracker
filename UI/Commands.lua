@@ -32,6 +32,14 @@ handlers.toggle = function()
     tracker():Toggle()
 end
 
+handlers.minimize = function()
+    if ns:UsesBlizzardTracker() then
+        ns:Print(L["Blizzard's quest tracker is in use - see /eqot, General."])
+        return
+    end
+    ns:GetModule("Minimize"):Toggle()
+end
+
 -- The window's drawn quests while it shows them, else the game's watch list.
 local followIds, followProvs = {}, {}
 local function step(dir)
@@ -262,6 +270,7 @@ handlers.status = function()
     debugLine("Visibility")
     debugLine("Visibility", nil, "FadeLine")
     debugLine("Pulse")
+    debugLine("Minimize")
 
     local ZP = ns:GetModule("ZoneProgress")
     if ZP and ZP.DebugLines then
@@ -576,7 +585,7 @@ function Commands:OnEnable()
         else
             -- The subcommands are literals the dispatcher matches, so they stay outside
             -- L. Only the word introducing them is translated.
-            ns:Print(L["commands:"] .. " lock, unlock, reset, toggle, next, prev, closest, whatsnew, status, debug, "
+            ns:Print(L["commands:"] .. " lock, unlock, reset, toggle, minimize, next, prev, closest, whatsnew, status, debug, "
                 .. "bonushud [test], mplus [test|late], popup [test], timer [test], importeq, modules, disable <m>, enable <m>")
         end
     end

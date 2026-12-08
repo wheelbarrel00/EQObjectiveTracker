@@ -197,6 +197,10 @@ Options:RegisterTab({
         -- zone bar on screen and the tracker gone would otherwise read this as a bug.
         hideRule("hideWhenNoQuests", L["Hide tracker when no quests are showing"],
             L["Hides the whole tracker while you have no quest or campaign rows, and brings it back the moment you accept one. Nothing else keeps it on screen by itself, including world quests, achievements, the zone progress bar, and the delve or scenario panel."])
+        hideRule("minimizeInCombat", L["Minimize tracker in combat"],
+            L["Minimizes the tracker to its button bar while you are in combat and expands it again when you leave. Expanding it yourself during the fight keeps it open. Hide tracker in combat wins over this."])
+        hideRule("minimizeInInstances", L["Minimize tracker in instances"],
+            L["Minimizes the tracker to its button bar inside any instance and expands it again when you leave. Expanding it yourself inside keeps it open."])
 
         general:Add(self:CreateCheckbox(content, L["Auto-track accepted quests"],
             function() return DB:General().autoTrackAccepted ~= false end,

@@ -23,6 +23,8 @@ DB.defaults = {
             -- Counted by Tracker:Render and read by UI/Visibility.lua. New key, so no stored
             -- value exists for a default to silently overrule - see the AceDB note below.
             hideWhenNoQuests = false,
+            minimizeInCombat    = false,
+            minimizeInInstances = false,
             autoTrackAccepted = true,
             restoreSuperTrackOnLogin = true,
             -- A NEW key defaulting to false is safe. This is not the AceDB default-flip
@@ -224,6 +226,7 @@ DB.defaults = {
             buttonBarBottom      = false,
             trackerGrowth        = "fixed",
             buttonsOnMouseover   = false,
+            showMinimizeButton   = false,
             splitQuestClick      = false,
             clickToUnfocus       = false,
             -- On is the game's own behavior: it focuses a quest accepted while nothing is focused.

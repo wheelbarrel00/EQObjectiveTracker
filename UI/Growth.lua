@@ -107,6 +107,8 @@ function Growth:LayoutHeight(cfg, f)
     -- asks for the fit.
     if mode == "fixed" or f._dragging or f._savePending then return live end
     if inMoveMode() then return self:Room(cfg, f) end
+    -- A box just expanded fits at once, the mouse still on the bar it was minimized to.
+    if f._growFit then return self:Room(cfg, f) end
     if mode == "up" and live > 1 and f:IsMouseOver() then
         self._held = true
         return live

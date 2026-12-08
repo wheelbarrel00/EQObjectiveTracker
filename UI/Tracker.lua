@@ -10,6 +10,8 @@ local MAX_TABS         = 3
 local GRIP_SIZE        = 14
 local GOLD_R, GOLD_G, GOLD_B = 0.92, 0.72, 0.02
 local HEADER_ICON_SZ   = 13
+local MINIMIZE_TEX     = "Interface\\AddOns\\EQObjectiveTracker\\Media\\Textures\\minimize.tga"
+local EXPAND_TEX       = "Interface\\AddOns\\EQObjectiveTracker\\Media\\Textures\\expand.tga"
 local REFRESH_THROTTLE = 0.25
 Tracker.MAX_TABS = MAX_TABS
 
@@ -60,6 +62,12 @@ end
 function Tracker:_ApplyPosition(anchor, relativePoint, x, y)
     local f = self.frame
     if not f then return end
+    -- Every caller passes the saved anchor, which describes the full box.
+    if f._foldLaid and (f._growthMode or "fixed") == "fixed" then
+        local Growth = ns:GetModule("Growth")
+        anchor, relativePoint, x, y = Growth:AnchorFor(f._foldLaid, anchor,
+            Growth:SavedRect(ns:GetModule("DB"):Tracker(), f))
+    end
     local scale = frameScale(f)
     f:ClearAllPoints()
     f:SetPoint(anchor or "CENTER", UIParent, relativePoint or anchor or "CENTER",
@@ -126,6 +134,17 @@ local function bottomInset(cfg)
     if gripAtTop(cfg) then return barAtBottom(cfg) and stripHeight(cfg) + 2 or 2 end
     if barAtBottom(cfg) then return math.max(GRIP_SIZE, stripHeight(cfg)) + 2 end
     return GRIP_SIZE + 2
+end
+
+-- A minimized box keeps the edge a Grow box grows from, or under Fixed size the edge its bar sits on.
+local function foldEdge(cfg, f)
+    local mode = f._growthMode or "fixed"
+    if mode ~= "fixed" then return mode end
+    return barAtBottom(cfg) and "up" or "down"
+end
+
+local function foldedHeight(cfg)
+    return stripHeight(cfg) + 2
 end
 
 -- The tracker's own mouseover holds this long too (UI/Visibility.lua).
@@ -765,6 +784,18 @@ function Tracker:ApplyHeaderIcons()
     end
 
     local prev
+    local minButton = f.minimizeButton
+    if minButton then
+        minButton:SetSize(size, size)
+        if cfg and cfg.showMinimizeButton == true and ns:GetModule("Minimize"):Available() then
+            minButton:Show()
+            minButton:ClearAllPoints()
+            minButton:SetPoint(edge .. "RIGHT", drag, edge .. "RIGHT", -4, y)
+            prev = minButton
+        else
+            minButton:Hide()
+        end
+    end
     for i = 1, #f.headerIcons do
         local b = f.headerIcons[i]
         b:SetSize(size, size)
@@ -799,6 +830,11 @@ function Tracker:PaintBarButtons()
     if f.filterButton then f.filterButton:SetAlpha(a) end
     if f.logCount then f.logCount:SetAlpha(a) end
     for i = 1, #f.headerIcons do f.headerIcons[i]:SetAlpha(a) end
+    local minButton = f.minimizeButton
+    if minButton then
+        minButton:SetAlpha(f._eqotMinimized and 1 or a)
+        minButton.icon:SetTexture(f._eqotMinimized and EXPAND_TEX or MINIMIZE_TEX)
+    end
 end
 
 -- Shown in move mode too, since the options window starts it, so the move bar's check moves along.
@@ -833,6 +869,7 @@ end
 
 -- The list moves with the strip, so it is laid out again and its bounds change.
 function Tracker:ApplyButtonBar()
+    self:ApplyMinimized()
     self:ApplyHeaderIcons()
     self:Refresh()
     ns:GetModule("API"):NotifyLayout()
@@ -946,6 +983,8 @@ function Tracker:ListBounds()
         if bottom and below and below < bottom then bottom = below end
     end
     local left, right, top = f:GetLeft(), f:GetRight(), f:GetTop()
+    -- Read off the bar, since a fight can hold the box at full size after the fold.
+    if f._eqotMinimized then top, bottom = f.drag:GetTop(), f.drag:GetBottom() end
     if not (left and right and top and bottom) then return nil end
     local k = f:GetEffectiveScale() / UIParent:GetEffectiveScale()
     return left * k, right * k, top * k, bottom * k
@@ -963,6 +1002,7 @@ local function applyWQPosWhenSafe() Tracker:ApplyWorldQuestsPosition() end
 local function resetPositionWhenSafe() Tracker:ResetPosition() end
 local function applyContentInsetWhenSafe() Tracker:ApplyContentInset() end
 local function applyGrowthWhenSafe() Tracker:ApplyGrowth() end
+local function applyMinimizedWhenSafe() Tracker:ApplyMinimized() end
 
 -- One key for the whole render, so a combat full of quest events collapses into a single
 -- relayout when it ends rather than one per event.
@@ -1012,6 +1052,8 @@ function Tracker:PersistPositionAndSize(sized)
     local Growth = ns:GetModule("Growth")
     -- As laid out, not as picked: a drag ended in a fight saves before a choice made in it applies.
     local mode = f._growthMode or "fixed"
+    -- A minimized Fixed size box saves the full box from the edge it kept, as a Grow box does.
+    if mode == "fixed" and f._foldLaid then mode, sized = f._foldLaid, false end
 
     if sized or mode == "fixed" then
         cfg.width = math.floor(f:GetWidth())
@@ -1066,10 +1108,53 @@ function Tracker:ApplyGrowth(atLoad)
     end
     f._growthMode = mode
     if atLoad then return end
+    self:ApplyMinimized()
     self:ApplyHeaderIcons()
     self:ApplyContentInset()
     self:ApplyGripInput()
     self:Render()
+end
+
+-- Alpha folds the parts under the bar at once, in a fight too, and Visibility takes their mouse. The box
+-- itself is sized and anchored only out of a fight's lock, so a fight can hold it full until it ends.
+function Tracker:ApplyMinimized()
+    local f = self.frame
+    if not f then return end
+    local M = ns:GetModule("Minimize")
+    local want = (M and M:IsMinimized()) and true or nil
+    local changed = false
+    if f._eqotMinimized ~= want then
+        changed = true
+        f._eqotMinimized = want
+        local a = want and 0 or 1
+        for _, part in ipairs({ f.scenarioContainer, f.tabStrip, f.eventsRegion, f.stickyBand, f.scroll,
+                                f.scrollBarBG, f.eventsScrollBarBG }) do
+            part:SetAlpha(a)
+        end
+        self:PaintBarButtons()
+        self:ApplyGripInput()
+    end
+    local cfg = ns:GetModule("DB"):Tracker()
+    local laid = want and foldEdge(cfg, f) or nil
+    if f._foldLaid ~= laid then
+        if secureLocked() then
+            ns:GetModule("Events"):RunWhenOutOfCombat("eqot.applyMinimized", applyMinimizedWhenSafe)
+        -- A drag's drop saves first and lays the fold out after.
+        elseif not (f._dragging or f._savePending) then
+            changed = true
+            f._foldLaid = laid
+            self:_ApplyPosition(cfg.anchor, cfg.relativePoint, cfg.xOffset, cfg.yOffset)
+            if laid then
+                f:SetHeight(foldedHeight(cfg))
+            elseif (f._growthMode or "fixed") == "fixed" then
+                f:SetHeight(cfg.maxHeight)
+            else
+                f._growFit = true
+            end
+            self:Refresh()
+        end
+    end
+    if changed then ns:GetModule("API"):NotifyLayout() end
 end
 
 function Tracker:IsLocked()
@@ -1084,6 +1169,8 @@ function Tracker:ApplyGripInput()
     local Growth = ns:GetModule("Growth")
     local fixed = not Growth or Growth:Mode(ns:GetModule("DB"):Tracker()) == "fixed"
     local live = (fixed or f._sizing or self:InMoveMode()) and not self:IsLocked()
+    -- A grip let go of mid-resize would never hear its release.
+    if f._eqotMinimized and not f._sizing then live = false end
     f.grip:SetAlpha(live and 1 or 0)
     f.grip:EnableMouse(live and not f._eqotHidden)
 end
@@ -1095,6 +1182,7 @@ function Tracker:ApplyLockState(startMove)
     if locked and f._dragging then
         pcall(f.StopMovingOrSizing, f)
         f._dragging, f._sizing = nil, nil
+        self:ApplyMinimized()
     end
     self:ApplyGripInput()
     -- An unlock after load keeps move mode up until the next lock, options window or not.
@@ -1170,7 +1258,8 @@ function Tracker:OpenFrameMenu(owner)
     local Options = ns:GetModule("Options")
     if not (Options and Options.ui) then return end
     local locked = self:IsLocked()
-    Options.ui:ShowMenu({
+    local M = ns:GetModule("Minimize")
+    local items = {
         { kind = "title", text = "EQ Objective Tracker" },
         { text = locked and L["Unlock (allow moving)"] or L["Lock position"], onClick = function()
             Tracker:SetLocked(not locked)
@@ -1186,7 +1275,12 @@ function Tracker:OpenFrameMenu(owner)
         end },
         { kind = "divider" },
         { text = L["Cancel"] },
-    }, owner)
+    }
+    if M:Available() then
+        table.insert(items, 2, { text = M:IsMinimized() and L["Expand the tracker"] or L["Minimize the tracker"],
+            onClick = function() M:Toggle() end })
+    end
+    Options.ui:ShowMenu(items, owner)
 end
 
 -- Released over the frame it was pressed on, so a press dragged off and let go elsewhere does not
@@ -1304,6 +1398,15 @@ function Tracker:BuildFrame()
     end
     f.moveOutline = outline
 
+    f.minimizeButton = makeHeaderIcon(f, MINIMIZE_TEX,
+        function()
+            return ns:GetModule("Minimize"):IsMinimized() and L["Expand the tracker"] or L["Minimize the tracker"]
+        end,
+        function(b)
+            ns:GetModule("Minimize"):Toggle()
+            if ns.Util.Tooltip():GetOwner() == b then b:GetScript("OnEnter")(b) end
+        end)
+
     -- Kept out of the cogwheel's run like the sort button, and placed after it by the header pass.
     local filter = makeHeaderIcon(f, "Interface\\AddOns\\EQObjectiveTracker\\Media\\Textures\\filter.tga",
         L["Filters"], function(b) Tracker:OpenFilterMenu(b) end, "ANCHOR_BOTTOMRIGHT")
@@ -1330,6 +1433,7 @@ function Tracker:BuildFrame()
         f._pendingSized = nil
         f._savePending = nil
         Tracker:PersistPositionAndSize(sized)
+        Tracker:ApplyMinimized()
     end
 
     -- Whether StopMovingOrSizing is protected once secure buttons are armed has never been
@@ -1349,6 +1453,7 @@ function Tracker:BuildFrame()
             return
         end
         Tracker:PersistPositionAndSize(sized)
+        Tracker:ApplyMinimized()
     end
 
     drag:SetScript("OnDragStart", function()
@@ -2667,6 +2772,9 @@ function Tracker:Render()
     end
 
     local layoutH   = Growth:LayoutHeight(cfg, f)
+    local folded    = f._foldLaid ~= nil
+    -- Laid out for the full box, so expanding finds the rows already in place.
+    if folded then layoutH = (f._growthMode or "fixed") == "fixed" and cfg.maxHeight or Growth:Room(cfg, f) end
     local available = math.max(1, layoutH - (f._contentTop or stripInset(cfg)) - scenarioH - 2
                                   - bottomInset(cfg))
     local fraction  = (cfg and cfg.worldQuestsPinnedMaxFraction) or WQ_PIN_FRACTION
@@ -2714,8 +2822,14 @@ function Tracker:Render()
     end
     -- The world quest region's 2 px gap, which available leaves out. At Top a hidden region still holds
     -- its 1 px and its gap in the chain (f._wqTop is the position as anchored).
-    local target = Growth:Target(cfg, f, locked, layoutH,
-        available - (wqH or 0) - bandH - scrollH - ((wqH or 0) > 0 and 2 or (f._wqTop and 3 or 0)))
+    local target
+    if folded then
+        if not locked and math.abs((f:GetHeight() or 0) - foldedHeight(cfg)) > 0.5 then target = foldedHeight(cfg) end
+    else
+        target = Growth:Target(cfg, f, locked, layoutH,
+            available - (wqH or 0) - bandH - scrollH - ((wqH or 0) > 0 and 2 or (f._wqTop and 3 or 0)))
+    end
+    f._growFit = nil
     if target then f:SetHeight(target) end
 
     self:_UpdateSticky()

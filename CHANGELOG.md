@@ -5,6 +5,17 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.34.0] - 2026-12-07
+
+### New Features
+
+- The tracker can be minimized to its button bar. A new Show the minimize button on the tracker box, on the Tracker tab's Headers and Buttons card, puts a minus button at the right end of the bar. Clicking it folds away the quests, World Quests, the scenario, delve and Mythic+ panel and everything else but the bar, and the button turns into a plus that brings them back. Right-clicking the bar, a new key binding and `/eqot minimize` do the same, so the button is not needed for any of it. The tracker stays minimized on that character, through reloads and logouts, until you expand it. While minimized, the plus stays drawn even with Show the buttons only on mouseover on. The floating zone bar and the bonus objectives HUD stay up, as they do when the tracker fades. `/eqot status` has a new line for it.
+- Two new boxes on the General tab, Minimize tracker in combat and Minimize tracker in instances, minimize the tracker for you and expand it again when the fight ends or you leave the instance. If you expand it yourself in the meantime, it stays open until the next fight or instance. A hide rule that also applies wins, so Hide tracker in combat still hides the whole tracker. With a quest item button out, a fold made during a fight hides the quests at once, but the box itself only shrinks when the fight ends, since the game does not let addons resize it until then. For the same reason a tracker already minimized when a fight starts with a quest item button out stays minimized until it ends, and says so in chat if you try to expand it. The two boxes and the minimize button are all off by default.
+
+### Improvements
+
+- Retail TOC update for the upcoming 12.2.0 patch. The retail `.toc` now lists 12.1.7 and the upcoming 12.2.0, so EQ Objective Tracker does not show as out of date when that patch arrives.
+
 ## [2.33.0] - 2026-12-06
 
 ### New Features

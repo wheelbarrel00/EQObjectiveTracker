@@ -36,6 +36,17 @@ local function inPetBattle()
     return ns.Has.PetBattles and C_PetBattles.IsInBattle() and true or false
 end
 
+local function minimized()
+    local M = ns:GetModule("Minimize")
+    return M ~= nil and M:IsMinimized()
+end
+
+local function minimizeRule(g)
+    g = g or {}
+    if g.minimizeInCombat and inCombat() then return true end
+    return (g.minimizeInInstances and IsInInstance and (IsInInstance())) and true or false
+end
+
 -- Installed lazily, and ONLY once the map rule is actually switched on, because a Blizzard
 -- frame should not be hooked for a feature the player has switched off. That is hygiene and
 -- NOT a fix for anything: this was made lazy while chasing the SetPassThroughButtons blocked
@@ -171,6 +182,7 @@ end
 -- the tracker up. The drag strip counts wherever it sits, the bottom edge included, since it holds
 -- the buttons. The quest list is the scroll viewport clipped to the content laid out in it.
 local function mouseOverDrawn(f)
+    if f._eqotMinimized then return over(f.drag) end
     if over(f.drag) or over(f.scenarioContainer) or over(f.eventsRegion) then return true end
     if over(f.tabStrip) then return true end
     if over(f.scroll) and over(f.content) then return true end
@@ -292,6 +304,7 @@ end
 -- call reaches the button while the lockdown is up.
 local function syncExempt(visible)
     local row = (visible and fadeLevel() < 1 and focusOn()) and focusRow or nil
+    if minimized() then row = nil end
     local button
     if row and not inCombat() then
         local IB = ns:GetModule("ItemButtons")
@@ -352,6 +365,15 @@ local function restore()
     giveBack(tookWheel, "EnableMouseWheel")
 end
 
+local BODY = { "scenarioContainer", "tabStrip", "eventsRegion", "stickyBand", "scroll" }
+
+-- A login while minimized sweeps from the header icons, before the list is built.
+local function releaseBody(f)
+    for _, key in ipairs(BODY) do
+        if f[key] then release(f[key]) end
+    end
+end
+
 -- A real Hide until a secure button has been built, and alpha from then on for the rest of the
 -- session - HasSecureButtons latches, so this is not scoped to combat. The alpha-0 tracker lets go
 -- of every mouse and wheel, a fight holding the protected ones to its end, and
@@ -374,12 +396,14 @@ local function setVisible(f, visible)
     elseif not (IB and IB.HasSecureButtons and IB:HasSecureButtons()) then
         f:Hide()
     end
-    if IB and IB.SetMouseSuspended then IB:SetMouseSuspended(not visible) end
+    local folded = minimized()
+    if IB and IB.SetMouseSuspended then IB:SetMouseSuspended(not visible or folded) end
     local Tracker = ns:GetModule("Tracker")
     if Tracker and Tracker.SetScrollInputSuspended then
-        Tracker:SetScrollInputSuspended(not visible)
+        Tracker:SetScrollInputSuspended(not visible or folded)
     end
     if visible then restore() else release(f) end
+    if visible and folded then releaseBody(f) end
     -- After the sweep or the give back, so a lock changed while hidden wins over what was recorded.
     if Tracker and Tracker.ApplyGripInput then Tracker:ApplyGripInput() end
     syncDriver(visible)
@@ -391,6 +415,7 @@ function Visibility:ReleaseInput()
     local Tracker = ns:GetModule("Tracker")
     local f = Tracker and Tracker.frame
     if f and f._eqotHidden then release(f) end
+    if f and not f._eqotHidden and minimized() then releaseBody(f) end
 end
 
 function Visibility:Apply()
@@ -403,7 +428,11 @@ function Visibility:Apply()
     if not f then return end
 
     local wasHidden   = f._eqotHidden
+    local M = ns:GetModule("Minimize")
+    if M then M:Update(minimizeRule(cfg())) end
     local hidden, why = shouldHide(f)
+    -- Before setVisible, whose hover read asks whether the list is folded.
+    if Tracker.ApplyMinimized then Tracker:ApplyMinimized() end
     setVisible(f, not hidden)
     ns:GetModule("API"):NotifyLayout()
 

@@ -915,6 +915,14 @@ Options:RegisterTab({
                 ns:GetModule("Tracker"):ApplyHeaderIcons()
             end,
             L["Hides the cogwheel, the sort and filter buttons, the quest log count and any buttons other addons add to the tracker until you point at the bar they sit on, at the top or the bottom of the tracker. Off by default."]))
+
+        headers:Add(self:CreateCheckbox(content, L["Show the minimize button on the tracker"],
+            function() return DB().showMinimizeButton == true end,
+            function(v)
+                DB().showMinimizeButton = v
+                ns:GetModule("Tracker"):ApplyHeaderIcons()
+            end,
+            L["A small button at the right end of the tracker's button bar that minimizes the tracker to that bar, and expands it again. Right-clicking the bar, the key binding and /eqot minimize do the same. The tracker stays minimized on this character until you expand it. Off by default."]))
         headers:Add(self:CreateSlider(content, L["Button Size"], 10, 24, 1,
             function() return ns:GetModule("Tracker"):ButtonSize(DB()) end,
             function(v)

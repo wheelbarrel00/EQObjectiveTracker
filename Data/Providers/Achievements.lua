@@ -101,8 +101,7 @@ function Achievements:OnEntryClick(entry, button)
         elseif RemoveTrackedAchievement then
             RemoveTrackedAchievement(entry.id)
         end
-    -- 12.1 is reported to have renamed this call. The old name is tried second rather than
-    -- dropped, because the Mainline TOC still targets 120007.
+    -- 12.1 is reported to have renamed this call, so the old name stays as a fallback.
     elseif ShowAchievementFrameForAchievement then
         ShowAchievementFrameForAchievement(entry.id)
     elseif OpenAchievementFrameToAchievement then

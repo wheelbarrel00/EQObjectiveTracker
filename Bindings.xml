@@ -16,4 +16,8 @@
         local C = EQObjectiveTracker and EQObjectiveTracker:GetModule("Commands")
         if C then C:Run("toggle") end
     </Binding>
+    <Binding name="EQOT_MINIMIZE" category="BINDING_HEADER_EQOBJECTIVETRACKER">
+        local C = EQObjectiveTracker and EQObjectiveTracker:GetModule("Commands")
+        if C then C:Run("minimize") end
+    </Binding>
 </Bindings>

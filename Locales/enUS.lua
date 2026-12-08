@@ -63,6 +63,10 @@ L["Hide tracker in cities and inns"] = true
 L["Hides the tracker while you are resting, in a city or an inn, and brings it back when you leave."] = true
 L["Hide tracker when no quests are showing"] = true
 L["Hides the whole tracker while you have no quest or campaign rows, and brings it back the moment you accept one. Nothing else keeps it on screen by itself, including world quests, achievements, the zone progress bar, and the delve or scenario panel."] = true
+L["Minimize tracker in combat"] = true
+L["Minimizes the tracker to its button bar while you are in combat and expands it again when you leave. Expanding it yourself during the fight keeps it open. Hide tracker in combat wins over this."] = true
+L["Minimize tracker in instances"] = true
+L["Minimizes the tracker to its button bar inside any instance and expands it again when you leave. Expanding it yourself inside keeps it open."] = true
 L["Auto-track accepted quests"] = true
 L["Matches Blizzard's default."] = true
 L["Keep focused quest after relog"] = true
@@ -286,6 +290,8 @@ L["Show the button bar at the bottom of the tracker"] = true
 L["Moves the bar along the top of the tracker, the one you drag it by, with the cogwheel and the other buttons on it, to the bottom edge beside the corner grip. The quests then start at the very top, so the tracker can sit flush against the top of the screen. Off by default."] = true
 L["Show the buttons only on mouseover"] = true
 L["Hides the cogwheel, the sort and filter buttons, the quest log count and any buttons other addons add to the tracker until you point at the bar they sit on, at the top or the bottom of the tracker. Off by default."] = true
+L["Show the minimize button on the tracker"] = true
+L["A small button at the right end of the tracker's button bar that minimizes the tracker to that bar, and expands it again. Right-clicking the bar, the key binding and /eqot minimize do the same. The tracker stays minimized on this character until you expand it. Off by default."] = true
 L["Button Size"] = true
 L["How big the cogwheel, the sort and filter buttons and any buttons other addons add to the tracker's button bar are. The bar is sized to fit them, and the quest log count's text grows with larger buttons. 13 is the default."] = true
 L["Clicking and Focus"] = true
@@ -662,6 +668,7 @@ L["Follow next quest"] = true
 L["Follow previous quest"] = true
 L["Follow the closest quest"] = true
 L["Use the followed quest's item"] = true
+L["Minimize or expand the tracker"] = true
 
 -- Core/Init.lua
 L["Copy the link below (it's pre-selected \226\128\148 just press Ctrl+C):"] = true
@@ -765,6 +772,9 @@ L["No"] = true
 L["Quest Item Buttons"] = true
 L["Delve and Scenario Spells"] = true
 
+-- UI/Minimize.lua
+L["You cannot expand the tracker in combat while a quest item or spell button is out."] = true
+
 -- UI/QuestieCoexist.lua
 L["Questie's own quest tracker is on screen alongside this one.\n\nHide Questie's tracker? You can change this later on the General tab. This only hides the frame, and leaves Questie's settings and tracked quests alone."] = true
 L["Hide it"] = true
@@ -841,6 +851,8 @@ L["Select all"] = true
 L["Deselect all"] = true
 L["Zones"] = true
 L["Open the options panel"] = true
+L["Expand the tracker"] = true
+L["Minimize the tracker"] = true
 L["Tracker locked"] = true
 L["Use /eqot unlock to move it."] = true
 L["Drag to move. Open the options to resize."] = true
