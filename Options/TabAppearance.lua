@@ -477,6 +477,16 @@ Options:RegisterTab({
             L["Brings the tracker back to full while the mouse is over its quests or headers. Only used while Tracker Opacity is below 100."])
         tracker:Add(fadeHover, DEPENDENT)
 
+        local fadeCombat = self:CreateCheckbox(content, L["Full opacity in combat"],
+            function() return DB().trackerAlphaCombat == true end,
+            function(v)
+                DB().trackerAlphaCombat = v
+                ns:GetModule("Visibility"):ApplyFade()
+                syncFade()
+            end,
+            L["Brings the tracker up to full while you are in combat, and lets it fade back once the fight is over and Mouseover Hold has passed. Dimmed while Tracker Opacity is 100, since the tracker never fades then. Hide tracker in combat on the General tab wins, so this box is also dimmed while that one is ticked."])
+        tracker:Add(fadeCombat, DEPENDENT)
+
         local fadeFocus = self:CreateCheckbox(content, L["Keep the focused quest at full opacity"],
             function() return DB().trackerAlphaFocus ~= false end,
             function(v)
@@ -486,13 +496,13 @@ Options:RegisterTab({
             L["The quest you are following stays fully solid while the rest of the tracker is faded. Only used while Tracker Opacity is below 100."])
         tracker:Add(fadeFocus, DEPENDENT)
 
-        -- Seconds, read by Visibility on every step, so a change needs no apply.
+        -- Seconds, read by Visibility as it steps, so a change needs no apply. A hold after a fight keeps its length.
         local function seconds(v) return ("%.1f"):format(v) end
         local function tenths(v) return math.floor(v * 10 + 0.5) / 10 end
         local holdSlider = self:CreateSlider(content, L["Mouseover Hold"], 0, 5, 0.1,
             function() return DB().fadeHoldTime or 0.5 end,
             function(v) DB().fadeHoldTime = tenths(v) end,
-            L["How many seconds the tracker stays at full opacity after the mouse leaves it, before it fades back. Used by Full opacity on mouseover, Background on Mouseover and Show quest item buttons only on mouseover. 0.5 by default."],
+            L["How many seconds the tracker stays at full opacity after the mouse leaves it, or after a fight, before it fades back. Used by Full opacity on mouseover, Full opacity in combat, Background on Mouseover and Show quest item buttons only on mouseover. 0.5 by default."],
             seconds)
         tracker:Add(holdSlider, DEPENDENT)
 
@@ -508,8 +518,15 @@ Options:RegisterTab({
             function(v)
                 DB().pulseOnFinish = v
                 if not v then ns:GetModule("Pulse"):StopPulse() end
+                syncFade()
             end,
-            L["The tracker's edge glows twice when a quest it shows, or one of that quest's objectives, is finished. While Tracker Opacity is below 100, the tracker also comes up to full opacity for a few seconds. Off by default."]))
+            L["The tracker's edge glows twice when a quest it shows, or one of that quest's objectives, is finished. While Tracker Opacity is below 100, the tracker also comes up to full opacity for as long as Pulse Hold sets. Off by default."]))
+
+        local pulseHold = self:CreateSlider(content, L["Pulse Hold"], 1, 30, 1,
+            function() return DB().pulseHoldTime or 4 end,
+            function(v) DB().pulseHoldTime = math.floor(v + 0.5) end,
+            L["How many seconds the tracker stays at full opacity after a pulse, counted from the pulse's start, before it fades back. Dimmed while Tracker Opacity is 100, since the tracker never fades then. 4 by default."])
+        tracker:Add(pulseHold, DEPENDENT)
 
         tracker:Add(self:CreateCheckbox(content, L["Highlight a quest when it makes progress"],
             function() return DB().highlightOnProgress == true end,
@@ -520,16 +537,20 @@ Options:RegisterTab({
             L["A soft band lights up behind a quest when it makes progress, and fades out over about 10 seconds. Off by default."]))
 
         -- Swept on its own rather than through syncDependents: the slider calls it on every
-        -- step of a drag, and these four controls are all that step can change. Mouseover Hold
-        -- acts only through a mouseover, and Fade Duration through any fade.
+        -- step of a drag, and these controls are all that step can change. Mouseover Hold acts
+        -- only through a mouseover or a fight's end, and Fade Duration through any fade.
         syncFade = function()
             local t = DB()
             local faded = (t.trackerAlpha or 1) < 1
             local bgHover = (tonumber(t.backgroundHoverAlpha) or 0) > 0
+            local combat = faded and not ns:GetModule("DB"):General().hideInCombat
             self:SetDependent(fadeHover, faded)
+            self:SetDependent(fadeCombat, combat)
             self:SetDependent(fadeFocus, faded)
             local items = t.itemButtonsOnMouseover == true and t.showItemButtons ~= false
-            self:SetDependent(holdSlider, (faded and t.trackerAlphaHover ~= false) or bgHover or items)
+            self:SetDependent(holdSlider, (faded and t.trackerAlphaHover ~= false) or (combat and t.trackerAlphaCombat == true)
+                or bgHover or items)
+            self:SetDependent(pulseHold, faded and t.pulseOnFinish == true)
             self:SetDependent(fadeTimeSlider, faded or bgHover or items)
         end
         syncFade()

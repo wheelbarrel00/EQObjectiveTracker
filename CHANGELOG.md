@@ -5,6 +5,17 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.35.0] - 2026-12-10
+
+### New Features
+
+- Full opacity in combat, a new box on the Appearance tab under Full opacity on mouseover, off by default. While you are in combat, a tracker faded by Tracker Opacity fades up to full, and once the fight is over it stays up for Mouseover Hold before it fades back, both following Fade Duration. Hide tracker in combat on the General tab wins, so the box is dimmed while that one is ticked. Suggested by Tjuv.
+- Pulse Hold, a new slider on the Appearance tab under Pulse the tracker when a quest or objective finishes. It sets how many seconds, from 1 to 30, a tracker faded by Tracker Opacity stays at full opacity after a pulse, counted from the start of the pulse, so you have time to see what changed. It starts at 4, about as long as the tracker stayed up before. Suggested by Tjuv.
+
+### Known Issues
+
+- On WoW Forever with EllesmereUI's quest tracker turned on, a second quest tracker can flash over this one for a moment when you target or loot a mob. It is not new in this update, and a fix is coming in the next one. Until then, turning off EllesmereUI Quest Tracker in the AddOns list, under EllesmereUI, stops it.
+
 ## [2.34.0] - 2026-12-07
 
 ### New Features

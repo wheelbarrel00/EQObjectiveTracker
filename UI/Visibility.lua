@@ -115,12 +115,14 @@ local HOVER_POLL = 0.05
 local MIN_ALPHA  = 0.1
 
 -- bg is how far Background on Mouseover has taken the fill, 0 at rest and 1 under the mouse.
--- wakeUntil is when a pulse's stay at full opacity ends.
+-- wakeUntil is when a pulse's stay at full opacity ends, fightUntil the same after a fight with Full opacity in combat.
 -- items is how far Show quest item buttons only on mouseover has brought the buttons in, 1 while the box is off.
-local fade = { current = 1, over = false, leftAt = nil, poll = 0, bg = 0, wakeUntil = nil, items = 1 }
+local fade = { current = 1, over = false, leftAt = nil, poll = 0, bg = 0, wakeUntil = nil, fightUntil = nil, items = 1 }
 local focusRow, focusQuestID
 local exemptRow, exemptButton
 local driver
+-- Set while a combat event's Apply runs, so the fight's start and end fade rather than jump.
+local turning = false
 
 local function appearance()
     return ns:GetModule("DB"):Tracker()
@@ -141,6 +143,12 @@ end
 local function focusOn()
     local t = appearance()
     return not (t and t.trackerAlphaFocus == false)
+end
+
+-- Hide tracker in combat wins, so the box acts only while that rule is off.
+local function combatOn()
+    local t, g = appearance(), cfg()
+    return t ~= nil and t.trackerAlphaCombat == true and not (g and g.hideInCombat)
 end
 
 local function seconds(key, default, max)
@@ -203,10 +211,18 @@ local function woken()
     return fade.wakeUntil ~= nil and GetTime() < fade.wakeUntil
 end
 
+local function afterFight()
+    return combatOn() and fade.fightUntil ~= nil and GetTime() < fade.fightUntil
+end
+
+local function combatFull()
+    return combatOn() and (inCombat() or afterFight())
+end
+
 local function fadeTarget()
     local level = fadeLevel()
     if level >= 1 then return 1 end
-    if (hoverOn() and held()) or woken() then
+    if (hoverOn() and held()) or woken() or combatFull() then
         return 1
     end
     return level
@@ -236,13 +252,13 @@ local function setBackground(v)
     if Tracker and Tracker.PaintBackground then Tracker:PaintBackground() end
 end
 
--- Takes the level at once rather than animating from wherever the last fade left off. Every
--- Apply that leaves the tracker shown lands here, so combat or a map toggle also ends a mouseover
--- hold early.
-local function settle(f)
+-- Takes the level at once rather than animating from wherever the last fade left off, unless keep
+-- leaves it for the driver to step. Every Apply that leaves the tracker shown lands here, so combat
+-- or a map toggle also ends a mouseover hold early.
+local function settle(f, keep)
     fade.over = wantsHover() and mouseOverDrawn(f)
     fade.leftAt = nil
-    fade.current = fadeTarget()
+    if not keep then fade.current = fadeTarget() end
     setBackground(bgTarget())
     setItems(itemsTarget())
     return fade.current
@@ -276,14 +292,15 @@ local function stepFade(_, elapsed)
         fade.current = cur
         f:SetAlpha(cur)
     end
-    -- With no mouseover rule to poll for, only a pulse keeps the driver, so it stops once the tracker is back at
-    -- its level.
-    if driver and not wantsHover() and not woken() and cur == target then driver:Hide() end
+    -- With no mouseover rule to poll for, only a pulse or the hold after a fight keeps the driver, so it stops once
+    -- the tracker is back at its level. The fight itself needs none: its end runs Apply.
+    if driver and not wantsHover() and not woken() and not afterFight() and cur == target then driver:Hide() end
 end
 
--- Runs only while a shown tracker polls the mouse or a pulse holds it up, so the default costs nothing.
+-- Runs only while a shown tracker polls the mouse, a pulse, a fight or the hold after one keeps it up, or it has not
+-- reached its level, so the default costs nothing.
 local function syncDriver(visible)
-    if visible and (wantsHover() or woken()) then
+    if visible and (wantsHover() or woken() or (fadeLevel() < 1 and combatFull()) or fade.current ~= fadeTarget()) then
         if not driver then
             driver = CreateFrame("Frame")
             driver:SetScript("OnUpdate", stepFade)
@@ -384,8 +401,9 @@ local function setVisible(f, visible)
     if not visible then
         ns.Util.Tooltip():Hide()
         fade.wakeUntil = nil
+        fade.fightUntil = nil
     end
-    f:SetAlpha(visible and settle(f) or 0)
+    f:SetAlpha(visible and settle(f, turning and not f._eqotHidden and combatOn()) or 0)
     f._eqotHidden = (not visible) or nil
     -- Hiding for real once a secure button has been built strands the frame: Show is
     -- protected in combat too, so a toggle mid-fight set alpha on a frame that was never
@@ -529,6 +547,11 @@ function Visibility:Wake(secs)
     syncDriver(true)
 end
 
+-- The driver, still running for the wake, fades the tracker back.
+function Visibility:EndWake()
+    fade.wakeUntil = nil
+end
+
 -- The tracker's skin pass reads this on every render, so a render under the mouse keeps the fill.
 function Visibility:BackgroundHover()
     return fade.bg
@@ -540,11 +563,11 @@ function Visibility:FadeLine()
     local bgLevel = bgHoverLevel()
     local t = appearance()
     local Row = ns:GetModule("Row")
-    return ("fade: opacity %.2f, mouseover %s, focused quest %s, background on mouseover %s, hold %.1fs, fade %.1fs | now %.2f, background %.2f, item buttons %s %.2f, over %s, woken %s, driver %s | fade other quests %s, lit %s | exempt quest %s, item button %s | ignore parent alpha %s")
-        :format(fadeLevel(), hoverOn() and "on" or "off", focusOn() and "on" or "off",
+    return ("fade: opacity %.2f, mouseover %s, in combat %s, focused quest %s, background on mouseover %s, hold %.1fs, fade %.1fs | now %.2f, background %.2f, item buttons %s %.2f, over %s, woken %s, after fight %s, driver %s | fade other quests %s, lit %s | exempt quest %s, item button %s | ignore parent alpha %s")
+        :format(fadeLevel(), hoverOn() and "on" or "off", combatOn() and "on" or "off", focusOn() and "on" or "off",
                 bgLevel and ("%.2f"):format(bgLevel) or "off", holdTime(), fadeTime(),
                 fade.current, fade.bg, itemsOnHover() and "on mouseover" or "shown", fade.items,
-                tostring(fade.over), tostring(woken()),
+                tostring(fade.over), tostring(woken()), tostring(afterFight()),
                 (driver and driver:IsShown()) and "running" or "idle",
                 (t and t.fadeOtherQuests == true) and "on" or "off", (Row and Row.Lit and Row:Lit()) and "yes" or "no",
                 exemptRow and tostring(focusQuestID) or "none",
@@ -609,14 +632,23 @@ function Visibility:OnEnable()
     self._started = true
     local Events = ns:GetModule("Events")
     local function apply() self:Apply() end
+    -- turning must not outlive the event, even when Apply raises.
+    local function turn()
+        turning = true
+        local ok, err = pcall(self.Apply, self)
+        turning = false
+        if not ok then error(err, 0) end
+    end
 
     Events:On("PLAYER_REGEN_DISABLED", function()
         Visibility._inCombat = true
-        Visibility:Apply()
+        fade.fightUntil = nil
+        turn()
     end)
     Events:On("PLAYER_REGEN_ENABLED", function()
         Visibility._inCombat = false
-        Visibility:Apply()
+        fade.fightUntil = combatOn() and GetTime() + holdTime() or nil
+        turn()
     end)
     Events:On("CHALLENGE_MODE_START",     apply)
     Events:On("CHALLENGE_MODE_COMPLETED", apply)

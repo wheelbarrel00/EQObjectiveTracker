@@ -46,7 +46,8 @@ Presets.OTHER_LIST = {
 -- The player's own: no preset sets them, though Loaded turns To-Do Mode on. Only docs/test_presets.lua reads this list.
 Presets.KEPT_KEYS = {
     "anchor", "relativePoint", "xOffset", "yOffset", "width", "maxHeight", "scale", "trackerAlpha",
-    "trackerAlphaHover", "trackerAlphaFocus", "fadeHoldTime", "fadeDuration", "pulseOnFinish", "highlightOnProgress",
+    "trackerAlphaHover", "trackerAlphaFocus", "trackerAlphaCombat", "fadeHoldTime", "fadeDuration", "pulseOnFinish",
+    "pulseHoldTime", "highlightOnProgress",
     "fadeOtherQuests", "itemButtonsOnMouseover",
     "questSoundEnabled", "questCompleteSound", "questAcceptSoundEnabled",
     "questAcceptSound", "questTurnInSoundEnabled", "questTurnInSound", "objectiveDoneSoundEnabled",

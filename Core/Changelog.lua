@@ -9,6 +9,18 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.35.0", date = "2026-12-10",
+        sections = {
+            { head = "New Features", items = {
+                "Full opacity in combat, a new box on the Appearance tab under Full opacity on mouseover, off by default. While you are in combat, a tracker faded by Tracker Opacity fades up to full, and once the fight is over it stays up for Mouseover Hold before it fades back, both following Fade Duration. Hide tracker in combat on the General tab wins, so the box is dimmed while that one is ticked. Suggested by Tjuv.",
+                "Pulse Hold, a new slider on the Appearance tab under Pulse the tracker when a quest or objective finishes. It sets how many seconds, from 1 to 30, a tracker faded by Tracker Opacity stays at full opacity after a pulse, counted from the start of the pulse, so you have time to see what changed. It starts at 4, about as long as the tracker stayed up before. Suggested by Tjuv.",
+            } },
+            { head = "Known Issues", items = {
+                "On WoW Forever with EllesmereUI's quest tracker turned on, a second quest tracker can flash over this one for a moment when you target or loot a mob. It is not new in this update, and a fix is coming in the next one. Until then, turning off EllesmereUI Quest Tracker in the AddOns list, under EllesmereUI, stops it.",
+            } },
+        },
+    },
+    {
         version = "2.34.0", date = "2026-12-07",
         sections = {
             { head = "New Features", items = {
@@ -343,16 +355,6 @@ ns.Changelog = {
             { head = "New Features", items = {
                 "On WoW Forever, the zone progress bar now works when Everything Quests 2.10.0 or later is installed. It shows how many of the zone's quests you have turned in, counted by Everything Quests from its own quest data: the quests its Chain Guide lists for the zone and any other quest that starts there, only those your character can take, with dungeon and raid, repeatable, profession and holiday quests left out, as are the quests of the Ahn'Qiraj war effort, which WoW Forever may never run. Most quests the game will no longer offer you, such as the other half of an either-or pair, leave the total, so in most zones the bar can reach 100%. A cave or building counts toward the zone around it, and each capital city is a zone of its own. Without Everything Quests the bar still shows nothing on WoW Forever, and the option's tooltip there now says so. Turn the bar on with Show zone progress bar on the Appearance tab.",
                 "Other addons can now supply the zone progress bar's count, which is asked for before the tracker's own, through new calls on the public API: AddZoneCounter, which registers a function asked for the zone's done and total, and ZoneCountChanged, which asks for a recount when those numbers move (RemoveZoneCounter takes the function back). ZoneBarShown says whether Show zone progress bar is turned on.",
-            } },
-        },
-    },
-    {
-        version = "2.12.0", date = "2026-11-07",
-        sections = {
-            { head = "New Features", items = {
-                "On WoW Forever, Shortest Path Forever's journey column now sits right under the tracker's quests rather than over them, or above or beside the tracker when there is no room below. It follows the list as it grows and shrinks. With Background or Border on, or move mode's outline showing, it keeps clear of the whole tracker box. This needs Shortest Path Forever 1.22.35 or later. Reported by AnotherDamnDave.",
-                "On WoW Forever, EllesmereUI's Custom Quest Tracker, a quest tracker window of its own, now hides while this tracker is in use, as EllesmereUI's tracker did before that option existed, so the two no longer sit side by side. If a fight is on, it hides when the fight ends. With Use Blizzard's quest tracker on, EllesmereUI's tracker is left alone.",
-                "Other addons can keep their own frames clear of the quest list through new calls on the public API: GetListBounds, which says where the list is drawn, and AddLayoutListener, which registers a function called whenever that changes (RemoveLayoutListener takes it back).",
             } },
         },
     },

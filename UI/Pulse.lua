@@ -2,10 +2,12 @@ local _, ns = ...
 
 local Pulse = ns:RegisterModule("Pulse", {})
 
--- Two swings of the tracker's edge, then a faded tracker stays up a few seconds more.
+-- Two swings of the tracker's edge. Pulse Hold counts a faded tracker's stay at full from the pulse's start.
 local PULSE_TIME = 1.2
 local PULSE_PEAK = 0.9
-local WAKE_TIME  = 3
+local HOLD_TIME  = 4
+local MIN_HOLD   = 1
+local MAX_HOLD   = 30
 local EDGE       = 2
 local FILL_ALPHA = 0.12
 -- The band behind a quest that moved, fading out over GLOW_TIME. A quest the game auto-tracks on progress
@@ -30,6 +32,13 @@ local stats = { pulses = 0, highlights = 0 }
 
 local function cfg()
     return ns:GetModule("DB"):Tracker()
+end
+
+local function holdTime()
+    local t = cfg()
+    local v = t and tonumber(t.pulseHoldTime)
+    if not v or v ~= v then return HOLD_TIME end
+    return math.max(MIN_HOLD, math.min(MAX_HOLD, v))
 end
 
 local function trackerFrame()
@@ -177,7 +186,7 @@ function Pulse:Fire(now)
     pulseAt = now
     stats.pulses = stats.pulses + 1
     local V = ns:GetModule("Visibility")
-    if V and V.Wake then V:Wake(PULSE_TIME + WAKE_TIME) end
+    if V and V.Wake then V:Wake(holdTime()) end
     run()
 end
 
@@ -227,14 +236,16 @@ function Pulse:StopPulse()
     waitAt = nil
     wipe(waitIds)
     if outline then outline:Hide() end
+    local V = ns:GetModule("Visibility")
+    if V and V.EndWake then V:EndWake() end
 end
 
 function Pulse:DebugLine()
     local t = cfg() or {}
     local glowing = 0
     for _ in pairs(glows) do glowing = glowing + 1 end
-    return ("pulse: pulse %s, highlight %s | pulses %d, highlights %d, glowing %d, pulsing %s"):format(
-        t.pulseOnFinish == true and "on" or "off", t.highlightOnProgress == true and "on" or "off",
+    return ("pulse: pulse %s, hold %gs, highlight %s | pulses %d, highlights %d, glowing %d, pulsing %s"):format(
+        t.pulseOnFinish == true and "on" or "off", holdTime(), t.highlightOnProgress == true and "on" or "off",
         stats.pulses, stats.highlights, glowing, tostring(pulseAt ~= nil))
 end
 

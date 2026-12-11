@@ -425,12 +425,13 @@ there.
 Almost everything is configurable: fonts (42 bundled, plus anything from LibSharedMedia, each
 shown in its own typeface in the picker; a Russian game client offers the 25 with Russian letters,
 and a Korean or Chinese client none, so the game's own fonts stay in use there), sizes, spacing, colors, opacity (back to full under
-the mouse, held there as long as you set after it leaves and fading as quickly or slowly as you
-like, with the quest you are following kept solid), a background that fades in while the
-mouse is over the tracker, at an opacity you pick, a pulse on the tracker's edge when a quest it
-shows or one of its objectives finishes, a fading highlight behind a quest that makes progress, the other quests
-faded while you point at one, and quest item buttons that wait for the mouse (all four off by default), the progress bars, the scroll bar's
-width and texture, a card layout that can wrap the delve and scenario panel as well as your quests, section
+the mouse, and in combat if you like, held there as long as you set after the mouse leaves or
+the fight ends, and fading as quickly or slowly as you like, with the quest you are following
+kept solid), a background that fades in while the mouse is over the tracker, at an opacity you
+pick, a pulse on the tracker's edge when a quest it shows or one of its objectives finishes,
+which holds a faded tracker up for as long as you set, a fading highlight behind a quest that
+makes progress, the other quests faded while you point at one, and quest item buttons that wait
+for the mouse (all off by default), the progress bars, the scroll bar's width and texture, a card layout that can wrap the delve and scenario panel as well as your quests, section
 order, visibility and tabs, filters by quest type, finished objectives hidden or shown, and nine sort modes including by distance, by progress and by hand, all but Zone and Manual reversible from
 the sort button.
 The current-zone filter shows only quests with an objective on the map you are standing on.
