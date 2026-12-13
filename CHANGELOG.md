@@ -5,6 +5,12 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.36.0] - 2026-12-13
+
+### New Features
+
+- Click shortcuts, six new dropdowns on the Tracker tab's Clicking and Focus card. Each puts one item from a quest's right-click menu on a click of your choice, Shift, Ctrl or Alt with the left or right button, or the middle button. The six are Open in Map & Quest Log, Untrack Quest, Share Quest, Link Quest, Pin or Unpin, and Minimize or Maximize Quest. Untrack Quest starts on Shift + Left Click, which already untracked a quest, and the others start on None, so nothing changes until you pick one. Picking a click another shortcut already uses sets that one to None. A plain left click still follows or focuses the quest, a plain right click still opens the menu, and Shift-click with a chat box open still links the quest. A shortcut works wherever the quest's menu offers its item, so a quest you cannot share right now keeps its ordinary click, world quests and bonus objectives offer fewer of the six, and Minimize or Maximize Quest needs Show a +/- on each quest ticked, as the menu's own Minimize Quest does, except on a finished quest while Auto minimize finished quests is on.
+
 ## [2.35.1] - 2026-12-13
 
 ### Bug Fixes

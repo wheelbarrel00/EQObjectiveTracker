@@ -2,6 +2,10 @@ local _, ns = ...
 
 local DB = ns:RegisterModule("DB", {})
 
+-- Plain left and right stay the row's own clicks.
+ns.CLICK_SHORTCUTS = { "none", "shiftleft", "ctrlleft", "altleft", "shiftright", "ctrlright", "altright", "middle" }
+ns.CLICK_ACTIONS   = { "clickOpenLog", "clickUntrack", "clickShare", "clickLink", "clickPin", "clickFold" }
+
 -- Key names under profile.tracker and profile.general are deliberately identical to
 -- Everything Quests so the future EQ config import stays a filtered table copy rather
 -- than a semantic translation. Do not rename these for taste.
@@ -231,6 +235,13 @@ DB.defaults = {
             showMinimizeButton   = false,
             splitQuestClick      = false,
             clickToUnfocus       = false,
+            clickOpenLog         = "none",
+            -- Shift with the left button untracked before shortcuts could be bound.
+            clickUntrack         = "shiftleft",
+            clickShare           = "none",
+            clickLink            = "none",
+            clickPin             = "none",
+            clickFold            = "none",
             -- On is the game's own behavior: it focuses a quest accepted while nothing is focused.
             focusAcceptedQuests  = true,
             showItemButtons       = true,

@@ -384,7 +384,14 @@ finished quest that is turned in from the tracker rather than at an NPC, such as
 shows a click to complete line, and left-clicking it should open the reward window instead. That last part could
 not be tested on a finished hunt before release, so please report anything that looks wrong.
 Shift-click a quest
-while a chat box is open to drop it into chat, or with no chat box open to untrack it. Right-click
+while a chat box is open to drop it into chat. Six dropdowns on the Tracker tab's Clicking and Focus
+card put Open in Map & Quest Log, Untrack Quest, Share Quest, Link Quest, Pin or Unpin, and Minimize
+or Maximize Quest each on a click of your choice: Shift, Ctrl or Alt with the left or right button, or
+the middle button. Untrack Quest starts on Shift + Left Click, so with no chat box open that click
+untracks a quest until you move it, and the rest start on None. Picking a click another shortcut
+already uses sets that one to None. A shortcut works where the quest's right-click menu offers its
+item, so Minimize or Maximize Quest needs Show a +/- on each quest ticked (or a finished quest with
+Auto minimize finished quests on), and world quests offer fewer of the six. Right-click
 opens a menu to pin, fold it to its title (with Show a +/- on each quest ticked), track, focus,
 open the quest log, pop out the details,
 find a group, share it with your group, link it in chat, look the quest up on Wowhead or YouTube, or abandon it - the

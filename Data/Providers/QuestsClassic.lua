@@ -671,7 +671,6 @@ local function withSelected(id, fn)
     return res
 end
 
--- Row's shift-click untrack builds the menu too, so safe mode is honored here and not only in RowMenu.
 local function canShare(id)
     if ns:SafeMode() or type(IsInGroup) ~= "function" or type(QuestLogPushQuest) ~= "function"
        or type(GetQuestLogPushable) ~= "function" or not IsInGroup() then
@@ -726,8 +725,8 @@ function Quests:GetEntryMenu(entry)
     menuOut[#menuOut + 1] = { id = Filter:IsPinned(entry) and "unpin" or "pin", order = 10 }
     -- An absent set reads as TRACKED, the same mapping TrackedSet's Toggle and
     -- IsTrackedAtIndex apply. Without it a character who has never untracked anything is
-    -- offered Track on every already-tracked quest, and UI/Row.lua's shift-click untrack finds
-    -- no item to act on and falls through to whatever an ordinary left-click does.
+    -- offered Track on every already-tracked quest, and the Untrack Quest click shortcut finds
+    -- no item to act on and falls through to the row's ordinary click.
     local watched = isWatched(id)
     if watched == nil then watched = true end
     menuOut[#menuOut + 1] = { id = watched and "untrack" or "track",             order = 20 }

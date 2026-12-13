@@ -37,7 +37,8 @@ read_globals = {
     "GetExpansionLevel", "GetBuildInfo",
     -- Blizzard's Classic quest log, whose tracked checkmarks UI/QuestLogChecks.lua repaints.
     -- Core/Util.lua's chat helpers read ChatEdit_GetActiveWindow too, to tell a link click from an ordinary one.
-    "QuestLog_Update", "IsShiftKeyDown", "ChatEdit_GetActiveWindow", "NONE",
+    -- UI/Row.lua reads the three modifier keys to name a click shortcut.
+    "QuestLog_Update", "IsShiftKeyDown", "IsControlKeyDown", "IsAltKeyDown", "ChatEdit_GetActiveWindow", "NONE",
     "FauxScrollFrame_GetOffset", "QuestLogListScrollFrame", "ChatFrameUtil",
     -- Data/Providers/QuestsClassic.lua switches an open log to a clicked title with QuestLog_SetSelection
     -- and QuestLog_Update, the pair Blizzard's own title buttons call, and reads whether the log is open.

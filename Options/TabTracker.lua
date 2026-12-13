@@ -955,6 +955,39 @@ Options:RegisterTab({
                 L["While nothing is focused, the game focuses each quest you accept. Turn this off to leave new quests unfocused."]))
         end
 
+        local shortcutLabels = {
+            none = L["None"], shiftleft = L["Shift + Left Click"], ctrlleft = L["Ctrl + Left Click"],
+            altleft = L["Alt + Left Click"], shiftright = L["Shift + Right Click"], ctrlright = L["Ctrl + Right Click"],
+            altright = L["Alt + Right Click"], middle = L["Middle Click"],
+        }
+        local shortcutChoices = {}
+        for _, v in ipairs(ns.CLICK_SHORTCUTS) do
+            shortcutChoices[#shortcutChoices + 1] = { value = v, label = shortcutLabels[v] }
+        end
+        local actionLabels = {
+            clickOpenLog = L["Open in Map & Quest Log"], clickUntrack = L["Untrack Quest"],
+            clickShare = SHARE_QUEST or "Share Quest", clickLink = L["Link Quest"],
+            clickPin = L["Pin or Unpin"], clickFold = L["Minimize or Maximize Quest"],
+        }
+        local shortcutTip = L["The click that does what this item in a quest's right-click menu does. A quest whose menu does not offer the item keeps its ordinary click. Picking a click another shortcut already uses sets that one to None. With a chat box open, Shift-click always links the quest."]
+        local foldTip = L["The click that does what this item in a quest's right-click menu does. A quest whose menu does not offer the item keeps its ordinary click. Picking a click another shortcut already uses sets that one to None. With a chat box open, Shift-click always links the quest. Like the menu's Minimize Quest, this shortcut needs Show a +/- on each quest ticked, except on a finished quest while Auto minimize finished quests is on."]
+        local shortcutDrops = {}
+        for _, key in ipairs(ns.CLICK_ACTIONS) do
+            local drop = self:CreateDropdown(content, actionLabels[key], shortcutChoices,
+                function() return DB()[key] end,
+                function(v)
+                    local cfg = DB()
+                    for _, other in ipairs(ns.CLICK_ACTIONS) do
+                        if cfg[other] == v then cfg[other] = "none" end
+                    end
+                    cfg[key] = v
+                    for _, d in ipairs(shortcutDrops) do d:Refresh() end
+                end,
+                key == "clickFold" and foldTip or shortcutTip)
+            shortcutDrops[#shortcutDrops + 1] = drop
+            clicking:Add(drop)
+        end
+
         local scenarios = self:CreateGroup(content, L["Scenarios and Popups"])
         scenarios:SetPoint("TOPLEFT", clicking, "BOTTOMLEFT", 0, -gap)
         scenarios:SetPoint("TOPRIGHT", clicking, "BOTTOMRIGHT", 0, -gap)

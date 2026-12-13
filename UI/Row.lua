@@ -839,47 +839,32 @@ local function chatLinkClick(row)
     return Util.InsertLink(text)
 end
 
--- With no chat box focused the same press untracks the row instead, which is what Blizzard's own
--- tracker does with this modifier. The quest stays in the quest log, so unlike the gesture this
--- one shares a modifier with there is nothing to recover and nothing to warn about.
--- The IsShiftKeyDown fallback is UI/QuestLogChecks.lua's, for its reason: it keeps Shift working for
--- a player who moved QUESTWATCHTOGGLE. That file is one step looser - a toggle rebound off the
--- link's modifier still works there with chat open, where the chat test here runs first for every
--- branch. Note untrackClick fails OPEN if Util.ChatWindow finds no chat call at all, where
--- chatLinkClick above fails closed on the same answer, so "cannot fire while typing" holds only on
--- a client that has one.
---
--- The provider's own menu is the capability test, so this path names no provider and calls no
--- tracking API. A row falls through to its ordinary click rather than being swallowed either
--- way: a quest that is already untracked reaches the loop below and finds no item, while an
--- achievement or a recipe stops at the capability guard, their providers having no menu at all.
-local UNTRACK_ITEM = "untrack"
+local SHORTCUT_BUTTONS = { LeftButton = "left", RightButton = "right", MiddleButton = "middle" }
 
-local function untrackClick(row)
-    if Util.ChatWindow() then return false end
-    if not ((IsModifiedClick and IsModifiedClick("QUESTWATCHTOGGLE"))
-            or (IsShiftKeyDown and IsShiftKeyDown())) then return false end
-
-    local provider = row._providerID and ns:GetModule("Registry"):Get(row._providerID)
-    if not (provider and provider.GetEntryMenu and provider.OnEntryMenuSelect) then return false end
-
-    local entry = row._entry
-    local items = provider:GetEntryMenu(entry)
-    if not items then return false end
-
-    local offered = false
-    for i = 1, #items do
-        if items[i].id == UNTRACK_ITEM then
-            offered = true
-            break
-        end
+-- Two modifiers held name no shortcut, so the click stays an ordinary one.
+local function clickShortcut(button)
+    local name = SHORTCUT_BUTTONS[button]
+    if not name then return nil end
+    local mod
+    if IsShiftKeyDown and IsShiftKeyDown() then mod = "shift" end
+    if IsControlKeyDown and IsControlKeyDown() then
+        if mod then return nil end
+        mod = "ctrl"
     end
-    if not offered then return false end
+    if IsAltKeyDown and IsAltKeyDown() then
+        if mod then return nil end
+        mod = "alt"
+    end
+    return (mod or "") .. name
+end
 
-    provider:OnEntryMenuSelect(entry.id, UNTRACK_ITEM)
-    local Tracker = ns:GetModule("Tracker")
-    if Tracker then Tracker:Refresh() end
-    return true
+-- The chat-link modifier with a chat box open only ever links, so a link the quest cannot make
+-- falls to the ordinary click rather than running a shortcut while the player types.
+local function shortcutClick(row, button)
+    if IsModifiedClick and IsModifiedClick("CHATLINK") and Util.ChatWindow() then return false end
+    local shortcut = clickShortcut(button)
+    if not shortcut then return false end
+    return ns:GetModule("RowMenu"):RunShortcut(row, shortcut)
 end
 
 local function onMouseUp(row, button, upInside)
@@ -900,7 +885,7 @@ local function onMouseUp(row, button, upInside)
     end
 
     if chatLinkClick(row) then return end
-    if button == "LeftButton" and untrackClick(row) then return end
+    if shortcutClick(row, button) then return end
 
     local splitIcon = button == "LeftButton" and splitClickWanted(row) and overIcon(row)
     if button == "LeftButton" and splitClickWanted(row) and not overIcon(row) then

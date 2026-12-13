@@ -143,22 +143,23 @@ local function run(providerID, entryID, item, snap, title, level)
     if Tracker then Tracker:Refresh() end
 end
 
-function RowMenu:Show(row)
+-- The sorted items land in the reused scratch list: copy them before anything else collects.
+local function collect(row)
     -- No OnEnable, so ns:IsModuleDisabled never covers this. Honored directly, as DragDrop and
     -- ItemButtons do, or /eqot disable all leaves the menu live - and StaticPopup and the quest
     -- log popout behind it are the newest taint vectors a bisection would be trying to rule out.
-    if ns:SafeMode() then return false end
+    if ns:SafeMode() then return nil end
 
     local entry, providerID = row._entry, row._providerID
-    if not (entry and providerID) then return false end
+    if not (entry and providerID) then return nil end
 
     local provider = ns:GetModule("Registry"):Get(providerID)
-    if not (provider and provider.GetEntryMenu) then return false end
+    if not (provider and provider.GetEntryMenu and provider.OnEntryMenuSelect) then return nil end
 
     local items = provider:GetEntryMenu(entry)
-    if not items then return false end
+    if not items then return nil end
 
-    local entryID, title, level = entry.id, entry.title, entry.level
+    local entryID = entry.id
 
     for i = #scratch, 1, -1 do scratch[i] = nil end
     for i = 1, #items do
@@ -181,17 +182,53 @@ function RowMenu:Show(row)
         end
     end
     table.sort(scratch, byOrder)
+    return scratch, snap, entry, providerID
+end
 
-    -- Copied out because the callback runs long after this returns and the provider's list is
-    -- a reused table that the next GetEntryMenu overwrites.
-    local list = {}
-    for i = 1, #scratch do list[i] = scratch[i] end
-    if #list == 0 then return false end
+-- Pin and fold run whichever of their pair the menu offers.
+local SHORTCUT_ITEMS = {
+    clickOpenLog = { openlog = true },
+    clickUntrack = { untrack = true },
+    clickShare   = { share = true },
+    clickLink    = { link = true },
+    clickPin     = { pin = true, unpin = true },
+    clickFold    = { minimize = true, maximize = true },
+}
+
+function RowMenu:RunShortcut(row, shortcut)
+    local DB  = ns:GetModule("DB")
+    local cfg = DB and DB:Tracker()
+    if not (cfg and shortcut) then return false end
+    local wanted
+    for _, key in ipairs(ns.CLICK_ACTIONS) do
+        if cfg[key] == shortcut then
+            wanted = SHORTCUT_ITEMS[key]
+            break
+        end
+    end
+    if not wanted then return false end
+
+    local items, snap, entry, providerID = collect(row)
+    if not items then return false end
+    for i = 1, #items do
+        local it = items[i]
+        if it.id and not it.external and wanted[it.id] then
+            run(providerID, entry.id, it, snap, entry.title, entry.level)
+            return true
+        end
+    end
+    return false
+end
+
+function RowMenu:Show(row)
+    local items, snap, entry, providerID = collect(row)
+    if not (items and #items > 0) then return false end
+    local entryID, title, level = entry.id, entry.title, entry.level
 
     -- Drawn by the EverythingUI library's menu, an addon frame, in place of Blizzard's MenuUtil.
     local menu = {}
-    for i = 1, #list do
-        local it = list[i]
+    for i = 1, #items do
+        local it = items[i]
         if it.kind == "title" then
             menu[#menu + 1] = { kind = "title", text = it.text or "" }
         elseif it.kind == "divider" then

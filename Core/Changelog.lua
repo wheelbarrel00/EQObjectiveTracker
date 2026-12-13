@@ -9,6 +9,14 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.36.0", date = "2026-12-13",
+        sections = {
+            { head = "New Features", items = {
+                "Click shortcuts, six new dropdowns on the Tracker tab's Clicking and Focus card. Each puts one item from a quest's right-click menu on a click of your choice, Shift, Ctrl or Alt with the left or right button, or the middle button. The six are Open in Map & Quest Log, Untrack Quest, Share Quest, Link Quest, Pin or Unpin, and Minimize or Maximize Quest. Untrack Quest starts on Shift + Left Click, which already untracked a quest, and the others start on None, so nothing changes until you pick one. Picking a click another shortcut already uses sets that one to None. A plain left click still follows or focuses the quest, a plain right click still opens the menu, and Shift-click with a chat box open still links the quest. A shortcut works wherever the quest's menu offers its item, so a quest you cannot share right now keeps its ordinary click, world quests and bonus objectives offer fewer of the six, and Minimize or Maximize Quest needs Show a +/- on each quest ticked, as the menu's own Minimize Quest does, except on a finished quest while Auto minimize finished quests is on.",
+            } },
+        },
+    },
+    {
         version = "2.35.1", date = "2026-12-13",
         sections = {
             { head = "Bug Fixes", items = {
@@ -340,20 +348,6 @@ ns.Changelog = {
             { head = "Improvements", items = {
                 "/eqot status now has a what's new line saying how you are told after an update, the last update you read and the last one announced in chat, and how many are still to tell.",
                 "Every language stays fully translated. German, French, Russian, Korean, Simplified Chinese and Traditional Chinese cover the new window and its settings, mostly in the words Cooldown Master and Everything Quests already use for their own What's New.",
-            } },
-        },
-    },
-    {
-        version = "2.14.0", date = "2026-11-09",
-        sections = {
-            { head = "New Features", items = {
-                "Show the button bar at the bottom of the tracker, a new box on the Tracker tab's Headers and Buttons card, moves the bar along the top of the tracker, the one you drag it by and where the cogwheel, the sort and filter buttons and other addons' buttons sit, to the bottom edge beside the corner grip. The quests then start right at the top of the tracker, so it can sit flush against the top of the screen, and section tabs, if you use them, move up to the very top. The bar sits at the bottom of the tracker's box, where the corner grip is, so with Background off and a short quest list it can sit some way below the last quest. Off by default. Requested by Azazel.",
-                "Show the buttons only on mouseover, on the same card, hides the cogwheel, the sort and filter buttons and other addons' buttons on the tracker until you point at the bar they sit on, at the top or the bottom, and keeps them up for half a second after you move away. Off by default.",
-            } },
-            { head = "Improvements", items = {
-                "The cogwheel, sort button and filter button tooltips on the Tracker tab now say where each sits on the button bar, wherever the bar is.",
-                "/eqot status now has a button bar line saying whether the bar sits at the top or the bottom, and whether its buttons are always shown or wait for the mouse.",
-                "Every language stays fully translated. German, French, Russian, Korean, Simplified Chinese and Traditional Chinese cover both new options and the reworded tooltips.",
             } },
         },
     },

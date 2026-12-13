@@ -108,6 +108,9 @@ Transfer.CHECKS = {
                                                             "MONOCHROME, OUTLINE", "MONOCHROME, THICKOUTLINE" }) },
     ["tracker.soundChannel"]              = { set = setOf(ns:GetModule("Media").CHANNELS) },
 }
+for _, key in ipairs(ns.CLICK_ACTIONS) do
+    Transfer.CHECKS["tracker." .. key] = { set = setOf(ns.CLICK_SHORTCUTS) }
+end
 
 local function copyTable(t)
     local out = {}
@@ -332,6 +335,17 @@ function Transfer:Decode(text)
     for _, section in ipairs(SECTIONS) do
         profile[section] = clean(data.profile[section], defaults[section] or {}, self.NO_DEFAULT[section],
             self.MAPS[section], self.LEFT_OUT[section], section)
+    end
+    -- One click runs one action, as the options keep it, so a later setting on a click already taken reads None.
+    if profile.tracker then
+        local taken = {}
+        for _, key in ipairs(ns.CLICK_ACTIONS) do
+            local v = profile.tracker[key]
+            if v == nil then v = defaults.tracker and defaults.tracker[key] end
+            if v ~= nil and v ~= "none" then
+                if taken[v] then profile.tracker[key] = "none" else taken[v] = true end
+            end
+        end
     end
     local Migrate = ns:GetModule("Migrate")
     if (type(data.look) ~= "number" or data.look < self.LOOK) and Migrate then
