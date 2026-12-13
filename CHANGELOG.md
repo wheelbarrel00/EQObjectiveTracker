@@ -5,6 +5,12 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.35.1] - 2026-12-13
+
+### Bug Fixes
+
+- With EllesmereUI's quest tracker styling the game's own tracker, rather than drawing its Custom Quest Tracker window, the game's quest tracker no longer flashes over this one for a moment when you target or loot a mob. EllesmereUI is now asked to keep the game's tracker hidden while this one is in use, as it already was for its own window, and this addon waits for a fight to end before asking. This was the known issue listed in 2.35.0, so if you turned off EllesmereUI Quest Tracker to stop it, you can turn it back on.
+
 ## [2.35.0] - 2026-12-10
 
 ### New Features

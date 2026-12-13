@@ -9,6 +9,14 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.35.1", date = "2026-12-13",
+        sections = {
+            { head = "Bug Fixes", items = {
+                "With EllesmereUI's quest tracker styling the game's own tracker, rather than drawing its Custom Quest Tracker window, the game's quest tracker no longer flashes over this one for a moment when you target or loot a mob. EllesmereUI is now asked to keep the game's tracker hidden while this one is in use, as it already was for its own window, and this addon waits for a fight to end before asking. This was the known issue listed in 2.35.0, so if you turned off EllesmereUI Quest Tracker to stop it, you can turn it back on.",
+            } },
+        },
+    },
+    {
         version = "2.35.0", date = "2026-12-10",
         sections = {
             { head = "New Features", items = {
@@ -346,15 +354,6 @@ ns.Changelog = {
                 "The cogwheel, sort button and filter button tooltips on the Tracker tab now say where each sits on the button bar, wherever the bar is.",
                 "/eqot status now has a button bar line saying whether the bar sits at the top or the bottom, and whether its buttons are always shown or wait for the mouse.",
                 "Every language stays fully translated. German, French, Russian, Korean, Simplified Chinese and Traditional Chinese cover both new options and the reworded tooltips.",
-            } },
-        },
-    },
-    {
-        version = "2.13.0", date = "2026-11-07",
-        sections = {
-            { head = "New Features", items = {
-                "On WoW Forever, the zone progress bar now works when Everything Quests 2.10.0 or later is installed. It shows how many of the zone's quests you have turned in, counted by Everything Quests from its own quest data: the quests its Chain Guide lists for the zone and any other quest that starts there, only those your character can take, with dungeon and raid, repeatable, profession and holiday quests left out, as are the quests of the Ahn'Qiraj war effort, which WoW Forever may never run. Most quests the game will no longer offer you, such as the other half of an either-or pair, leave the total, so in most zones the bar can reach 100%. A cave or building counts toward the zone around it, and each capital city is a zone of its own. Without Everything Quests the bar still shows nothing on WoW Forever, and the option's tooltip there now says so. Turn the bar on with Show zone progress bar on the Appearance tab.",
-                "Other addons can now supply the zone progress bar's count, which is asked for before the tracker's own, through new calls on the public API: AddZoneCounter, which registers a function asked for the zone's done and total, and ZoneCountChanged, which asks for a recount when those numbers move (RemoveZoneCounter takes the function back). ZoneBarShown says whether Show zone progress bar is turned on.",
             } },
         },
     },

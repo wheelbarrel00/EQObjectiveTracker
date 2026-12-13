@@ -2,21 +2,33 @@ local _, ns = ...
 
 local Ellesmere = ns:RegisterModule("EllesmereCoexist", {})
 
--- EllesmereUI's own call for hiding its quest tracker, the one its Mythic+ timer uses. Made only
--- while its own tracker window exists (WoW Forever), since without that window the same call works
--- on Blizzard's tracker, showing it at alpha 0. Its suppression lives in memory, so asking once a
--- session is enough.
+-- EllesmereUI's own call for hiding its quest tracker, the one its Mythic+ timer uses. It hides
+-- its Custom Quest Tracker window, or without one stops the visibility pass that showed Blizzard's
+-- tracker at full alpha on every target change. Asking once a session is enough.
 local KEY = "EQObjectiveTracker"
 
 local function trackerWindow()
     return _G.EUI_CustomQuestTracker
 end
 
+-- Without the window, only after a loading screen, since EllesmereUI sets its tracker up at its
+-- own PLAYER_LOGIN, and only while EQOT hides Blizzard's tracker (/eqot disable Blizzard keeps it
+-- on screen). That switch is read once, as it applies only after a reload.
+local function wanted(self)
+    if type(_G._EQT_SetSuppressed) ~= "function" then return false end
+    if trackerWindow() then return true end
+    return self._worldSeen == true and self._hidesBlizzard == true
+end
+
 local function applyWhenSafe() Ellesmere:Apply() end
 
--- A missing or renamed call fails inside the pcall, so it is simply asked again next time.
+local function onWorld()
+    Ellesmere._worldSeen = true
+    Ellesmere:Apply()
+end
+
 function Ellesmere:Apply()
-    if self._asked or not trackerWindow() then return end
+    if self._asked or not wanted(self) then return end
     -- Deferred past a fight, as hiding another addon's tracker has been since 2.10.0.
     if InCombatLockdown() then
         ns:GetModule("Events"):RunWhenOutOfCombat("eqot.ellesmere", applyWhenSafe)
@@ -26,8 +38,8 @@ function Ellesmere:Apply()
 end
 
 function Ellesmere:OnEnable()
-    -- That window is built at EllesmereUI's own PLAYER_LOGIN, which may run after this one.
-    ns:GetModule("Events"):On("PLAYER_ENTERING_WORLD", applyWhenSafe)
+    self._hidesBlizzard = not ns:IsModuleDisabled("Blizzard")
+    ns:GetModule("Events"):On("PLAYER_ENTERING_WORLD", onWorld)
     self:Apply()
 end
 

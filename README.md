@@ -95,9 +95,11 @@ the column over the quests, so update it.
 On WoW Forever, EllesmereUI's Custom Quest Tracker option draws a quest tracker window of its own
 instead of using the game's tracker. While this tracker's window is in use, EQ Objective
 Tracker asks EllesmereUI to hide that window, through the call EllesmereUI uses for the same thing
-itself, so the two do not sit side by side. It waits for a fight to end before asking. With Use
-Blizzard's quest tracker on, EllesmereUI's tracker is left alone. Without that option, EllesmereUI
-uses the game's tracker, which this addon hides already.
+itself, so the two do not sit side by side. Without that option, and on retail, EllesmereUI styles
+the game's tracker, which this addon hides already, and the same call asks EllesmereUI to keep it
+hidden, so it does not flash back for a moment when you change targets. Either way this addon waits
+for a fight to end before asking. With Use Blizzard's quest tracker on, EllesmereUI's tracker is left
+alone.
 
 ### Masque
 
