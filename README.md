@@ -114,6 +114,14 @@ tooltips, as it does to the game's. Older versions add them to the game's toolti
 it. To keep other addons' lines out of the tracker's tooltips, untick Let other addons add to quest
 tooltips on the Tracker tab.
 
+### Kerzo's Classic Quest Log
+
+On WoW Forever, Open in Map & Quest Log, a quest title with Split quest click on, and a click
+shortcut set to Open in Map & Quest Log hand the quest to Classic Quest Log, which opens it in its
+own log, through the call it offers other addons. If its Objective Tracker Click setting is Blizzard
+Default or one of its world map choices, the world map opens instead. On retail, Classic Quest Log
+hears the click from the game itself, as it always has.
+
 ### Everything Quests, the companion addon
 
 Everything Quests adds the other half of the picture, map pins and a TomTom waypoint arrow
@@ -378,8 +386,8 @@ quest click on, clicking a quest's icon focuses it and clicking its title opens 
 and a second click on the title closes the map, or the quest log on Classic, again. Clicking another
 quest's title while it is open shows that quest instead. On WoW Forever the title and the menu's Open
 in Map item open the map on the quest's zone instead, without its details, and a second click leaves
-the map open. There, in a fight or while the Gamepad UI is on, the map is not opened from the tracker,
-and chat says so. A
+the map open. With Kerzo's Classic Quest Log installed they open the quest in that log instead. There,
+in a fight or while the Gamepad UI is on, neither is opened from the tracker, and chat says so. A
 finished quest that is turned in from the tracker rather than at an NPC, such as a Prey hunt,
 shows a click to complete line, and left-clicking it should open the reward window instead. That last part could
 not be tested on a finished hunt before release, so please report anything that looks wrong.

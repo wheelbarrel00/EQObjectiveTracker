@@ -9,6 +9,14 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.36.1", date = "2026-12-14",
+        sections = {
+            { head = "Bug Fixes", items = {
+                "On WoW Forever with Kerzo's Classic Quest Log installed, Open in Map & Quest Log opens the quest in Classic Quest Log again, and so does a quest title with Split quest click on, or a click shortcut set to Open in Map & Quest Log. Since 2.32.1 these opened the world map instead, because 2.32.1's change to how the map opens on Forever also stopped Classic Quest Log from hearing the click. The quest is now handed to Classic Quest Log's own call. If its Objective Tracker Click setting is Blizzard Default or one of its world map choices, the world map opens as before. As with the map, this does not work during a fight or while the Gamepad UI is on. Reported by BradXeno.",
+            } },
+        },
+    },
+    {
         version = "2.36.0", date = "2026-12-13",
         sections = {
             { head = "New Features", items = {
@@ -335,19 +343,6 @@ ns.Changelog = {
             } },
             { head = "Improvements", items = {
                 "/eqot status's debounce line now ends with a waited out count: the waits that came up a moment short and were finished rather than dropped, so the fix above can be seen working.",
-            } },
-        },
-    },
-    {
-        version = "2.15.0", date = "2026-11-10",
-        sections = {
-            { head = "New Features", items = {
-                "What's New. After an update that brings new features, a What's New window opens a few seconds after you log in, listing every update since the last one you read, newest first, with the same notes as the About tab's changelog. From this update on, if you skip a few updates it catches you up on all of them at once. Updates without new features stay quiet and are listed in the next window. It is on by default. The first window starts with a short note and a Go to this setting button that opens the option to change it, and Don't show these again, at the bottom of every window, turns it off. A fresh install opens nothing.",
-                "A new Updates card on the General tab sets what happens after an update: Popup window, Chat link (one clickable line in chat instead of the window) or Off, shared by every character on your account. Its Show What's New button, the About tab's What's New button and /eqot whatsnew open the window any time. Reset all settings puts it back to Popup window. If Everything Quests has its own What's New to show when you log in, its window opens too, set slightly apart from this one.",
-            } },
-            { head = "Improvements", items = {
-                "/eqot status now has a what's new line saying how you are told after an update, the last update you read and the last one announced in chat, and how many are still to tell.",
-                "Every language stays fully translated. German, French, Russian, Korean, Simplified Chinese and Traditional Chinese cover the new window and its settings, mostly in the words Cooldown Master and Everything Quests already use for their own What's New.",
             } },
         },
     },

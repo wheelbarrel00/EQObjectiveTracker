@@ -5,6 +5,12 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.36.1] - 2026-12-14
+
+### Bug Fixes
+
+- On WoW Forever with Kerzo's Classic Quest Log installed, Open in Map & Quest Log opens the quest in Classic Quest Log again, and so does a quest title with Split quest click on, or a click shortcut set to Open in Map & Quest Log. Since 2.32.1 these opened the world map instead, because 2.32.1's change to how the map opens on Forever also stopped Classic Quest Log from hearing the click. The quest is now handed to Classic Quest Log's own call. If its Objective Tracker Click setting is Blizzard Default or one of its world map choices, the world map opens as before. As with the map, this does not work during a fight or while the Gamepad UI is on. Reported by BradXeno.
+
 ## [2.36.0] - 2026-12-13
 
 ### New Features

@@ -54,6 +54,9 @@ read_globals = {
     -- The other quest tracker's addon table and its tracker root frame. Read only, for the
     -- coexistence toggle.
     "Questie", "Questie_BaseFrame",
+    -- Kerzo's Classic Quest Log: its public API, and its addon table for the tracker click setting and its details page
+    -- redraw.
+    "KerzosQuestLogAPI", "KerzosQuestLog",
 
     -- Namespaced API
     "C_Timer", "C_Map", "C_QuestLog", "C_QuestInfoSystem", "C_CampaignInfo",

@@ -566,6 +566,14 @@ function Quests:GetEntries()
     return store:Out()
 end
 
+-- Forever only, where the tracker hands a quest to Kerzo's Classic Quest Log in place of the map.
+local function handOffLine()
+    if not ns.IsForever() then return "" end
+    local api = KerzosQuestLogAPI
+    return ("\n      classic quest log: %s | last hand-off %s"):format(
+        type(api) == "table" and ("API " .. tostring(api.API_VERSION)) or "not loaded", Quests._handOff or "none")
+end
+
 function Quests:DebugLine()
     local QC    = (Enum and Enum.QuestClassification) or {}
     local parts = {}
@@ -602,7 +610,7 @@ function Quests:DebugLine()
         tostring(QC.Normal), tostring(QC.Questline), tostring(QC.Campaign),
         tostring(QC.Meta), tostring(QC.Important), table.concat(parts, " "),
         walkEntries, apiNow, walkQuests, cached, live, tostring(map),
-        list and tostring(#list) or "nil", climbed)
+        list and tostring(#list) or "nil", climbed) .. handOffLine()
 end
 
 -- /eqot status and /eqot timer: each quest counting down, with its seconds left.
@@ -772,15 +780,49 @@ local function usesClientMap()
     return ns.IsForever() and C_Map ~= nil and C_Map.OpenWorldMap ~= nil
 end
 
+-- Kerzo's Classic Quest Log opens its own log from a hook on the details call this file no
+-- longer makes on Forever, so the quest goes to its public call. A player whose Objective Tracker
+-- Click setting picks Blizzard's click or a map gets the map.
+local function handOffQuestLog(id)
+    local api = KerzosQuestLogAPI
+    if type(api) ~= "table" or type(api.OpenQuest) ~= "function" then return false end
+    local kql = KerzosQuestLog
+    local settings = type(kql) == "table" and kql.cfg
+    local mode = type(settings) == "table" and settings.ModoTracker
+    if mode == "default" or (type(mode) == "string" and mode:find("^worldmap")) then
+        Quests._handOff = "left to its " .. mode .. " setting"
+        return false
+    end
+    local okCall, opened = pcall(api.OpenQuest, api, id)
+    if not okCall then
+        Quests._handOff = "raised " .. tostring(opened)
+        return false
+    end
+    if opened ~= true then
+        Quests._handOff = "declined"
+        return false
+    end
+    Quests._handOff = "opened"
+    -- Its public call selects the quest without redrawing the details page, so this shows and redraws that page as
+    -- its own hook does.
+    if type(kql) == "table" then
+        pcall(kql.ActivarPanel, kql, "VisorDetalle")
+        pcall(kql.Refrescar, kql)
+    end
+    return true
+end
+
 -- On WoW Forever, the details call in openQuestLog run from here left the map's details quest id
 -- tainted (measured 2026-12-05), and Blizzard's quest pins read it on super-track changes while the
--- map is closed, the likeliest cause of taint bug C. The client's call opens the map instead, its quest unopened, so
--- Blizzard's own handler sets the map. Refused in a fight, and under the Gamepad UI.
+-- map is closed, the likeliest cause of taint bug C. Kerzo's Classic Quest Log is handed the quest first, else the
+-- client's call opens the map, its quest unopened, so Blizzard's own handler sets the map. Refused in a fight, and
+-- under the Gamepad UI.
 local function openClientMap(id)
     if InCombatLockdown() then return "mapCombat" end
     local Gamepad = ns:GetModule("Gamepad")
     if Gamepad and Gamepad:LiveOn() then return "mapGamepad" end
     if C_QuestLog.SetSelectedQuest then C_QuestLog.SetSelectedQuest(id) end
+    if handOffQuestLog(id) then return end
     local map = GetQuestUiMapID and GetQuestUiMapID(id)
     if (not map or map == 0) and C_QuestLog.GetNextWaypoint then map = (C_QuestLog.GetNextWaypoint(id)) end
     if (not map or map == 0) and C_Map.GetBestMapForUnit then map = C_Map.GetBestMapForUnit("player") end
