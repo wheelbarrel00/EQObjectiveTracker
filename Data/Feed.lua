@@ -91,7 +91,8 @@ function Feed:Build()
                         g.todoOn = true
                         Todo:Count(g, e, cfg, p)
                     end
-                    -- Before the filter, so a hidden zone's quests are counted and their leaving can forget it.
+                    -- Before the filter, so every heading's quests are counted, hidden ones and those outside the picks included,
+                    -- and a heading is forgotten only once its quests leave.
                     Filter:NoteZone(e)
                     if Filter:Visible(e, cfg, p, pView) then
                         g.visibleCount = g.visibleCount + 1
@@ -110,7 +111,9 @@ function Feed:Build()
         end
     end
 
-    Filter:EndPass()
+    -- The last pick was forgotten, so this pass was filtered by picks that no longer hold. They are
+    -- cleared by then, so the second pass cannot come back here.
+    if Filter:EndPass() then return self:Build() end
     local ManualOrder = ns:GetModule("ManualOrder")
     local DistanceMod = ns:GetModule("Distance")
     local showDistance = cfg ~= nil and cfg.showQuestDistance == true

@@ -31,7 +31,7 @@ L["Reset all settings"] = true
 L["Reset every EQ Objective Tracker setting to defaults? The interface will reload."] = true
 L["Reset"] = true
 L["Cancel"] = true
-L["Restores every setting on every tab to its default and reloads the interface. This also resets the Options Window Scale, where the options window sits and After an update, which every character shares, and clears this character's collapsed sections, folded quests, hidden zones and pinned entries. Since 2.27.0 the defaults look like WoW Forever's own quest tracker. The Old Default preset on the Profiles card brings back the look from before 2.27.0."] = true
+L["Restores every setting on every tab to its default and reloads the interface. This also resets the Options Window Scale, where the options window sits and After an update, which every character shares, and clears this character's collapsed sections, folded quests, hidden and picked zones and pinned entries. Since 2.27.0 the defaults look like WoW Forever's own quest tracker. The Old Default preset on the Profiles card brings back the look from before 2.27.0."] = true
 L["Reset position and size"] = true
 L["Returns the tracker to its default position and size."] = true
 L["The interface did not reload. Type /reload to finish."] = true
@@ -283,7 +283,7 @@ L["A small cogwheel at the right end of the tracker's button bar that opens the 
 L["Show the sort button on the tracker"] = true
 L["A small button at the left end of the tracker's button bar that opens a list of the sort orders, so you can switch between them in two clicks. It changes the same Sort Order as the On-Screen Tracker card. Off by default."] = true
 L["Show the filter button on the tracker"] = true
-L["A small funnel at the left end of the tracker's button bar that opens a list of the filters, so you can turn quest types, the current-zone filter and the zones in your quest log on and off in a couple of clicks. The list stays open while you check boxes, and the funnel turns gold while any filter in it is set to hide quests. It changes the same filters as the Filters card. Off by default."] = true
+L["A small funnel at the left end of the tracker's button bar that opens a list of the filters, so you can turn quest types and the current-zone filter on and off in a couple of clicks, or pick one zone from your quest log to see its quests alone, tracked or not. Shift-click more zones to see them together. The list stays open while you check boxes, and the funnel turns gold while any filter in it is set to hide quests. Apart from the zone pick, it changes the same filters as the Filters card. Off by default."] = true
 L["Show the quest log count on the tracker"] = true
 L["Shows how many quests are in your quest log and how many it can hold, such as 14/25, at the left end of the tracker's button bar. It turns red when your log is full. On retail, Warband quests and callings, which the limit leaves out, follow it, such as 14/35 +3. Off by default."] = true
 L["Show the button bar at the bottom of the tracker"] = true
@@ -862,6 +862,7 @@ L["Click to show only these quests."] = true
 L["%s (reversed)"] = true
 L["Sort Order: %s"] = true
 L["Click the current order again to reverse it."] = true
+L["All zones"] = true
 L["Select all"] = true
 L["Deselect all"] = true
 L["Zones"] = true
@@ -873,6 +874,7 @@ L["Use /eqot unlock to move it."] = true
 L["Drag to move. Open the options to resize."] = true
 L["Drag to move, corner grip to resize."] = true
 L["/eqot for options"] = true
+L["Click a zone to see its quests alone, and Shift-click to add more zones or take one off."] = true
 L["a visibility rule is keeping the tracker hidden - see /eqot, General."] = true
 
 -- UI/WhatsNew.lua

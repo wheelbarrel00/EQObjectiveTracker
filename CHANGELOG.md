@@ -5,6 +5,12 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.37.0] - 2026-12-15
+
+### New Features
+
+- See one zone at a time, or a few together, from the filter button on the tracker. Its list now holds All zones and then every zone in your quest log, and clicking a zone shows only that zone's quests, whether you track them or not and wherever you are, so one click shows everything you have for a dungeon or a zone. Shift-click more zones to see them together, and Shift-click a picked zone to take it off again. The quest type boxes and the instance and finished pairs still apply, a pinned quest still shows, world quests and bonus objectives keep following their own boxes, and To-Do Mode's counts follow the picks. Each character keeps its picks until you click All zones or Reset filters to defaults, a zone drops out of them once its last quest leaves your log, and the funnel turns gold while a zone is picked. Hiding zones moves to the Hide zones button on the Tracker tab's Filters card, which works as before. Requested by Vrgasek.
+
 ## [2.36.1] - 2026-12-14
 
 ### Bug Fixes

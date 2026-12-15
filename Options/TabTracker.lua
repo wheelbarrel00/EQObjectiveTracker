@@ -110,7 +110,8 @@ function Options:ResetFilters()
     end
     f.onlyCurrentZone = false
     f.campaignAnyZone = false
-    ns:GetModule("Filter"):ShowAllZones()
+    Filter:ShowAllZones()
+    Filter:PickZone(nil)
 end
 
 -- Each To-Do count's box and color, in the order the header draws them.
@@ -890,7 +891,7 @@ Options:RegisterTab({
                 DB().showFilterButton = v
                 ns:GetModule("Tracker"):ApplyHeaderIcons()
             end,
-            L["A small funnel at the left end of the tracker's button bar that opens a list of the filters, so you can turn quest types, the current-zone filter and the zones in your quest log on and off in a couple of clicks. The list stays open while you check boxes, and the funnel turns gold while any filter in it is set to hide quests. It changes the same filters as the Filters card. Off by default."]))
+            L["A small funnel at the left end of the tracker's button bar that opens a list of the filters, so you can turn quest types and the current-zone filter on and off in a couple of clicks, or pick one zone from your quest log to see its quests alone, tracked or not. Shift-click more zones to see them together. The list stays open while you check boxes, and the funnel turns gold while any filter in it is set to hide quests. Apart from the zone pick, it changes the same filters as the Filters card. Off by default."]))
 
         headers:Add(self:CreateCheckbox(content, L["Show the quest log count on the tracker"],
             function() return DB().showLogCount == true end,

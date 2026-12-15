@@ -57,7 +57,7 @@ end
 -- Feed reports "filtered N" and could never say why, which has cost a misdiagnosis: a stale
 -- isTracked and an active zone filter look identical from that number. One integer bump per
 -- rejected entry, so it stays on in release.
-Filter.rejects = { popup = 0, watched = 0, category = 0, place = 0, progress = 0, zone = 0, hiddenZone = 0 }
+Filter.rejects = { popup = 0, watched = 0, category = 0, place = 0, progress = 0, zone = 0, hiddenZone = 0, picked = 0 }
 -- The rows the zone rule would have hidden and the campaign exemption kept, so a "why is
 -- this quest showing" report is answered from the same line as the rejects.
 Filter.campaignKept = 0
@@ -69,11 +69,16 @@ Filter.todoHidden = 0
 local zoneCount, zoneNames, zoneOf, noted = {}, {}, {}, {}
 -- Quests that left the log since the last pass, with the heading each sat under. Never saved.
 local gone = {}
+-- Passes in a row each pick has had no quest under it, once the game's quest data is ready.
+local pickMisses = {}
+local PICK_STRIKES = 3
+-- QuestCache answers ready before the world loads, while the log may still be streaming in.
+local worldEntered = false
 local listNames, listCounts, stale = {}, {}, {}
 
 function Filter:BeginPass()
     local r = self.rejects
-    r.popup, r.watched, r.category, r.place, r.progress, r.zone, r.hiddenZone = 0, 0, 0, 0, 0, 0, 0
+    r.popup, r.watched, r.category, r.place, r.progress, r.zone, r.hiddenZone, r.picked = 0, 0, 0, 0, 0, 0, 0, 0
     wipe(zoneCount)
     wipe(zoneNames)
     wipe(zoneOf)
@@ -119,6 +124,61 @@ function Filter:ShowAllZones()
     if set then wipe(set) end
 end
 
+-- The headings the funnel shows alone, kept per character as a set. None picked shows them all.
+local function pickSet(create)
+    local DB   = ns:GetModule("DB")
+    local char = DB and DB:Char()
+    if not char then return nil end
+    if create and type(char.pickedZones) ~= "table" then char.pickedZones = {} end
+    return type(char.pickedZones) == "table" and char.pickedZones or nil
+end
+
+local function pickName(name)
+    return type(name) == "string" and name ~= ""
+end
+
+function Filter:IsPicked(name)
+    local set = pickSet(false)
+    return set ~= nil and pickName(name) and set[name] == true
+end
+
+function Filter:PickCount()
+    local n, set = 0, pickSet(false)
+    if not set then return 0 end
+    for name, v in pairs(set) do
+        if v == true and pickName(name) then n = n + 1 end
+    end
+    return n
+end
+
+-- A plain click: that heading alone. Nil clears every pick.
+function Filter:PickZone(name)
+    local DB   = ns:GetModule("DB")
+    local char = DB and DB:Char()
+    if not char then return end
+    wipe(pickMisses)
+    if pickName(name) then char.pickedZones = { [name] = true } else char.pickedZones = nil end
+end
+
+-- A Shift-click: the heading joins the picks or leaves them, and the last one leaving shows them all.
+function Filter:TogglePick(name)
+    if not pickName(name) then return end
+    local set = pickSet(true)
+    if not set then return end
+    pickMisses[name] = nil
+    if set[name] == true then set[name] = nil else set[name] = true end
+    if self:PickCount() == 0 then self:PickZone(nil) end
+end
+
+-- As for hidden zones, only an entry under a heading from a provider with category filters is
+-- narrowed, so world quests and bonus objectives, which sit under no heading, are left to their own box.
+function Filter:PickFor(entry, provider)
+    if not (provider and provider.filterCategories) then return false, false end
+    local z = entry.zone
+    if not pickName(z) or self:PickCount() == 0 then return false, false end
+    return true, self:IsPicked(z)
+end
+
 function Filter:NoteZone(entry)
     local z = entry.zone
     if type(z) ~= "string" or z == "" then return end
@@ -140,7 +200,8 @@ local function byName(a, b)
     return a < b
 end
 
--- The last pass's headings by name, then any hidden one with no quest left, so it can always be ticked back.
+-- The last pass's headings by name, then any hidden or picked one with no quest left, so it can always be
+-- ticked back or taken off.
 function Filter:ZoneList()
     wipe(listNames)
     wipe(listCounts)
@@ -150,22 +211,55 @@ function Filter:ZoneList()
     for name, v in pairs(hiddenSet(false) or {}) do
         if v == true and not zoneCount[name] then stale[#stale + 1] = name end
     end
+    for name, v in pairs(pickSet(false) or {}) do
+        if v == true and pickName(name) and not zoneCount[name] and not self:HidesZone(name) then
+            stale[#stale + 1] = name
+        end
+    end
     table.sort(stale, byName)
     for i = 1, #stale do listNames[#listNames + 1] = stale[i] end
     for i = 1, #listNames do listCounts[i] = zoneCount[listNames[i]] or 0 end
     return listNames, listCounts
 end
 
--- A quest still noted means the log has not caught up, so it waits for the next pass.
+-- A quest still noted means the log has not caught up, so it waits for the next pass. True when
+-- the last pick was forgotten, since this pass was then filtered by picks that no longer hold.
 function Filter:EndPass()
-    if next(gone) == nil then return end
     local set = hiddenSet(false)
+    local picks = pickSet(false)
+    local had = picks ~= nil and self:PickCount() > 0
     for id, zone in pairs(gone) do
         if not noted[id] then
-            if set and not zoneCount[zone] then set[zone] = nil end
+            if not zoneCount[zone] then
+                if set then set[zone] = nil end
+                if picks then picks[zone] = nil end
+            end
             gone[id] = nil
         end
     end
+    -- A quest can also leave unseen, from a hidden tracker before a reload or while offline, and a pick
+    -- left with no quest would hide every heading. A log still streaming in looks the same, so a pick goes only
+    -- once the world has loaded and its quest data is ready, and no quest has stood under it for a few passes.
+    if picks then
+        local QuestCache = ns:GetModule("QuestCache")
+        local ready = worldEntered and #zoneNames > 0 and not (QuestCache and not QuestCache:IsReady())
+        for name, v in pairs(picks) do
+            if v ~= true or not pickName(name) then
+                picks[name] = nil
+            elseif zoneCount[name] then
+                pickMisses[name] = nil
+            elseif ready then
+                local n = (pickMisses[name] or 0) + 1
+                if n >= PICK_STRIKES then n, picks[name] = nil, nil end
+                pickMisses[name] = n
+            end
+        end
+    end
+    if had and self:PickCount() == 0 then
+        self:PickZone(nil)
+        return true
+    end
+    return false
 end
 
 function Filter:OnEnable()
@@ -177,6 +271,10 @@ function Filter:OnEnable()
     local Events = ns:GetModule("Events")
     Events:On("QUEST_REMOVED", left)
     Events:On("QUEST_TURNED_IN", left)
+    Events:On("PLAYER_ENTERING_WORLD", function()
+        worldEntered = true
+        wipe(pickMisses)
+    end)
 end
 
 -- Keyed by provider then entry id so two providers can never collide on a bare numeric id.
@@ -236,14 +334,19 @@ function Filter:FiltersLine()
             cats[#cats + 1] = ("%s=%s"):format(key, tostring(self:Shows(cfg, key)))
         end
     end
+    local picked = {}
+    for name, v in pairs(pickSet(false) or {}) do
+        if v == true and pickName(name) then picked[#picked + 1] = name end
+    end
+    table.sort(picked, byName)
 
-    return ("filters: onlyWatched=%s onlyCurrentZone=%s campaignAnyZone=%s | %s\n      rejected this pass: watched %d, category %d, zone %d, popup %d | campaign kept from other zones %d | zone hidden %d (hiddenZones=%d) | place %d, progress %d")
+    return ("filters: onlyWatched=%s onlyCurrentZone=%s campaignAnyZone=%s | %s\n      rejected this pass: watched %d, category %d, zone %d, popup %d | campaign kept from other zones %d | zone hidden %d (hiddenZones=%d) | place %d, progress %d | outside the picked zones %d (pickedZones=%s)")
         :format(tostring(cfg and cfg.showOnlyWatched and true or false),
                 tostring(f and f.onlyCurrentZone and true or false),
                 tostring(f and f.campaignAnyZone and true or false),
                 f and table.concat(cats, " ") or "no filters table",
                 r.watched, r.category, r.zone, r.popup, self.campaignKept, r.hiddenZone, self:HiddenZoneCount(),
-                r.place, r.progress)
+                r.place, r.progress, r.picked, #picked > 0 and table.concat(picked, ", ") or "none")
 end
 
 function Filter:PassesCategory(entry, f)
@@ -328,7 +431,9 @@ function Filter:Visible(entry, cfg, provider, view)
     -- "keep this on screen", so it outranks every display setting below it.
     if self:IsPinned(entry) then return true end
 
-    if not self:PassesWatched(entry, cfg) then
+    -- A picked zone shows its quests whether tracked or not, and stands in for the current zone.
+    local pick, picked = self:PickFor(entry, provider)
+    if not picked and not self:PassesWatched(entry, cfg) then
         rejects.watched = rejects.watched + 1
         return false
     end
@@ -347,8 +452,13 @@ function Filter:Visible(entry, cfg, provider, view)
             rejects.progress = rejects.progress + 1
             return false
         end
-        -- Below the pin check, so a pinned quest in a hidden zone still shows.
-        if self:IsZoneHidden(entry) then
+        -- Below the pin check, so a pinned quest in a hidden zone or outside the picks still shows.
+        if pick then
+            if not picked then
+                rejects.picked = rejects.picked + 1
+                return false
+            end
+        elseif self:IsZoneHidden(entry) then
             rejects.hiddenZone = rejects.hiddenZone + 1
             return false
         end
@@ -357,7 +467,7 @@ function Filter:Visible(entry, cfg, provider, view)
         local zoneRule
         if TodoMode then zoneRule = TodoMode:IsHereView(view) else zoneRule = f and f.onlyCurrentZone end
         local kept
-        if zoneRule then
+        if zoneRule and not pick then
             local here
             here, kept = self:IsHere(entry, f, provider)
             if not here then

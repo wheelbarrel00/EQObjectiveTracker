@@ -2,7 +2,7 @@ local addonName, ns = ...
 
 _G.EQObjectiveTracker = ns
 ns.NAME    = addonName
-ns.VERSION = "2.36.1"
+ns.VERSION = "2.37.0"
 
 ns.modules     = {}
 ns.moduleOrder = {}

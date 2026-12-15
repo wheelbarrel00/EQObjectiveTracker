@@ -60,13 +60,20 @@ end
 function TodoMode:Count(group, entry, cfg, provider)
     local Filter = ns:GetModule("Filter")
     local f = cfg and cfg.filters
+    local pick, picked = Filter:PickFor(entry, provider)
     if not Filter:IsPinned(entry) then
-        if not Filter:PassesWatched(entry, cfg) then return end
+        if not picked and not Filter:PassesWatched(entry, cfg) then return end
         if provider.filterCategories and not Filter:PassesCategory(entry, f) then return end
         if provider.filterCategories and not Filter:PassesPlace(entry, f) then return end
-        if provider.filterCategories and Filter:IsZoneHidden(entry) then return end
+        if pick then
+            if not picked then return end
+        elseif provider.filterCategories and Filter:IsZoneHidden(entry) then
+            return
+        end
     end
-    local here     = Filter:IsHere(entry, f, provider)
+    -- A picked zone is "here" for the counts, as it is for the rows.
+    local here
+    if pick then here = picked else here = Filter:IsHere(entry, f, provider) end
     local finished = self:IsFinished(entry)
     local counts   = group.todo
     for i = 1, #self.VIEWS do

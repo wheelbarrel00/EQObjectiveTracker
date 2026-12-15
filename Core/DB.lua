@@ -509,6 +509,7 @@ function DB:ResetAll()
         c.pinned            = {}
         c.folded            = {}
         c.hiddenZones       = {}
+        c.pickedZones       = nil
         c.trackedQuests     = nil
         c.delveRun          = nil
         c.todoView          = nil

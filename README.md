@@ -362,13 +362,19 @@ retail, lifts the quests the game's own tracker lists first.
 Show the filter button on the tracker adds a funnel beside it whose list
 holds Show only quests in current zone, the quest types with Select all and Deselect all, an
 Instance quests and Quests outside instances pair, an Unfinished quests and Finished quests pair,
-the zones in your quest log and Reset filters to defaults, and stays open where it is while you
+the zones in your quest log to pick from and Reset filters to defaults, and stays open where it is while you
 change them. A quest shows while its type box and both of its pairs' boxes are ticked, so unticking
 Quests outside instances leaves only your dungeon, raid and delve quests, whatever their type. The
-Filters card has the same boxes. Untick a zone to hide its quests until you tick it again or its
-last quest leaves your log. The Hide zones button on the Filters card opens the same list of zones.
-The funnel turns gold while any of them is set to hide quests, or while the World Quests section
-box is unticked. While To-Do Mode is on, the list
+Filters card has the same boxes. Under Zones, All zones clears any pick, and clicking a zone shows
+that zone's quests alone, tracked or not and wherever you are. Shift-click more zones to see them
+together, and Shift-click a picked zone to take it off. The type boxes and both pairs still
+apply, a pinned quest still shows, world quests and bonus objectives follow their own boxes,
+To-Do Mode's counts follow the picks, and each character keeps its
+picks until you click All zones or reset the filters, a zone dropping out once its last quest leaves your log. To
+hide zones instead, the Hide zones button on the Filters card lists them with a box each. Untick a
+zone to hide its quests until you tick it again or its last quest leaves your log.
+The funnel turns gold while any of them is set to hide quests, while a zone is picked, or while the
+World Quests section box is unticked. While To-Do Mode is on, the list
 leaves out the current-zone line and the Unfinished and Finished pair, and those no longer turn the
 funnel gold, since the mode decides which quests are in your zone and which are finished.
 On retail, Show section tabs on the Section Order card splits the tracker into up
@@ -529,7 +535,7 @@ Export and Import, on the General tab's Profiles card, move a profile to another
 game version or a friend as a string you copy and paste. Import makes a new profile from the string
 (it asks before overwriting one with the same name) and reloads the interface. The string carries
 the profile's settings, the tracker's position and size included, but not each character's pins,
-folded quests or hidden zones, and not which quest trackers run.
+folded quests, hidden zones or picked zones, and not which quest trackers run.
 
 Presets, on the same card, give the tracker a finished look in one click. Pick one and press Apply.
 Forever looks like WoW Forever's own quest tracker and has been the default look since 2.27.0, Modern looks

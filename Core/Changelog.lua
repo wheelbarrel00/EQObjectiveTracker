@@ -9,6 +9,14 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.37.0", date = "2026-12-15",
+        sections = {
+            { head = "New Features", items = {
+                "See one zone at a time, or a few together, from the filter button on the tracker. Its list now holds All zones and then every zone in your quest log, and clicking a zone shows only that zone's quests, whether you track them or not and wherever you are, so one click shows everything you have for a dungeon or a zone. Shift-click more zones to see them together, and Shift-click a picked zone to take it off again. The quest type boxes and the instance and finished pairs still apply, a pinned quest still shows, world quests and bonus objectives keep following their own boxes, and To-Do Mode's counts follow the picks. Each character keeps its picks until you click All zones or Reset filters to defaults, a zone drops out of them once its last quest leaves your log, and the funnel turns gold while a zone is picked. Hiding zones moves to the Hide zones button on the Tracker tab's Filters card, which works as before. Requested by Vrgasek.",
+            } },
+        },
+    },
+    {
         version = "2.36.1", date = "2026-12-14",
         sections = {
             { head = "Bug Fixes", items = {
@@ -332,17 +340,6 @@ ns.Changelog = {
             } },
             { head = "Improvements", items = {
                 "/eqot status's visibility line now says how many parts of a hidden tracker let go of the mouse and the mouse wheel.",
-            } },
-        },
-    },
-    {
-        version = "2.15.1", date = "2026-11-13",
-        sections = {
-            { head = "Bug Fixes", items = {
-                "The Quest Sound could play a minute or more after a quest became ready to turn in. This is the late Quest Sound on WoW Forever that 1.26.0's /eqot status lines were added to track down, though every version of the game could be affected. The tracker waits a fifth of a second before checking the quest log, and now and then a rounding error made that wait read a hair short of done when it ended, so the check waited for a later quest log update, which could be minutes away. The tracker now waits out that last moment instead, so the sound plays when the quest is ready. A change to the event and scenario widgets in the tracker could wait the same way, until something else redrew the tracker.",
-            } },
-            { head = "Improvements", items = {
-                "/eqot status's debounce line now ends with a waited out count: the waits that came up a moment short and were finished rather than dropped, so the fix above can be seen working.",
             } },
         },
     },

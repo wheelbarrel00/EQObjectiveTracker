@@ -275,7 +275,7 @@ function Tracker:FilterActive()
     local TodoMode = ns:GetModule("TodoMode")
     if f.onlyCurrentZone == true and not (TodoMode and TodoMode:IsOn(cfg)) then return true end
     local Filter, Registry = ns:GetModule("Filter"), ns:GetModule("Registry")
-    if Filter and Filter:HiddenZoneCount() > 0 then return true end
+    if Filter and (Filter:HiddenZoneCount() > 0 or Filter:PickCount() > 0) then return true end
     if not (Filter and Registry) then return false end
     for _, c in ipairs(Filter.CATEGORIES) do
         if not Filter:Shows(cfg, c.key) and ((not c.tag) or Registry:HasTag(c.tag)) then return true end
@@ -302,7 +302,23 @@ function Tracker:PaintFilterButton()
     if active then b.icon:SetVertexColor(GOLD_R, GOLD_G, GOLD_B) else b.icon:SetVertexColor(1, 1, 1) end
 end
 
--- The zones in the quest log, each ticked while it shows. Shared by the funnel and the Filters card's button.
+-- The funnel's zones: a click shows that zone alone, a Shift-click adds it to the picks or takes it off.
+local function pickItems(items, pick)
+    local Filter = ns:GetModule("Filter")
+    local names, counts = Filter:ZoneList()
+    if #names == 0 then return 0 end
+    items[#items + 1] = { kind = "check", text = L["All zones"], checked = Filter:PickCount() == 0,
+                          onClick = function() pick(nil) end }
+    for i = 1, #names do
+        local name = names[i]
+        items[#items + 1] = { kind = "check", text = ("%s (%d)"):format(name, counts[i]),
+                              checked = Filter:IsPicked(name),
+                              onClick = function() pick(name) end }
+    end
+    return #names
+end
+
+-- The zones in the quest log, each ticked while not hidden. The Filters card's Hide zones button.
 local function zoneItems(items, changed)
     local Filter = ns:GetModule("Filter")
     local names, counts = Filter:ZoneList()
@@ -315,7 +331,7 @@ local function zoneItems(items, changed)
     return #names
 end
 
--- Built whole on every open and again by Select all and Deselect all, which repaint the open menu.
+-- Built whole on every open and again after Select all, Deselect all or a zone pick, which repaint the open menu.
 local function filterMenuItems(owner)
     local Options = ns:GetModule("Options")
     local cfg = ns:GetModule("DB"):Tracker()
@@ -349,12 +365,15 @@ local function filterMenuItems(owner)
             items[#items + 1] = check(c)
         end
     end
+    local function reshow()
+        local again = filterMenuItems(owner)
+        if Options.ui.RefreshMenu then Options.ui:RefreshMenu(again) else Options.ui:ShowMenu(again, owner) end
+    end
     -- A category the client never offers is left unwritten, as its box was never shown.
     local function setAll(on)
         for _, key in ipairs(offered) do Filter:SetShows(cfg, key, on) end
         changed()
-        local again = filterMenuItems(owner)
-        if Options.ui.RefreshMenu then Options.ui:RefreshMenu(again) else Options.ui:ShowMenu(again, owner) end
+        reshow()
     end
     items[#items + 1] = { text = L["Select all"], onClick = function() setAll(true) end }
     items[#items + 1] = { text = L["Deselect all"], onClick = function() setAll(false) end }
@@ -369,7 +388,12 @@ local function filterMenuItems(owner)
     end
     local zoneBlock = #items
     items[#items + 1] = { kind = "title", text = L["Zones"] }
-    if zoneItems(items, changed) > 0 then
+    local function pick(name)
+        if name and IsShiftKeyDown() then Filter:TogglePick(name) else Filter:PickZone(name) end
+        changed()
+        reshow()
+    end
+    if pickItems(items, pick) > 0 then
         items[#items + 1] = { kind = "divider" }
     else
         items[zoneBlock + 1] = nil
@@ -1408,8 +1432,10 @@ function Tracker:BuildFrame()
         end)
 
     -- Kept out of the cogwheel's run like the sort button, and placed after it by the header pass.
+    -- Menu rows take no tooltip, so the Shift-click hint for the zones rides on the funnel's own.
     local filter = makeHeaderIcon(f, "Interface\\AddOns\\EQObjectiveTracker\\Media\\Textures\\filter.tga",
-        L["Filters"], function(b) Tracker:OpenFilterMenu(b) end, "ANCHOR_BOTTOMRIGHT")
+        function() return L["Filters"], L["Click a zone to see its quests alone, and Shift-click to add more zones or take one off."] end,
+        function(b) Tracker:OpenFilterMenu(b) end, "ANCHOR_BOTTOMRIGHT")
     f.filterButton = filter
 
     local cog = makeHeaderIcon(f, "Interface\\AddOns\\EQObjectiveTracker\\Media\\Textures\\cogwheel.tga",
