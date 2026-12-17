@@ -59,6 +59,14 @@ end
 handlers.next = function() step(1) end
 handlers.prev = function() step(-1) end
 
+handlers.pad = function()
+    if ns:UsesBlizzardTracker() then
+        ns:Print(L["Blizzard's quest tracker is in use - see /eqot, General."])
+        return
+    end
+    ns:GetModule("GamepadNav"):Open()
+end
+
 handlers.closest = function()
     local Walk = ns:GetModule("FollowWalk")
     if not Walk:CanMeasure() then
@@ -157,6 +165,7 @@ handlers.status = function()
     end
     debugLine("GamepadPrompt")
     debugLine("QuestItemKey")
+    if Gamepad and Gamepad:Supported() then debugLine("GamepadNav") end
 
     -- Early, because a refused event registration explains a whole subsystem being silent
     -- and every counter below it would otherwise read as a clean zero.
@@ -585,7 +594,7 @@ function Commands:OnEnable()
         else
             -- The subcommands are literals the dispatcher matches, so they stay outside
             -- L. Only the word introducing them is translated.
-            ns:Print(L["commands:"] .. " lock, unlock, reset, toggle, minimize, next, prev, closest, whatsnew, status, debug, "
+            ns:Print(L["commands:"] .. " lock, unlock, reset, toggle, minimize, next, prev, closest, pad, whatsnew, status, debug, "
                 .. "bonushud [test], mplus [test|late], popup [test], timer [test], importeq, modules, disable <m>, enable <m>")
         end
     end

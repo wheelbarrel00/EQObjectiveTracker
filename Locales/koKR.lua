@@ -687,6 +687,7 @@ L["Follow next quest"] = "다음 퀘스트 집중 추적"
 L["Follow previous quest"] = "이전 퀘스트 집중 추적"
 L["Follow the closest quest"] = "가장 가까운 퀘스트 집중 추적"
 L["Use the followed quest's item"] = "집중 추적 중인 퀘스트의 아이템 사용"
+L["Move the gamepad cursor into the tracker"] = "게임패드 커서를 추적기로 이동"
 L["Minimize or expand the tracker"] = "추적기 접기/펼치기"
 
 -- Core/Init.lua
@@ -779,11 +780,17 @@ L["commands:"] = "명령어:"
 -- UI/Dialog.lua
 L["OK"] = "확인"
 
+-- UI/GamepadNav.lua
+L["The Gamepad UI is off."] = "게임패드 UI가 꺼져 있습니다."
+L["You cannot move the gamepad cursor into the tracker while in combat."] = "전투 중에는 게임패드 커서를 추적기로 옮길 수 없습니다."
+L["The tracker is hidden."] = "추적기가 숨겨져 있습니다."
+L["The tracker is minimized."] = "추적기가 접혀 있습니다."
+
 -- UI/GamepadPrompt.lua
 L["The Gamepad UI was switched, so the quest tracker should switch too. Reload the interface now?"] = "게임패드 UI가 전환되었으므로 퀘스트 추적기도 전환해야 합니다. 지금 인터페이스를 다시 불러올까요?"
 L["Reload"] = "다시 불러오기"
 L["Not now"] = "나중에"
-L["You are using the Gamepad UI. The game's own quest tracker works with a controller, and this one does not yet."] = "게임패드 UI를 사용 중입니다. 게임 자체 퀘스트 추적기는 컨트롤러로 조작할 수 있지만 이 추적기는 아직 그렇지 않습니다."
+L["You are using the Gamepad UI. The game's own quest tracker works with a controller. This one can be reached with LB, RB and Up on the D-pad, but has not been tested with a controller yet."] = "게임패드 UI를 사용 중입니다. 게임 자체 퀘스트 추적기는 컨트롤러로 조작할 수 있습니다. 이 추적기는 LB, RB와 방향 패드 위를 눌러 사용할 수 있지만 아직 컨트롤러로 시험하지 않았습니다."
 L["Use the game's quest tracker while the Gamepad UI is on? The interface reloads. You can change this later on the General tab."] = "게임패드 UI가 켜져 있는 동안 게임의 퀘스트 추적기를 사용할까요? 인터페이스를 다시 불러옵니다. 나중에 일반 탭에서 바꿀 수 있습니다."
 L["No"] = "아니요"
 

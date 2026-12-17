@@ -687,6 +687,7 @@ L["Follow next quest"] = "Выбрать следующее задание"
 L["Follow previous quest"] = "Выбрать предыдущее задание"
 L["Follow the closest quest"] = "Выбрать ближайшее задание"
 L["Use the followed quest's item"] = "Использовать предмет выбранного задания"
+L["Move the gamepad cursor into the tracker"] = "Переместить курсор геймпада в трекер"
 L["Minimize or expand the tracker"] = "Свернуть или развернуть трекер"
 
 -- Core/Init.lua
@@ -779,11 +780,17 @@ L["commands:"] = "Команды:"
 -- UI/Dialog.lua
 L["OK"] = "ОК"
 
+-- UI/GamepadNav.lua
+L["The Gamepad UI is off."] = "Интерфейс геймпада выключен."
+L["You cannot move the gamepad cursor into the tracker while in combat."] = "Нельзя переместить курсор геймпада в трекер, находясь в бою."
+L["The tracker is hidden."] = "Трекер скрыт."
+L["The tracker is minimized."] = "Трекер свёрнут."
+
 -- UI/GamepadPrompt.lua
 L["The Gamepad UI was switched, so the quest tracker should switch too. Reload the interface now?"] = "Интерфейс геймпада переключён, поэтому трекер заданий тоже нужно переключить. Перезагрузить интерфейс сейчас?"
 L["Reload"] = "Перезагрузить"
 L["Not now"] = "Не сейчас"
-L["You are using the Gamepad UI. The game's own quest tracker works with a controller, and this one does not yet."] = "Вы используете интерфейс геймпада. Встроенный трекер заданий игры работает с контроллером, а этот пока нет."
+L["You are using the Gamepad UI. The game's own quest tracker works with a controller. This one can be reached with LB, RB and Up on the D-pad, but has not been tested with a controller yet."] = "Вы используете интерфейс геймпада. Встроенный трекер заданий игры работает с контроллером. До этого трекера можно добраться с помощью LB, RB и «вверх» на крестовине, но с контроллером он ещё не проверялся."
 L["Use the game's quest tracker while the Gamepad UI is on? The interface reloads. You can change this later on the General tab."] = "Использовать трекер заданий игры, пока включён интерфейс геймпада? Интерфейс будет перезагружен. Изменить это можно позже на вкладке «Основные»."
 L["No"] = "Нет"
 

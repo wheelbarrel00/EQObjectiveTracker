@@ -993,6 +993,21 @@ function onLeave(frame)
     end
 end
 
+-- The gamepad's cursor moves no mouse, so it gets the hover look and the tooltip without the icon half's
+-- hint, which reads the mouse.
+function Row:PadEnter(row)
+    if not row._entry or clickThrough() then return end
+    row._hintShown = false
+    row._hovered = true
+    paintTitle(row)
+    paintTooltip(row)
+    Row:SetLit(row)
+end
+
+function Row:PadLeave(row)
+    onLeave(row)
+end
+
 -- Fade the other quests while one is hovered. Nothing else sets a row's own alpha, and the item buttons take
 -- theirs from ItemButtons.
 local DIM_ALPHA = 0.5

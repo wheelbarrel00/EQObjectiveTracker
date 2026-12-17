@@ -45,7 +45,7 @@ local function askOnce(Dialog, gen, g)
     g.gamepadPromptAsks = (g.gamepadPromptAsks or 0) + 1
     Dialog:Show({
         title     = "EQ Objective Tracker",
-        text      = L["You are using the Gamepad UI. The game's own quest tracker works with a controller, and this one does not yet."]
+        text      = L["You are using the Gamepad UI. The game's own quest tracker works with a controller. This one can be reached with LB, RB and Up on the D-pad, but has not been tested with a controller yet."]
             .. "\n\n" .. L["Use the game's quest tracker while the Gamepad UI is on? The interface reloads. You can change this later on the General tab."],
         button1   = L["Yes"],
         button2   = L["No"],

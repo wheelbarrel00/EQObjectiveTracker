@@ -9,6 +9,14 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.38.0", date = "2026-12-17",
+        sections = {
+            { head = "New Features", items = {
+                "On WoW Forever, your controller can now move into this tracker while the Gamepad UI is on. Press LB+RB and D-pad Up, the Gamepad UI's Quest Tracker shortcut, and the cursor lands on the quest you follow, or the first quest if you follow none. Up and down on the D-pad walk your quests in the order the tracker shows them, right moves to a quest's item button and left moves back, and the list scrolls to keep the cursor in view while each quest shows its tooltip. A follows the quest, A on an item button uses the item, and B leaves the tracker. A faded tracker comes up to full while the cursor is in it, item buttons shown only on mouseover included. Quests in a collapsed section or zone are skipped, and the right-click menu and its actions, such as Open in Map, stay with the mouse, or with the game's own tracker through Use Blizzard's tracker while the Gamepad UI is on. The cursor leaves the tracker when a fight starts and cannot come in during one. /eqot pad and a new key binding, Move the gamepad cursor into the tracker, do the same as the shortcut. This was built from Blizzard's own code and has not been tested with a controller, so please tell us on CurseForge, GitHub or Discord how it works for you.",
+            } },
+        },
+    },
+    {
         version = "2.37.0", date = "2026-12-15",
         sections = {
             { head = "New Features", items = {
@@ -328,18 +336,6 @@ ns.Changelog = {
         sections = {
             { head = "New Features", items = {
                 "Elite quests and quest types can now show in the tracker on WoW Forever, Classic Era and TBC Anniversary, the way Blizzard's own tracker shows them on WoW Forever. With Show quest level prefix ticked, on the Tracker tab's Quest Row Details card, an elite quest's level reads [21+], and a new box under it, Show quest type tags, adds the quest's type after its title, such as (Elite), (Dungeon), (Raid) or (PvP), in your game's own words. On TBC Anniversary the game calls elite quests group quests, so there they read (Group). Show quest type tags is on by default, because Blizzard's own quest log shows these, so untick it on the Tracker tab if you would rather not see them. Retail's own tracker shows neither for ordinary quests, so the box is not on the Tracker tab there. Requested by jaerb.",
-            } },
-        },
-    },
-    {
-        version = "2.15.2", date = "2026-11-14",
-        sections = {
-            { head = "Bug Fixes", items = {
-                "A hidden tracker no longer blocks the mouse. Once a quest item button or a delve or scenario spell button had shown up, hiding the tracker, with /eqot toggle or any of the hide options on the General tab, only made it invisible, and its quest rows, headers, buttons and the bar you drag it by were still there catching clicks and the mouse wheel, so you could not click or target anything behind them. Every part of a hidden tracker now lets the mouse through to whatever is behind it, and takes it back when the tracker shows again. One exception, which the game sets: during a fight an addon cannot change whether the quest item and spell buttons take the mouse, so a tracker hidden mid-fight lets go of them, and of the quest list's mouse wheel, when the fight ends, and one shown mid-fight gets them back then. Reported by ccff00cf0.",
-                "Hiding or showing the tracker in the middle of a fight, once a quest item or a delve or scenario spell button had shown up, or a delve or scenario spell button coming or going in a fight, no longer causes a blocked-action error naming EQ Objective Tracker ('Button:EnableMouse()' in BugSack).",
-            } },
-            { head = "Improvements", items = {
-                "/eqot status's visibility line now says how many parts of a hidden tracker let go of the mouse and the mouse wheel.",
             } },
         },
     },

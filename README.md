@@ -157,9 +157,22 @@ back.
 
 ### Playing with a controller on WoW Forever
 
-WoW Forever's Gamepad UI works with the game's own quest tracker, and not yet with this one: its
-Quest Tracker shortcut (LB+RB and D-pad Up) and its D-pad navigation only know the game's tracker.
-So tick **Use Blizzard's tracker while the Gamepad UI is on** on the General tab, or answer Yes
+While WoW Forever's Gamepad UI is on, press LB+RB and D-pad Up, its Quest Tracker shortcut, to move
+the controller's cursor into this tracker. The cursor lands on the quest you follow, or the first
+quest if you follow none. Up and down on the D-pad walk your quests in the order the tracker shows
+them, right moves to a quest's item button and left moves back, and the list scrolls to keep the
+cursor in view while each quest shows its tooltip. A follows the quest, A on an item button uses the
+item, and B leaves the tracker. A faded tracker comes up to full while the cursor is in it, item
+buttons shown only on mouseover included. Quests in a collapsed section or zone are skipped, and the
+right-click menu and its actions, such as Open in Map, stay with the mouse. The cursor leaves the
+tracker when a fight starts, and the shortcut does nothing during a fight or while the tracker is
+hidden or minimized. `/eqot pad` and the Move the gamepad cursor into the tracker key binding do the
+same as the shortcut, and say in chat why when they cannot, unless `/eqot disable GamepadNav` has
+turned this off.
+
+The game's own quest tracker does more with a controller, such as untracking a quest or opening its
+details from the pad. For that, tick **Use Blizzard's tracker while the Gamepad UI is on** on the
+General tab, or answer Yes
 when the tracker asks the first time it sees the Gamepad UI on. While the Gamepad UI is on you get
 the game's tracker, with Everything Quests' arrow still following the quest you follow, and the
 rest of the time this one. If the question is closed some other way it asks again at your next
@@ -174,6 +187,7 @@ the Gamepad UI's action bars instead, placed with Blizzard's own action bar edit
   during a fight and it keeps the old item until the fight ends.
 - `/eqot next` and `/eqot prev` follow the next or previous quest, in the order this tracker shows
   them, or through your tracked quests while the game's tracker is in use or this one is hidden.
+- `/eqot pad` moves the cursor into this tracker, as LB+RB and D-pad Up do.
 
 This was built from Blizzard's own code and has not been tested with a controller yet, so please
 tell us on CurseForge, GitHub or Discord if anything goes wrong. One known case: with EllesmereUI's
@@ -181,9 +195,11 @@ Custom Quest Tracker or Questie's tracker installed, this addon stops hiding the
 tracker is in use, so theirs can come back, and if one of them hides the game's tracker the
 shortcut still reaches nothing.
 
-The same macros, and six key bindings in Key Bindings under the EQ Objective Tracker heading (Follow
-next quest, Follow previous quest, Follow the closest quest, Use the followed quest's item, Show or
-hide the tracker, Minimize or expand the tracker), work on every game version from the keyboard.
+The same macros, and seven key bindings in Key Bindings under the EQ Objective Tracker heading
+(Follow next quest, Follow previous quest, Follow the closest quest, Use the followed quest's item,
+Move the gamepad cursor into the tracker, Show or hide the tracker, Minimize or expand the tracker),
+work on every game version from the keyboard, except `/eqot pad` and its key binding, which need the
+Gamepad UI.
 Follow the closest quest, also
 `/eqot closest`, follows the nearest quest the tracker shows, or of your tracked quests while the
 game's tracker is in use or this one is hidden, and leaves the one you follow alone when none can
@@ -293,6 +309,7 @@ the fight ends, since the game holds its size until then. All three are off by d
 | `/eqot minimize` | Minimize the tracker to its button bar, or expand it again |
 | `/eqot next` / `prev` | Follow the next or previous quest the tracker shows |
 | `/eqot closest` | Follow the nearest quest the tracker shows |
+| `/eqot pad` | Move the Gamepad UI's cursor into the tracker, on WoW Forever |
 | `/eqot whatsnew` | Open the What's New window |
 | `/eqot status` | Print what each provider emitted and what reached the screen |
 | `/eqot bonushud` | Print what the bonus objectives HUD can see, or `test` to place it |

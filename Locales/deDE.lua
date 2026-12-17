@@ -674,6 +674,7 @@ L["Follow next quest"] = "Nächste Quest fokussieren"
 L["Follow previous quest"] = "Vorherige Quest fokussieren"
 L["Follow the closest quest"] = "Nächstgelegene Quest fokussieren"
 L["Use the followed quest's item"] = "Gegenstand der fokussierten Quest benutzen"
+L["Move the gamepad cursor into the tracker"] = "Gamepad-Cursor in den Tracker bewegen"
 L["Minimize or expand the tracker"] = "Tracker ein- oder ausklappen"
 
 -- Core/Init.lua
@@ -766,11 +767,17 @@ L["commands:"] = "Befehle:"
 -- UI/Dialog.lua
 L["OK"] = "OK"
 
+-- UI/GamepadNav.lua
+L["The Gamepad UI is off."] = "Die Gamepad-Oberfläche ist aus."
+L["You cannot move the gamepad cursor into the tracker while in combat."] = "Im Kampf kannst du den Gamepad-Cursor nicht in den Tracker bewegen."
+L["The tracker is hidden."] = "Der Tracker ist ausgeblendet."
+L["The tracker is minimized."] = "Der Tracker ist eingeklappt."
+
 -- UI/GamepadPrompt.lua
 L["The Gamepad UI was switched, so the quest tracker should switch too. Reload the interface now?"] = "Die Gamepad-Oberfläche wurde umgeschaltet, daher sollte auch der Questtracker wechseln. Benutzeroberfläche jetzt neu laden?"
 L["Reload"] = "Neu laden"
 L["Not now"] = "Nicht jetzt"
-L["You are using the Gamepad UI. The game's own quest tracker works with a controller, and this one does not yet."] = "Du verwendest die Gamepad-Oberfläche. Der spieleigene Questtracker funktioniert mit einem Controller, dieser hier noch nicht."
+L["You are using the Gamepad UI. The game's own quest tracker works with a controller. This one can be reached with LB, RB and Up on the D-pad, but has not been tested with a controller yet."] = "Du verwendest die Gamepad-Oberfläche. Der spieleigene Questtracker funktioniert mit einem Controller. Dieser hier ist mit LB, RB und Steuerkreuz oben erreichbar, wurde aber noch nicht mit einem Controller getestet."
 L["Use the game's quest tracker while the Gamepad UI is on? The interface reloads. You can change this later on the General tab."] = "Den Questtracker des Spiels verwenden, solange die Gamepad-Oberfläche aktiv ist? Die Benutzeroberfläche wird neu geladen. Du kannst das später auf dem Reiter „Allgemein“ ändern."
 L["No"] = "Nein"
 

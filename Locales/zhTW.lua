@@ -689,6 +689,7 @@ L["Follow next quest"] = "超級追蹤下一個任務"
 L["Follow previous quest"] = "超級追蹤上一個任務"
 L["Follow the closest quest"] = "超級追蹤最近的任務"
 L["Use the followed quest's item"] = "使用超級追蹤任務的物品"
+L["Move the gamepad cursor into the tracker"] = "將手把游標移入追蹤框"
 L["Minimize or expand the tracker"] = "折疊或展開追蹤框"
 
 -- Core/Init.lua
@@ -781,11 +782,17 @@ L["commands:"] = "命令："
 -- UI/Dialog.lua
 L["OK"] = "確定"
 
+-- UI/GamepadNav.lua
+L["The Gamepad UI is off."] = "手把界面未啟用。"
+L["You cannot move the gamepad cursor into the tracker while in combat."] = "戰鬥中無法將手把游標移入追蹤框。"
+L["The tracker is hidden."] = "追蹤框已隱藏。"
+L["The tracker is minimized."] = "追蹤框已折疊。"
+
 -- UI/GamepadPrompt.lua
 L["The Gamepad UI was switched, so the quest tracker should switch too. Reload the interface now?"] = "手把界面已切換，任務追蹤器也應隨之切換。現在重載界面嗎？"
 L["Reload"] = "重載"
 L["Not now"] = "暫不"
-L["You are using the Gamepad UI. The game's own quest tracker works with a controller, and this one does not yet."] = "你正在使用手把界面。遊戲內建的任務追蹤器支援手把，而本追蹤器暫不支援。"
+L["You are using the Gamepad UI. The game's own quest tracker works with a controller. This one can be reached with LB, RB and Up on the D-pad, but has not been tested with a controller yet."] = "你正在使用手把界面。遊戲內建的任務追蹤器支援手把。本追蹤器可以用 LB、RB 和十字鍵上進入，但尚未用手把測試過。"
 L["Use the game's quest tracker while the Gamepad UI is on? The interface reloads. You can change this later on the General tab."] = "啟用手把界面時使用遊戲的任務追蹤器嗎？界面將會重載。之後可在【通用】標籤頁中更改。"
 L["No"] = "否"
 

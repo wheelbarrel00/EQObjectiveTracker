@@ -981,6 +981,36 @@ function Tracker:ScrollZoneIntoView(zoneKey)
     scrollIntoView(f, f and f._zoneTop and f._zoneTop[zoneKey])
 end
 
+-- The gamepad's cursor can land on a row outside the view, so the list follows it, the row's whole height
+-- in view where it fits.
+function Tracker:ScrollRowIntoView(row)
+    local f = self.frame
+    if not (f and row) then return end
+    local parent = row:GetParent()
+    local sf
+    if parent == f.content then
+        if secureLocked() then return end
+        sf = f.scroll
+    elseif parent == f.eventsContent then
+        sf = f.eventsScroll
+    end
+    if not sf then return end
+    local top, rowTop = parent:GetTop(), row:GetTop()
+    if not (top and rowTop) then return end
+    local y = top - rowTop
+    local rowH = row:GetHeight() or 0
+    local viewH = sf:GetHeight() or 0
+    local cur = sf:GetVerticalScroll() or 0
+    local want = cur
+    if y < cur then
+        want = y
+    elseif y + rowH > cur + viewH then
+        want = math.min(y, y + rowH - viewH)
+    end
+    want = math.max(0, math.min(want, scrollRange(sf)))
+    if want ~= cur then sf:SetVerticalScroll(want) end
+end
+
 -- True whenever the tracker is alpha-hidden but still on screen. Every mouse handler in the
 -- tracker checks this, so a part that still has its mouse acts on nothing. It does not stop the
 -- part taking the click from the world behind it: Visibility's release does that. The secure
@@ -2043,28 +2073,34 @@ function Tracker:DragRows()
     return _dragRows
 end
 
--- The drawn quests in screen order, for /eqot next and /eqot prev, copied as drawn since entries are
--- pooled. Reset by Render beside _dragCount. Render skips a hidden window, so the lists go stale there
--- and FollowOrder hands back nil.
-local followMain = { ids = {}, provs = {}, n = 0 }
-local followWQ   = { ids = {}, provs = {}, n = 0 }
-local function noteFollow(list, entry)
+-- The drawn quests in screen order, for /eqot next and /eqot prev and the gamepad's walk, copied as
+-- drawn since entries are pooled. Reset by Render beside _dragCount. Render skips a hidden window, so
+-- the lists go stale there and FollowOrder hands back nil.
+local followMain = { ids = {}, provs = {}, rows = {}, n = 0 }
+local followWQ   = { ids = {}, provs = {}, rows = {}, n = 0 }
+local function noteFollow(list, entry, row)
     local p = ns:GetModule("Registry"):Get(entry.providerID)
     if not (p and p.idSpace == "quest") then return end
     list.n = list.n + 1
-    list.ids[list.n], list.provs[list.n] = entry.id, entry.providerID
+    list.ids[list.n], list.provs[list.n], list.rows[list.n] = entry.id, entry.providerID, row
 end
 
-function Tracker:FollowOrder(ids, provs)
+function Tracker:FollowOrder(ids, provs, rows)
     local f = self.frame
     if not f or f._eqotHidden or f._eqotPendingRender or not f:IsShown() then return nil end
     local cfg = ns:GetModule("DB"):Tracker()
     local first, second = followMain, followWQ
     if cfg and cfg.worldQuestsPosition == "top" then first, second = followWQ, followMain end
     local n = 0
-    for i = 1, first.n do n = n + 1; ids[n], provs[n] = first.ids[i], first.provs[i] end
-    for i = 1, second.n do n = n + 1; ids[n], provs[n] = second.ids[i], second.provs[i] end
+    for _, list in ipairs({ first, second }) do
+        for i = 1, list.n do
+            n = n + 1
+            ids[n], provs[n] = list.ids[i], list.provs[i]
+            if rows then rows[n] = list.rows[i] end
+        end
+    end
     for i = n + 1, #ids do ids[i], provs[i] = nil, nil end
+    if rows then for i = n + 1, #rows do rows[i] = nil end end
     return n
 end
 
@@ -2154,7 +2190,7 @@ function Tracker:_RenderPinnedWorldQuests(group, cap, width, cfg)
         row:SetPoint("TOPLEFT", econtent, "TOPLEFT", 0, -y)
         y = y + Row:Render(row, entry, width, cfg) + gap
         noteFocus(entry, row)
-        noteFollow(followWQ, entry)
+        noteFollow(followWQ, entry, row)
     end
     econtent:SetHeight(math.max(1, y))
 
@@ -2758,7 +2794,7 @@ function Tracker:Render()
                             if entry.hasItem then ItemButtons:Want(entry.id, row) end
                             y = y + Row:Render(row, entry, width - left, cfg) + gap
                             noteFocus(entry, row)
-                            noteFollow(followMain, entry)
+                            noteFollow(followMain, entry, row)
                             -- After Render, which is what stamps row._entry - DragDrop reads it
                             -- back off the row to scope a drag to its own section and zone.
                             if entry.providerID == dragProvider then
@@ -2881,6 +2917,8 @@ function Tracker:Render()
         Visibility:SetQuestRows(questRows)
         Visibility:ReleaseInput()
     end
+    local GamepadNav = ns:GetModule("GamepadNav")
+    if GamepadNav then GamepadNav:Refresh() end
     self:PaintLogCount()
     ns:GetModule("API"):NotifyLayout()
 end

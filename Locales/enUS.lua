@@ -686,6 +686,7 @@ L["Follow next quest"] = true
 L["Follow previous quest"] = true
 L["Follow the closest quest"] = true
 L["Use the followed quest's item"] = true
+L["Move the gamepad cursor into the tracker"] = true
 L["Minimize or expand the tracker"] = true
 
 -- Core/Init.lua
@@ -778,11 +779,17 @@ L["commands:"] = true
 -- UI/Dialog.lua
 L["OK"] = true
 
+-- UI/GamepadNav.lua
+L["The Gamepad UI is off."] = true
+L["You cannot move the gamepad cursor into the tracker while in combat."] = true
+L["The tracker is hidden."] = true
+L["The tracker is minimized."] = true
+
 -- UI/GamepadPrompt.lua
 L["The Gamepad UI was switched, so the quest tracker should switch too. Reload the interface now?"] = true
 L["Reload"] = true
 L["Not now"] = true
-L["You are using the Gamepad UI. The game's own quest tracker works with a controller, and this one does not yet."] = true
+L["You are using the Gamepad UI. The game's own quest tracker works with a controller. This one can be reached with LB, RB and Up on the D-pad, but has not been tested with a controller yet."] = true
 L["Use the game's quest tracker while the Gamepad UI is on? The interface reloads. You can change this later on the General tab."] = true
 L["No"] = true
 

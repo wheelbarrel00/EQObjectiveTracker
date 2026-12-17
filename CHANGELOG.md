@@ -5,6 +5,12 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.38.0] - 2026-12-17
+
+### New Features
+
+- On WoW Forever, your controller can now move into this tracker while the Gamepad UI is on. Press LB+RB and D-pad Up, the Gamepad UI's Quest Tracker shortcut, and the cursor lands on the quest you follow, or the first quest if you follow none. Up and down on the D-pad walk your quests in the order the tracker shows them, right moves to a quest's item button and left moves back, and the list scrolls to keep the cursor in view while each quest shows its tooltip. A follows the quest, A on an item button uses the item, and B leaves the tracker. A faded tracker comes up to full while the cursor is in it, item buttons shown only on mouseover included. Quests in a collapsed section or zone are skipped, and the right-click menu and its actions, such as Open in Map, stay with the mouse, or with the game's own tracker through Use Blizzard's tracker while the Gamepad UI is on. The cursor leaves the tracker when a fight starts and cannot come in during one. `/eqot pad` and a new key binding, Move the gamepad cursor into the tracker, do the same as the shortcut. This was built from Blizzard's own code and has not been tested with a controller, so please tell us on CurseForge, GitHub or Discord how it works for you.
+
 ## [2.37.0] - 2026-12-15
 
 ### New Features

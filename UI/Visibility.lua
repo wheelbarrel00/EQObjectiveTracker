@@ -41,6 +41,13 @@ local function minimized()
     return M ~= nil and M:IsMinimized()
 end
 
+-- The Gamepad UI hooks the OnHide of a frame it was handed for the session, and refuses that hook in a
+-- fight with the blocked-action message when addon code did the hiding.
+local function padHanded()
+    local G = ns:GetModule("GamepadNav")
+    return G ~= nil and G:Handed()
+end
+
 local function minimizeRule(g)
     g = g or {}
     if g.minimizeInCombat and inCombat() then return true end
@@ -117,7 +124,8 @@ local MIN_ALPHA  = 0.1
 -- bg is how far Background on Mouseover has taken the fill, 0 at rest and 1 under the mouse.
 -- wakeUntil is when a pulse's stay at full opacity ends, fightUntil the same after a fight with Full opacity in combat.
 -- items is how far Show quest item buttons only on mouseover has brought the buttons in, 1 while the box is off.
-local fade = { current = 1, over = false, leftAt = nil, poll = 0, bg = 0, wakeUntil = nil, fightUntil = nil, items = 1 }
+local fade = { current = 1, over = false, leftAt = nil, poll = 0, bg = 0, wakeUntil = nil, fightUntil = nil, items = 1,
+    pad = false }
 local focusRow, focusQuestID
 local exemptRow, exemptButton
 local driver
@@ -173,8 +181,10 @@ local function itemsOnHover()
     return t ~= nil and t.itemButtonsOnMouseover == true
 end
 
--- For the fade, for Background on Mouseover, which also works at full opacity, or for the item buttons.
+-- For the fade, for Background on Mouseover, which also works at full opacity, or for the item buttons, and
+-- while the gamepad's cursor is in the tracker.
 local function wantsHover()
+    if fade.pad then return true end
     return (fadeLevel() < 1 and hoverOn()) or bgHoverLevel() ~= nil or itemsOnHover()
 end
 
@@ -203,7 +213,9 @@ local function mouseOverDrawn(f)
     return over(f.grip) and f.grip:GetAlpha() > 0
 end
 
+-- The gamepad's cursor in the list counts as the mouse over it.
 local function held()
+    if fade.pad then return true end
     return fade.over or (fade.leftAt ~= nil and GetTime() - fade.leftAt < holdTime())
 end
 
@@ -222,6 +234,7 @@ end
 local function fadeTarget()
     local level = fadeLevel()
     if level >= 1 then return 1 end
+    if fade.pad then return 1 end
     if (hoverOn() and held()) or woken() or combatFull() then
         return 1
     end
@@ -391,9 +404,9 @@ local function releaseBody(f)
     end
 end
 
--- A real Hide until a secure button has been built, and alpha from then on for the rest of the
--- session - HasSecureButtons latches, so this is not scoped to combat. The alpha-0 tracker lets go
--- of every mouse and wheel, a fight holding the protected ones to its end, and
+-- A real Hide until a secure button has been built or the tracker was handed to the Gamepad UI, and
+-- alpha from then on for the rest of the session - both latch, so this is not scoped to combat. The
+-- alpha-0 tracker lets go of every mouse and wheel, a fight holding the protected ones to its end, and
 -- Tracker:IsClickThrough gates every handler.
 local function setVisible(f, visible)
     local IB = ns:GetModule("ItemButtons")
@@ -411,7 +424,7 @@ local function setVisible(f, visible)
     -- stays shown, which is the one state combat can always undo.
     if visible then
         if not (IB and IB.Locked and IB:Locked()) then f:Show() end
-    elseif not (IB and IB.HasSecureButtons and IB:HasSecureButtons()) then
+    elseif not (IB and IB.HasSecureButtons and IB:HasSecureButtons()) and not padHanded() then
         f:Hide()
     end
     local folded = minimized()
@@ -453,6 +466,9 @@ function Visibility:Apply()
     if Tracker.ApplyMinimized then Tracker:ApplyMinimized() end
     setVisible(f, not hidden)
     ns:GetModule("API"):NotifyLayout()
+    -- A hide or a fold lets go of the gamepad.
+    local GamepadNav = ns:GetModule("GamepadNav")
+    if GamepadNav then GamepadNav:Refresh() end
 
     -- Two states need the tracker to keep rendering while it is off screen, and both belong to
     -- the empty rule. The hide itself, because the render IS what counts the quests and a
@@ -550,6 +566,18 @@ end
 -- The driver, still running for the wake, fades the tracker back.
 function Visibility:EndWake()
     fade.wakeUntil = nil
+end
+
+-- While the gamepad's cursor is in the tracker. Letting go starts the Mouseover Hold, as the mouse leaving does.
+function Visibility:SetPadHold(v)
+    v = v and true or false
+    if fade.pad == v then return end
+    fade.pad = v
+    if not v then fade.leftAt = GetTime() end
+    if not self._started then return end
+    local Tracker = ns:GetModule("Tracker")
+    local f = Tracker and Tracker.frame
+    if f and not f._eqotHidden then syncDriver(true) end
 end
 
 -- The tracker's skin pass reads this on every render, so a render under the mouse keeps the fill.

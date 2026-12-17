@@ -687,6 +687,7 @@ L["Follow next quest"] = "Super-suivre la quête suivante"
 L["Follow previous quest"] = "Super-suivre la quête précédente"
 L["Follow the closest quest"] = "Super-suivre la quête la plus proche"
 L["Use the followed quest's item"] = "Utiliser l'objet de la quête suivie"
+L["Move the gamepad cursor into the tracker"] = "Placer le curseur de la manette dans le module de suivi"
 L["Minimize or expand the tracker"] = "Replier ou déplier le module de suivi"
 
 -- Core/Init.lua
@@ -779,11 +780,17 @@ L["commands:"] = "Commandes :"
 -- UI/Dialog.lua
 L["OK"] = "OK"
 
+-- UI/GamepadNav.lua
+L["The Gamepad UI is off."] = "L'interface manette est désactivée."
+L["You cannot move the gamepad cursor into the tracker while in combat."] = "Vous ne pouvez pas placer le curseur de la manette dans le module de suivi en combat."
+L["The tracker is hidden."] = "Le module de suivi est caché."
+L["The tracker is minimized."] = "Le module de suivi est replié."
+
 -- UI/GamepadPrompt.lua
 L["The Gamepad UI was switched, so the quest tracker should switch too. Reload the interface now?"] = "L'interface manette a été changée, le module de suivi des quêtes doit donc changer aussi. Recharger l'interface maintenant?"
 L["Reload"] = "Recharger"
 L["Not now"] = "Pas maintenant"
-L["You are using the Gamepad UI. The game's own quest tracker works with a controller, and this one does not yet."] = "Vous utilisez l'interface manette. Le module de suivi des quêtes du jeu fonctionne avec une manette, celui-ci pas encore."
+L["You are using the Gamepad UI. The game's own quest tracker works with a controller. This one can be reached with LB, RB and Up on the D-pad, but has not been tested with a controller yet."] = "Vous utilisez l'interface manette. Le module de suivi des quêtes du jeu fonctionne avec une manette. Celui-ci est accessible avec LB, RB et Haut sur la croix directionnelle, mais n'a pas encore été testé avec une manette."
 L["Use the game's quest tracker while the Gamepad UI is on? The interface reloads. You can change this later on the General tab."] = "Utiliser le module de suivi du jeu tant que l'interface manette est active? L'interface se recharge. Vous pourrez changer cela plus tard dans l'onglet Général."
 L["No"] = "Non"
 
