@@ -118,11 +118,17 @@ function Feed:Build()
     local DistanceMod = ns:GetModule("Distance")
     local showDistance = cfg ~= nil and cfg.showQuestDistance == true
     if DistanceMod then DistanceMod:Sync(cfg and cfg.sortMode, spaces.quest, showDistance) end
+    local Voice = ns:GetModule("Voice")
+    local voiceOn = Voice ~= nil and Voice:Shown()
+    local nVoiced = 0
     -- Assigned on every pass, since entries are pooled.
     for i = 1, nQuestShown do
         local e = questShown[i]
         e.distance = (showDistance and DistanceMod and DistanceMod:Yards(e.id)) or nil
+        e.voiced = (voiceOn and Voice:Has(e.id)) or nil
+        if e.voiced then nVoiced = nVoiced + 1 end
     end
+    if Voice then Voice:NoteRows(nVoiced) end
     sortRules.finishedLast = cfg ~= nil and cfg.sortFinishedLast == true
     sortRules.markedFirst  = cfg ~= nil and cfg.sortMarkedFirst == true
     local cmp = Sort:For(cfg and cfg.sortMode, ManualOrder and ManualOrder:Get(), cfg and cfg.sortReverse, sortRules)
@@ -136,4 +142,16 @@ end
 
 function Feed:Group(id)
     return self.byGroup[id]
+end
+
+-- The last pass's entry for a provider's id, or nil when that pass did not show it.
+function Feed:Find(providerID, id)
+    for _, g in pairs(self.byGroup) do
+        local entries = g.entries
+        for i = 1, #entries do
+            local e = entries[i]
+            if e.id == id and e.providerID == providerID then return e end
+        end
+    end
+    return nil
 end

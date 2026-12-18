@@ -298,6 +298,8 @@ L["How big the cogwheel, the sort and filter buttons and any buttons other addon
 L["Clicking and Focus"] = "Clics et super-suivi"
 L["Split quest click"] = "Séparer les clics sur les quêtes"
 L["Click the icon to focus, click the title to open the quest log. Click the title again to close it. A finished quest that can be handed in from the tracker is handed in from its title."] = "Icône pour suivre, nom pour le journal de quête. Un nouveau clic sur le nom le referme. Une quête terminée qui peut être rendue depuis le module de suivi se rend en cliquant sur son nom."
+L["Open quest details in the tracker's window"] = "Ouvrir les détails de la quête dans la fenêtre du module de suivi"
+L["On WoW Forever, a quest title with Split quest click on, Open in Map & Quest Log and Pop Out Quest Details open the quest's details in a window beside the tracker. Untick it to have them open the map on the quest's zone, and Pop Out the game's own window, as before."] = "Dans WoW Forever, le titre d'une quête avec « Séparer les clics sur les quêtes » activé, « Ouvrir dans la carte et le journal de quête » et « Détacher les détails de la quête » ouvrent les détails de la quête dans une fenêtre à côté du module de suivi. Décochez cette case pour qu'ils ouvrent la carte sur la zone de la quête, et « Détacher les détails de la quête » la fenêtre du jeu, comme avant."
 L["Click a focused quest to unfocus it"] = "Arrêter le super-suivi en cliquant sur la quête suivie"
 L["Click the focused quest again to unfocus it. With Split quest click on, click its icon."] = "Cliquez de nouveau sur la quête suivie pour arrêter son super-suivi. Avec Séparer les clics sur les quêtes activé, cliquez sur son icône."
 L["Focus newly accepted quests"] = "Super-suivi des quêtes nouvellement acceptées"
@@ -801,6 +803,12 @@ L["Delve and Scenario Spells"] = "Sorts des gouffres et des scénarios"
 -- UI/Minimize.lua
 L["You cannot expand the tracker in combat while a quest item or spell button is out."] = "Vous ne pouvez pas déplier le module de suivi en combat tant qu'un bouton d'objet de quête ou de sort est affiché."
 
+-- UI/QuestDetails.lua
+L["%d XP"] = "%d XP"
+L["Choose one:"] = "Choisissez votre récompense:"
+L["Track Quest"] = "Suivre la quête"
+L["Show on Map"] = "Afficher sur la carte"
+
 -- UI/QuestieCoexist.lua
 L["Questie's own quest tracker is on screen alongside this one.\n\nHide Questie's tracker? You can change this later on the General tab. This only hides the frame, and leaves Questie's settings and tracked quests alone."] = "Le suivi de quêtes de Questie est affiché à l'écran en même temps que celui-ci.\n\nMasquer le suivi de Questie ? Vous pourrez changer cela plus tard dans l'onglet Général. Cela masque seulement le cadre et ne touche ni aux réglages de Questie ni aux quêtes qu'il suit."
 L["Hide it"] = "Le masquer"
@@ -813,8 +821,6 @@ L["+%d ilvl upgrade"] = "Amélioration de +%d ilvl"
 L["%d ilvl lower"] = "%d ilvl de moins"
 L["Same item level"] = "Même ilvl"
 L["ilvl %d"] = "ilvl %d"
-L["%d XP"] = "%d XP"
-L["Choose one:"] = "Choisissez votre récompense:"
 L["Time Left: "] = "Temps restant : "
 L["Click the icon to focus this quest, or again to clear it."] = "Cliquez sur l'icône pour super-suivre cette quête, ou de nouveau pour l'annuler."
 L["Click the title to open the quest log."] = "Cliquez sur le titre pour ouvrir le journal de quêtes."
@@ -823,6 +829,8 @@ L["This quest cannot be shared."] = "Cette quête ne peut pas être partagée."
 -- UI/Row.lua
 L["Complete"] = "Terminé"
 L["%d yd"] = "%d m"
+L["Stop the voice-over"] = "Arrêter la voix"
+L["Play this quest's voice-over"] = "Écouter la voix de cette quête"
 L["Find Group"] = "Trouver un groupe"
 L["Open the Premade Group Finder for this quest."] = "Ouvrir la recherche de groupe pour cette quête"
 
@@ -835,7 +843,6 @@ L["You cannot open the map from the tracker while in combat."] = "Vous ne pouvez
 L["While the Gamepad UI is on, open the map with your controller."] = "Quand l'interface manette est active, ouvrez la carte avec votre manette."
 L["Pin to tracker"] = "Épingler au module de suivi"
 L["Unpin from tracker"] = "Désépingler du module de suivi"
-L["Track Quest"] = "Suivre la quête"
 L["Focus"] = "Super-suivi"
 L["Unfocus"] = "Arrêter le super-suivi"
 L["Super-track (follow arrow)"] = "Super-suivi (flèche directionnelle)"

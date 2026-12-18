@@ -298,6 +298,8 @@ L["How big the cogwheel, the sort and filter buttons and any buttons other addon
 L["Clicking and Focus"] = "클릭 및 집중 추적"
 L["Split quest click"] = "퀘스트 클릭 분리"
 L["Click the icon to focus, click the title to open the quest log. Click the title again to close it. A finished quest that can be handed in from the tracker is handed in from its title."] = "아이콘 클릭은 집중 추적, 제목 클릭은 퀘스트 일지를 엽니다. 제목을 다시 클릭하면 닫힙니다. 추적기에서 완료할 수 있는 끝난 퀘스트는 제목을 클릭하면 완료됩니다."
+L["Open quest details in the tracker's window"] = "추적기 창에서 퀘스트 상세 정보 열기"
+L["On WoW Forever, a quest title with Split quest click on, Open in Map & Quest Log and Pop Out Quest Details open the quest's details in a window beside the tracker. Untick it to have them open the map on the quest's zone, and Pop Out the game's own window, as before."] = "WoW Forever에서 '퀘스트 클릭 분리'가 켜진 상태의 퀘스트 제목, '지도 및 퀘스트 일지에서 열기', '퀘스트 상세 정보 창 띄우기'는 추적기 옆의 창에서 퀘스트 상세 정보를 엽니다. 끄면 이전처럼 퀘스트 지역의 지도를 열고, '퀘스트 상세 정보 창 띄우기'는 게임 자체 창을 엽니다."
 L["Click a focused quest to unfocus it"] = "집중 추적 퀘스트를 클릭해 해제"
 L["Click the focused quest again to unfocus it. With Split quest click on, click its icon."] = "집중 추적 중인 퀘스트를 다시 클릭하면 해제합니다. 퀘스트 클릭 분리가 켜져 있으면 아이콘을 클릭하세요."
 L["Focus newly accepted quests"] = "새로 수락한 퀘스트 집중 추적"
@@ -801,6 +803,12 @@ L["Delve and Scenario Spells"] = "구렁 및 시나리오 주문"
 -- UI/Minimize.lua
 L["You cannot expand the tracker in combat while a quest item or spell button is out."] = "퀘스트 아이템 또는 주문 버튼이 표시된 동안에는 전투 중에 추적기를 펼칠 수 없습니다."
 
+-- UI/QuestDetails.lua
+L["%d XP"] = "%d 경험치"
+L["Choose one:"] = "하나 선택:"
+L["Track Quest"] = "퀘스트 추적"
+L["Show on Map"] = "지도에 표시"
+
 -- UI/QuestieCoexist.lua
 L["Questie's own quest tracker is on screen alongside this one.\n\nHide Questie's tracker? You can change this later on the General tab. This only hides the frame, and leaves Questie's settings and tracked quests alone."] = "Questie 자체 퀘스트 추적기가 이 추적기와 함께 화면에 표시되고 있습니다.\n\nQuestie의 추적기를 숨길까요? 나중에 일반 탭에서 바꿀 수 있습니다. 프레임만 숨길 뿐, Questie의 설정과 추적 중인 퀘스트는 그대로 둡니다."
 L["Hide it"] = "숨기기"
@@ -813,8 +821,6 @@ L["+%d ilvl upgrade"] = "+%d 아이템 레벨 상승"
 L["%d ilvl lower"] = "%d 아이템 레벨 낮음"
 L["Same item level"] = "동일 아이템 레벨"
 L["ilvl %d"] = "아이템 레벨 %d"
-L["%d XP"] = "%d 경험치"
-L["Choose one:"] = "하나 선택:"
 L["Time Left: "] = "남은 시간: "
 L["Click the icon to focus this quest, or again to clear it."] = "아이콘을 클릭하면 이 퀘스트를 집중 추적하고, 다시 클릭하면 해제합니다."
 L["Click the title to open the quest log."] = "제목을 클릭하면 퀘스트 일지를 엽니다."
@@ -823,6 +829,8 @@ L["This quest cannot be shared."] = "이 퀘스트는 공유할 수 없습니다
 -- UI/Row.lua
 L["Complete"] = "완료"
 L["%d yd"] = "%d미터"
+L["Stop the voice-over"] = "음성 중지"
+L["Play this quest's voice-over"] = "이 퀘스트의 음성 재생"
 L["Find Group"] = "그룹 찾기"
 L["Open the Premade Group Finder for this quest."] = "이 퀘스트의 사전 구성 그룹 찾기를 엽니다."
 
@@ -835,7 +843,6 @@ L["You cannot open the map from the tracker while in combat."] = "전투 중에�
 L["While the Gamepad UI is on, open the map with your controller."] = "게임패드 UI가 켜져 있는 동안에는 컨트롤러로 지도를 여세요."
 L["Pin to tracker"] = "추적기에 고정"
 L["Unpin from tracker"] = "추적기에서 고정 해제"
-L["Track Quest"] = "퀘스트 추적"
 L["Focus"] = "집중 추적"
 L["Unfocus"] = "집중 추적 해제"
 L["Super-track (follow arrow)"] = "주요 추적 (화살표 따라가기)"

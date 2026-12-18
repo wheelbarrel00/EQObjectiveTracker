@@ -297,6 +297,8 @@ L["How big the cogwheel, the sort and filter buttons and any buttons other addon
 L["Clicking and Focus"] = true
 L["Split quest click"] = true
 L["Click the icon to focus, click the title to open the quest log. Click the title again to close it. A finished quest that can be handed in from the tracker is handed in from its title."] = true
+L["Open quest details in the tracker's window"] = true
+L["On WoW Forever, a quest title with Split quest click on, Open in Map & Quest Log and Pop Out Quest Details open the quest's details in a window beside the tracker. Untick it to have them open the map on the quest's zone, and Pop Out the game's own window, as before."] = true
 L["Click a focused quest to unfocus it"] = true
 L["Click the focused quest again to unfocus it. With Split quest click on, click its icon."] = true
 L["Focus newly accepted quests"] = true
@@ -800,6 +802,12 @@ L["Delve and Scenario Spells"] = true
 -- UI/Minimize.lua
 L["You cannot expand the tracker in combat while a quest item or spell button is out."] = true
 
+-- UI/QuestDetails.lua
+L["%d XP"] = true
+L["Choose one:"] = true
+L["Track Quest"] = true
+L["Show on Map"] = true
+
 -- UI/QuestieCoexist.lua
 L["Questie's own quest tracker is on screen alongside this one.\n\nHide Questie's tracker? You can change this later on the General tab. This only hides the frame, and leaves Questie's settings and tracked quests alone."] = true
 L["Hide it"] = true
@@ -812,8 +820,6 @@ L["+%d ilvl upgrade"] = true
 L["%d ilvl lower"] = true
 L["Same item level"] = true
 L["ilvl %d"] = true
-L["%d XP"] = true
-L["Choose one:"] = true
 L["Time Left: "] = true
 L["Click the icon to focus this quest, or again to clear it."] = true
 L["Click the title to open the quest log."] = true
@@ -822,6 +828,8 @@ L["This quest cannot be shared."] = true
 -- UI/Row.lua
 L["Complete"] = true
 L["%d yd"] = true
+L["Stop the voice-over"] = true
+L["Play this quest's voice-over"] = true
 L["Find Group"] = true
 L["Open the Premade Group Finder for this quest."] = true
 
@@ -834,7 +842,6 @@ L["You cannot open the map from the tracker while in combat."] = true
 L["While the Gamepad UI is on, open the map with your controller."] = true
 L["Pin to tracker"] = true
 L["Unpin from tracker"] = true
-L["Track Quest"] = true
 L["Focus"] = true
 L["Unfocus"] = true
 L["Super-track (follow arrow)"] = true

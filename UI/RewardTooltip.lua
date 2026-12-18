@@ -8,6 +8,7 @@ local INDENT = "    "
 -- Escaped rather than literal so this file stays ASCII: \195\151 is a multiplication sign,
 -- matching EQ's string byte for byte.
 local TIMES = "\195\151"
+RT.TIMES = TIMES
 
 -- Both globals are deprecated in favor of the namespaced calls and may go away
 local function coinText(amount)

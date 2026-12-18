@@ -24,7 +24,7 @@ read_globals = {
 
     -- Core UI
     "CreateFrame", "UIParent", "GameTooltip", "GameFontNormal", "GameFontNormalLarge",
-    "GameFontNormalSmall", "GameFontHighlightSmall", "ObjectiveTrackerHeaderFont",
+    "GameFontNormalSmall", "GameFontHighlight", "GameFontHighlightSmall", "ObjectiveTrackerHeaderFont",
     "InCombatLockdown", "IsModifiedClick", "GetCursorPosition", "GetTime", "hooksecurefunc",
     -- UISpecialFrames is deliberately NOT here. Putting a frame name in that list taints
     -- Blizzard's panel manager on every Escape press - see CloseOnEscape in Libs/EverythingUI/Kit.lua.
@@ -57,6 +57,8 @@ read_globals = {
     -- Kerzo's Classic Quest Log: its public API, and its addon table for the tracker click setting and its details page
     -- redraw.
     "KerzosQuestLogAPI", "KerzosQuestLog",
+    -- Spoken: its Public API, read by Data/Voice.lua.
+    "Spoken",
 
     -- Namespaced API
     "C_Timer", "C_Map", "C_QuestLog", "C_QuestInfoSystem", "C_CampaignInfo",

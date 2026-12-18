@@ -30,6 +30,9 @@ local WQ_FALLBACK      = "Worldquest-icon"
 local POI_FALLBACK_ACTIVE    = "Interface/GossipFrame/ActiveQuestIcon"
 local POI_FALLBACK_AVAILABLE = "Interface/GossipFrame/AvailableQuestIcon"
 local GROUP_EYE_SIZE   = 16
+local VOICE_SIZE       = 14
+local VOICE_ATLAS      = "voicechat-icon-speaker"
+local VOICE_TEXTURE    = "Interface\\Common\\VoiceChat-Speaker"
 local SIGN_GAP         = 4
 -- How far past the +/- glyph a click still hits the sign, since the glyph is a few pixels wide.
 local SIGN_SLOP        = 3
@@ -889,8 +892,9 @@ local function onMouseUp(row, button, upInside)
 
     local splitIcon = button == "LeftButton" and splitClickWanted(row) and overIcon(row)
     if button == "LeftButton" and splitClickWanted(row) and not overIcon(row) then
-        local refused = dispatch(row, "OnEntryOpenLog")
-        if refused then ns:GetModule("RowMenu"):Refuse(refused) end
+        local providerID, entryID = row._providerID, row._entry.id
+        local answer = dispatch(row, "OnEntryOpenLog")
+        if answer then ns:GetModule("RowMenu"):Answer(answer, providerID, entryID, true) end
         return
     end
 
@@ -1064,6 +1068,90 @@ function Row:CountsPlace(cfg)
     return countsPlace(cfg)
 end
 
+local function voiceGlyph(btn)
+    local id = btn._questID
+    local playing = id ~= nil and ns:GetModule("Voice"):IsPlaying(id)
+    btn._playing = playing
+    if playing then
+        btn.icon:SetVertexColor(1, 0.82, 0)
+        btn.icon:SetAlpha(1)
+    else
+        btn.icon:SetVertexColor(1, 1, 1)
+        btn.icon:SetAlpha(btn._over and 1 or 0.75)
+    end
+end
+
+local function voiceTip(btn)
+    local tip = Util.Tooltip()
+    tip:SetOwner(btn, "ANCHOR_LEFT")
+    tip:SetText(btn._playing and L["Stop the voice-over"] or L["Play this quest's voice-over"], 1, 1, 1)
+    tip:AddLine("Spoken", 0.7, 0.7, 0.7)
+    tip:Show()
+end
+
+-- Spoken's Play button, on a row's title line and in the Quest Details window. forRow follows the row's
+-- click-through and hover light.
+function Row:VoiceButton(parent, forRow)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(VOICE_SIZE, VOICE_SIZE)
+    b.icon = b:CreateTexture(nil, "ARTWORK")
+    b.icon:SetAllPoints()
+    if not Util.SafeSetAtlas(b.icon, VOICE_ATLAS) then b.icon:SetTexture(VOICE_TEXTURE) end
+    b:Hide()
+    b:SetScript("OnClick", function(btn)
+        if forRow and clickThrough() then return end
+        if btn._questID then ns:GetModule("Voice"):Toggle(btn._questID) end
+        voiceGlyph(btn)
+        if btn._over then voiceTip(btn) end
+    end)
+    b:SetScript("OnEnter", function(btn)
+        if forRow then
+            if clickThrough() then return end
+            Row:SetLit(btn:GetParent())
+        end
+        btn._over = true
+        voiceGlyph(btn)
+        voiceTip(btn)
+    end)
+    b:SetScript("OnLeave", function(btn)
+        btn._over = nil
+        voiceGlyph(btn)
+        if forRow then onLeave(btn) else Util.Tooltip():Hide() end
+    end)
+    b.Paint = voiceGlyph
+    return b
+end
+
+-- Spoken's queue moved, or what it shows may have. A quest row whose voiced answer no longer matches
+-- the drawn one asks for a pass, which stamps it again.
+local voiceRows = {}
+local function onVoice(what)
+    local Tracker = ns:GetModule("Tracker")
+    if what ~= "audio" then
+        if Tracker then Tracker:Refresh() end
+        return
+    end
+    local Voice, Registry = ns:GetModule("Voice"), ns:GetModule("Registry")
+    local shown = Voice:Shown()
+    local stale = false
+    for i = #voiceRows, 1, -1 do voiceRows[i] = nil end
+    ns:GetModule("RowPool"):Drawn(voiceRows)
+    for i = 1, #voiceRows do
+        local r = voiceRows[i]
+        if r.voice:IsShown() then voiceGlyph(r.voice) end
+        local provider = r._entry and Registry:Get(r._providerID)
+        if provider and provider.idSpace == "quest" then
+            local want = shown and Voice:Has(r._entry.id) or false
+            if want ~= (r._sVoice == true) then stale = true end
+        end
+    end
+    if stale and Tracker then Tracker:Refresh() end
+end
+do
+    local Voice = ns:GetModule("Voice")
+    if Voice then Voice:Listen(onVoice) end
+end
+
 function Row:Build()
     local r = CreateFrame("Frame")
 
@@ -1128,6 +1216,8 @@ function Row:Build()
     end)
     r.groupFinder:SetScript("OnLeave", onLeave)
 
+    r.voice = Row:VoiceButton(r, true)
+
     r:EnableMouse(true)
     r:SetScript("OnMouseUp", onMouseUp)
     r:SetScript("OnEnter", onEnter)
@@ -1156,6 +1246,7 @@ function Row:Reset(row)
     row._sFocus, row._sWidth, row._sText = nil, nil, nil
     row._sTime, row._sGen, row._sCardBg  = nil, nil, nil
     row._sGroup, row._sIcon, row._sItem, row._sFold, row._sDiff = nil, nil, nil, nil, nil
+    row._sVoice = nil
     row._mStr, row._mText, row._mTries = nil, nil, nil
     hideBlocks(row, 1, 1)
     ns:GetModule("Card"):Clear(row)
@@ -1217,6 +1308,9 @@ function Row:Render(row, entry, width, cfg, sample)
     -- The effective answer, not the raw field, so turning the option off drops the gutter
     -- as well as the button and both land through the one repaint gate below.
     local hasItem  = (entry.hasItem and (not cfg or cfg.showItemButtons ~= false)) and true or false
+    local showVoice = entry.voiced == true
+    -- Outside the gate, so a reused row never plays the quest it showed before.
+    row.voice._questID = showVoice and entry.id or nil
 
     -- Providers resolve icons late on purpose - a world quest falls back to the generic
     -- marker until its tag info streams in - so the icon has to sit in the repaint gate
@@ -1266,6 +1360,7 @@ function Row:Render(row, entry, width, cfg, sample)
        and row._sGen   == self.generation
        and row._sFold  == sign
        and row._sDiff  == entry.difficulty
+       and row._sVoice == showVoice
     if unchanged then return row:GetHeight() end
 
     applyIcon(row, entry)
@@ -1330,6 +1425,12 @@ function Row:Render(row, entry, width, cfg, sample)
         row.timer:Hide()
     end
 
+    row.voice:ClearAllPoints()
+    row.voice:SetPoint("TOPRIGHT", row, "TOPRIGHT", -(rightX + signW + eyeW + timerW), -padY)
+    row.voice:SetShown(showVoice)
+    if showVoice then voiceGlyph(row.voice) end
+    local voiceW = showVoice and (VOICE_SIZE + 4) or 0
+
     -- Widths are explicit rather than left to a TOPRIGHT anchor, so the timer only ever
     -- narrows the title. Objectives keep the full column.
     row.title:ClearAllPoints()
@@ -1372,7 +1473,7 @@ function Row:Render(row, entry, width, cfg, sample)
     -- width change and rows overlap
     local textW = width - (iconW + iconGap + padX * 2 + gutter)
     if textW > 0 then
-        row.title:SetWidth(math.max(1, textW - timerW - eyeW - signW))
+        row.title:SetWidth(math.max(1, textW - timerW - eyeW - signW - voiceW))
         if row.subtitle:IsShown() then row.subtitle:SetWidth(textW) end
     end
     local blockW = math.max(1, textW)
@@ -1445,6 +1546,7 @@ function Row:Render(row, entry, width, cfg, sample)
     row._sGen = self.generation
     row._sFold = sign
     row._sDiff = entry.difficulty
+    row._sVoice = showVoice
 
     return row:GetHeight()
 end

@@ -18,6 +18,15 @@ function RowMenu:Refuse(token)
     if token and REFUSALS[token] then ns:Print(REFUSALS[token]) end
 end
 
+-- "details" is the quest provider asking for the Quest Details window, opened from here so Data/ never
+-- drives a frame. A title click toggles it, as it toggles the map elsewhere.
+function RowMenu:Answer(token, providerID, entryID, toggle)
+    if token ~= "details" then return self:Refuse(token) end
+    local QD = ns:GetModule("QuestDetails")
+    if not QD then return end
+    if toggle then QD:Toggle(providerID, entryID) else QD:Open(providerID, entryID) end
+end
+
 -- Providers return item IDs, never translatable wording, so Data/ stays free of display text
 -- and the manifest has one place to harvest. The title row carries the quest name as data, and
 -- an API-registered item supplies its own already-translated label.
@@ -50,6 +59,10 @@ local MINIMIZE = { id = "minimize", order = 15 }
 local MAXIMIZE = { id = "maximize", order = 15 }
 
 local scratch = {}
+
+function RowMenu:Label(id)
+    return LABELS[id]
+end
 
 local function byOrder(a, b)
     if a.order == b.order then return (a.id or "") < (b.id or "") end
@@ -136,7 +149,7 @@ local function run(providerID, entryID, item, snap, title, level)
     else
         local provider = ns:GetModule("Registry"):Get(providerID)
         if provider and provider.OnEntryMenuSelect then
-            RowMenu:Refuse(provider:OnEntryMenuSelect(entryID, item.id))
+            RowMenu:Answer(provider:OnEntryMenuSelect(entryID, item.id), providerID, entryID)
         end
     end
     local Tracker = ns:GetModule("Tracker")

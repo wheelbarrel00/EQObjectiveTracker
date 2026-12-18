@@ -2,7 +2,7 @@
 ## Title: EQ Objective Tracker
 ## Notes: Standalone replacement for the default objective tracker.
 ## Author: Wheelbarrel00
-## Version: 2.38.0
+## Version: 2.39.0
 ## SavedVariables: EQObjectiveTrackerDB
 ## X-Curse-Project-ID: 1637002
 ## X-Website: https://github.com/wheelbarrel00/EQObjectiveTracker
@@ -67,6 +67,7 @@ Data\QuestSound.lua
 Data\LogCount.lua
 Data\QuestItems.lua
 Data\QuestRewards.lua
+Data\Voice.lua
 Data\AutoQuestPopups.lua
 Data\ZoneRouting.lua
 Data\ZoneProgress.lua
@@ -109,6 +110,7 @@ UI\Tracker.lua
 UI\TaxiHighlight.lua
 UI\ZoneProgressBar.lua
 UI\RewardTooltip.lua
+UI\QuestDetails.lua
 UI\ScenarioBonusHUD.lua
 UI\Visibility.lua
 UI\Pulse.lua

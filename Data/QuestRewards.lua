@@ -52,6 +52,7 @@ local function push(kind)
     e.name, e.count, e.quality               = nil, nil, nil
     e.ilvl, e.showIlvl, e.slotLabel          = nil, nil, nil
     e.cmpEmpty, e.cmpLowest                  = nil, nil
+    e.link, e.slot, e.index                  = nil, nil, nil
     lines[#lines + 1] = e
     return e
 end
@@ -107,6 +108,7 @@ local function addItem(questID, kind, index, name, count, quality, itemID, rewar
 
     local e = push("item")
     e.name, e.count, e.quality, e.ilvl = name, count, quality, rewardIlvl
+    e.link, e.slot, e.index = link or nil, kind, index
     e.showIlvl = (equipLoc and EQUIP_SLOTS[equipLoc] and rewardIlvl and rewardIlvl > 0) and true or false
 
     if equipLoc and rewardIlvl and rewardIlvl > 0 and EQUIP_SLOTS[equipLoc] then
@@ -377,6 +379,34 @@ function QR:QuestText(questID)
     return textSummary[questID], textStory[questID]
 end
 
+local function logIndex(questID)
+    local log = C_QuestLog
+    return log and log.GetLogIndexForQuestID and type(questID) == "number" and log.GetLogIndexForQuestID(questID) or nil
+end
+
+function QR:InLog(questID)
+    return logIndex(questID) ~= nil
+end
+
+-- The Quest Details window's text, read by log index whatever the tooltip's box says and kept nowhere.
+function QR:DetailsText(questID)
+    if xpBySelection then return nil, nil end
+    local index = logIndex(questID)
+    if not index then return nil, nil end
+    local okText, story, summary = pcall(GetQuestLogQuestText, index)
+    if not okText then return nil, nil end
+    return usableText(summary) and summary or nil, usableText(story) and story or nil
+end
+
+-- For a reward the window hovers: the link Lines kept, else the client's answer now.
+function QR:ItemLink(questID, line)
+    if type(line) ~= "table" then return nil end
+    if line.link then return line.link end
+    if xpBySelection or not (line.slot and line.index and GetQuestLogItemLink) then return nil end
+    local okLink, link = pcall(GetQuestLogItemLink, line.slot, line.index, questID)
+    return okLink and link or nil
+end
+
 function QR:TextLine()
     local held = 0
     for _ in pairs(textStory) do held = held + 1 end
@@ -415,7 +445,9 @@ function QR:Lines(questID)
         end
     end
 
-    if C_TaskQuest and C_TaskQuest.RequestPreloadRewardData then
+    -- Only while the data is missing: the details window reads Lines on every quest log update.
+    if C_TaskQuest and C_TaskQuest.RequestPreloadRewardData
+       and not (HaveQuestRewardData and HaveQuestRewardData(questID)) then
         C_TaskQuest.RequestPreloadRewardData(questID)
     end
 

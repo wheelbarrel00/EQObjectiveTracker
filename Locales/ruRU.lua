@@ -298,6 +298,8 @@ L["How big the cogwheel, the sort and filter buttons and any buttons other addon
 L["Clicking and Focus"] = "Клики и фокус"
 L["Split quest click"] = "Раздельный клик по заданию"
 L["Click the icon to focus, click the title to open the quest log. Click the title again to close it. A finished quest that can be handed in from the tracker is handed in from its title."] = "Нажмите на иконку, чтобы выбрать, на название - открыть журнал заданий. Повторное нажатие на название закрывает журнал. Выполненное задание, которое можно сдать через трекер, сдаётся нажатием на название."
+L["Open quest details in the tracker's window"] = "Открывать подробности задания в окне трекера"
+L["On WoW Forever, a quest title with Split quest click on, Open in Map & Quest Log and Pop Out Quest Details open the quest's details in a window beside the tracker. Untick it to have them open the map on the quest's zone, and Pop Out the game's own window, as before."] = "В WoW Forever название задания при включённом «Раздельный клик по заданию», «Открыть на карте и в журнале заданий» и «Открепить подробности задания» открывают подробности задания в окне рядом с трекером. Снимите флажок, чтобы они, как раньше, открывали карту зоны задания, а «Открепить подробности задания» открывало собственное окно игры."
 L["Click a focused quest to unfocus it"] = "Снимать фокус нажатием на выбранное задание"
 L["Click the focused quest again to unfocus it. With Split quest click on, click its icon."] = "Нажмите на выбранное задание ещё раз, чтобы снять с него фокус. Если включён параметр «Раздельный клик по заданию», нажмите на его значок."
 L["Focus newly accepted quests"] = "Ставить фокус на новые принятые задания"
@@ -801,6 +803,12 @@ L["Delve and Scenario Spells"] = "Заклинания вылазок и сце�
 -- UI/Minimize.lua
 L["You cannot expand the tracker in combat while a quest item or spell button is out."] = "Нельзя развернуть трекер в бою, пока показана кнопка предмета задания или заклинания."
 
+-- UI/QuestDetails.lua
+L["%d XP"] = "%d опыта"
+L["Choose one:"] = "Выберите одно:"
+L["Track Quest"] = "Отслеживать задание"
+L["Show on Map"] = "Показать на карте"
+
 -- UI/QuestieCoexist.lua
 L["Questie's own quest tracker is on screen alongside this one.\n\nHide Questie's tracker? You can change this later on the General tab. This only hides the frame, and leaves Questie's settings and tracked quests alone."] = "Собственный трекер заданий Questie находится на экране рядом с этим.\n\nСкрыть трекер Questie? Позже это можно изменить на вкладке Общие. Скрывается только рамка, настройки Questie и отслеживаемые в нём задания остаются нетронутыми."
 L["Hide it"] = "Скрыть"
@@ -813,8 +821,6 @@ L["+%d ilvl upgrade"] = "+%d ур. улучшение"
 L["%d ilvl lower"] = "на %d ур. ниже"
 L["Same item level"] = "Тот же уровень предмета"
 L["ilvl %d"] = "ур. %d"
-L["%d XP"] = "%d опыта"
-L["Choose one:"] = "Выберите одно:"
 L["Time Left: "] = "Осталось: "
 L["Click the icon to focus this quest, or again to clear it."] = "Нажмите на значок, чтобы сфокусироваться на задании, или ещё раз, чтобы снять фокус."
 L["Click the title to open the quest log."] = "Нажмите на название, чтобы открыть журнал заданий."
@@ -823,6 +829,8 @@ L["This quest cannot be shared."] = "Этим заданием нельзя по
 -- UI/Row.lua
 L["Complete"] = "Выполнено"
 L["%d yd"] = "%d м"
+L["Stop the voice-over"] = "Остановить озвучку"
+L["Play this quest's voice-over"] = "Воспроизвести озвучку этого задания"
 L["Find Group"] = "Найти группу"
 L["Open the Premade Group Finder for this quest."] = "Открыть поиск готовых групп для этого задания."
 
@@ -835,7 +843,6 @@ L["You cannot open the map from the tracker while in combat."] = "Нельзя �
 L["While the Gamepad UI is on, open the map with your controller."] = "Пока включён интерфейс геймпада, открывайте карту контроллером."
 L["Pin to tracker"] = "Закрепить в трекере"
 L["Unpin from tracker"] = "Открепить от трекера"
-L["Track Quest"] = "Отслеживать задание"
 L["Focus"] = "Фокус"
 L["Unfocus"] = "Снять фокус"
 L["Super-track (follow arrow)"] = "Суперотслеживание (следовать за стрелкой)"

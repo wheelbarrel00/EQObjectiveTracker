@@ -300,6 +300,8 @@ L["How big the cogwheel, the sort and filter buttons and any buttons other addon
 L["Clicking and Focus"] = "點擊與超級追蹤"
 L["Split quest click"] = "任務點擊分離"
 L["Click the icon to focus, click the title to open the quest log. Click the title again to close it. A finished quest that can be handed in from the tracker is handed in from its title."] = "點擊圖標開啟超級追蹤，點擊標題打開任務日誌，再次點擊標題即可關閉。可在追蹤框中提交的已完成任務，點擊標題即可提交。"
+L["Open quest details in the tracker's window"] = "在追蹤框視窗中打開任務詳情"
+L["On WoW Forever, a quest title with Split quest click on, Open in Map & Quest Log and Pop Out Quest Details open the quest's details in a window beside the tracker. Untick it to have them open the map on the quest's zone, and Pop Out the game's own window, as before."] = "在WoW Forever中，開啟「任務點擊分離」時的任務標題、「在地圖與任務日誌打開」和「彈出任務詳情窗口」會在追蹤框旁的視窗中打開任務詳情。取消勾選則恢復原樣，打開任務所在區域的地圖，「彈出任務詳情窗口」打開遊戲自帶的視窗。"
 L["Click a focused quest to unfocus it"] = "點擊正在超級追蹤的任務以取消"
 L["Click the focused quest again to unfocus it. With Split quest click on, click its icon."] = "再次點擊正在超級追蹤的任務即可取消。開啟「任務點擊分離」時，請點擊其圖標。"
 L["Focus newly accepted quests"] = "超級追蹤新接受的任務"
@@ -803,6 +805,12 @@ L["Delve and Scenario Spells"] = "探究和場景戰役法術"
 -- UI/Minimize.lua
 L["You cannot expand the tracker in combat while a quest item or spell button is out."] = "顯示任務物品或法術按鈕時，戰鬥中無法展開追蹤框。"
 
+-- UI/QuestDetails.lua
+L["%d XP"] = "%d 經驗"
+L["Choose one:"] = "選擇獎勵："
+L["Track Quest"] = "追蹤任務"
+L["Show on Map"] = "在地圖上顯示"
+
 -- UI/QuestieCoexist.lua
 L["Questie's own quest tracker is on screen alongside this one.\n\nHide Questie's tracker? You can change this later on the General tab. This only hides the frame, and leaves Questie's settings and tracked quests alone."] = "Questie 內建的任務追蹤器正與此追蹤器一同顯示在螢幕上。\n\n是否隱藏 Questie 的追蹤器？之後可在【通用】標籤頁中更改。此操作僅隱藏框體，不會改動 Questie 的設置或它所追蹤的任務。"
 L["Hide it"] = "隱藏它"
@@ -815,8 +823,6 @@ L["+%d ilvl upgrade"] = "+%d 物品等級提升"
 L["%d ilvl lower"] = "物品等級低 %d"
 L["Same item level"] = "相同物品等級"
 L["ilvl %d"] = "物品等級 %d"
-L["%d XP"] = "%d 經驗"
-L["Choose one:"] = "選擇獎勵："
 L["Time Left: "] = "剩餘時間："
 L["Click the icon to focus this quest, or again to clear it."] = "按一下該圖示以聚焦此任務，或再次按一下該圖示以清除它。"
 L["Click the title to open the quest log."] = "按一下標題可開啟任務日誌。"
@@ -825,6 +831,8 @@ L["This quest cannot be shared."] = "此任務無法分享。"
 -- UI/Row.lua
 L["Complete"] = "已完成"
 L["%d yd"] = "%d碼"
+L["Stop the voice-over"] = "停止語音"
+L["Play this quest's voice-over"] = "播放此任務的語音"
 L["Find Group"] = "尋求組隊"
 L["Open the Premade Group Finder for this quest."] = "為該任務打開預組隊伍查找器"
 
@@ -837,7 +845,6 @@ L["You cannot open the map from the tracker while in combat."] = "戰鬥中無�
 L["While the Gamepad UI is on, open the map with your controller."] = "啟用手把界面時，請用手把打開地圖。"
 L["Pin to tracker"] = "固定到追蹤器"
 L["Unpin from tracker"] = "從追蹤框取消固定"
-L["Track Quest"] = "追蹤任務"
 L["Focus"] = "超級追蹤"
 L["Unfocus"] = "取消超級追蹤"
 L["Super-track (follow arrow)"] = "超級追蹤（跟隨導航箭頭）"

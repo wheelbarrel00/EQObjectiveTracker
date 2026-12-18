@@ -782,7 +782,7 @@ end
 
 -- Kerzo's Classic Quest Log opens its own log from a hook on the details call this file no
 -- longer makes on Forever, so the quest goes to its public call. A player whose Objective Tracker
--- Click setting picks Blizzard's click or a map gets the map.
+-- Click setting picks Blizzard's click or a map gets the details window, or the map with its box unticked.
 local function handOffQuestLog(id)
     local api = KerzosQuestLogAPI
     if type(api) ~= "table" or type(api.OpenQuest) ~= "function" then return false end
@@ -812,17 +812,14 @@ local function handOffQuestLog(id)
     return true
 end
 
--- On WoW Forever, the details call in openQuestLog run from here left the map's details quest id
--- tainted (measured 2026-12-05), and Blizzard's quest pins read it on super-track changes while the
--- map is closed, the likeliest cause of taint bug C. Kerzo's Classic Quest Log is handed the quest first, else the
--- client's call opens the map, its quest unopened, so Blizzard's own handler sets the map. Refused in a fight, and
--- under the Gamepad UI.
-local function openClientMap(id)
+local function mapRefusal()
     if InCombatLockdown() then return "mapCombat" end
     local Gamepad = ns:GetModule("Gamepad")
     if Gamepad and Gamepad:LiveOn() then return "mapGamepad" end
-    if C_QuestLog.SetSelectedQuest then C_QuestLog.SetSelectedQuest(id) end
-    if handOffQuestLog(id) then return end
+    return nil
+end
+
+local function openZoneMap(id)
     local map = GetQuestUiMapID and GetQuestUiMapID(id)
     if (not map or map == 0) and C_QuestLog.GetNextWaypoint then map = (C_QuestLog.GetNextWaypoint(id)) end
     if (not map or map == 0) and C_Map.GetBestMapForUnit then map = C_Map.GetBestMapForUnit("player") end
@@ -830,9 +827,39 @@ local function openClientMap(id)
     C_Map.OpenWorldMap(map)
 end
 
--- The menu calls this directly. Its Open item never hands a quest in, and neither does Blizzard's.
-local function openQuestLog(id)
-    if usesClientMap() then return openClientMap(id) end
+-- On WoW Forever, the details call in openBlizzardLog run from here left the map's details quest id
+-- tainted (measured 2026-12-05), and Blizzard's quest pins read it on super-track changes while the
+-- map is closed, the likeliest cause of taint bug C. Kerzo's Classic Quest Log is handed the quest first, else the
+-- client's call opens the map, its quest unopened, so Blizzard's own handler sets the map. Refused in a fight, and
+-- under the Gamepad UI.
+local function openClientMap(id)
+    local refused = mapRefusal()
+    if refused then return refused end
+    if C_QuestLog.SetSelectedQuest then C_QuestLog.SetSelectedQuest(id) end
+    if handOffQuestLog(id) then return end
+    openZoneMap(id)
+end
+
+-- On Forever the details are EQOT's own window, which UI/RowMenu.lua opens on this file's "details" answer.
+-- Unticking its box, or /eqot disable QuestDetails, brings back the map alone.
+local function detailsWindow()
+    if not ns.IsForever() or ns:IsModuleDisabled("QuestDetails") then return false end
+    local DB = ns:GetModule("DB")
+    local cfg = DB and DB:Tracker()
+    return not (cfg and cfg.questDetailsWindow == false)
+end
+
+-- Kerzo's Classic Quest Log still takes the quest first, out of a fight and off the Gamepad UI.
+local function openDetails(id)
+    local api = KerzosQuestLogAPI
+    if not mapRefusal() and type(api) == "table" and type(api.OpenQuest) == "function" then
+        if C_QuestLog.SetSelectedQuest then C_QuestLog.SetSelectedQuest(id) end
+        if handOffQuestLog(id) then return nil end
+    end
+    return "details"
+end
+
+local function openBlizzardLog(id)
     if C_AddOns and C_AddOns.LoadAddOn then C_AddOns.LoadAddOn("Blizzard_QuestLog") end
     if QuestMapFrame_OpenToQuestDetails then
         QuestMapFrame_OpenToQuestDetails(id)
@@ -841,15 +868,32 @@ local function openQuestLog(id)
     end
 end
 
+-- The menu calls this directly. Its Open item never hands a quest in, and neither does Blizzard's.
+local function openQuestLog(id)
+    if detailsWindow() then return openDetails(id) end
+    if usesClientMap() then return openClientMap(id) end
+    openBlizzardLog(id)
+end
+
+-- The details window's Show on Map: it follows the quest, as a plain click on the row does, then opens its zone.
+local function showOnMap(id)
+    local refused = mapRefusal()
+    if refused then return refused end
+    if not usesClientMap() then return openBlizzardLog(id) end
+    if ns.Has.SuperTrack then C_SuperTrack.SetSuperTrackedQuestID(id) end
+    if C_QuestLog.SetSelectedQuest then C_QuestLog.SetSelectedQuest(id) end
+    openZoneMap(id)
+end
+
 -- Only the quest providers answer this, and that is what gates the split-click option, matching
 -- EQ having it on quest blocks alone. The title half hands a quest in as Blizzard's header click does,
 -- and unlike it closes the map while the map shows that quest's details. The map's Legend and Events
 -- tabs keep the quest set but hide its details, so both are read. Left open in combat, where a world
--- map close was seen once raising a blocked action. On Forever the close is left to the player too,
--- since closing it from here would drive the map as well.
+-- map close was seen once raising a blocked action. On Forever a second title click closes the details
+-- window instead, and with its box unticked the map's close is left to the player.
 function Quests:OnEntryOpenLog(entry)
     if turnIn(self, entry.id) then return end
-    if usesClientMap() then return openClientMap(entry.id) end
+    if detailsWindow() or usesClientMap() then return openQuestLog(entry.id) end
     local shown = QuestMapFrame_GetDetailQuestID and QuestMapFrame_GetDetailQuestID()
     local details = QuestMapFrame and QuestMapFrame.DetailsFrame
     if shown == entry.id and details and details:IsVisible() and ToggleQuestLog and not InCombatLockdown() then
@@ -997,7 +1041,9 @@ function Quests:OnEntryMenuSelect(entryID, itemID)
     elseif itemID == "openlog" then
         refused = openQuestLog(entryID)
     elseif itemID == "popout" then
-        openQuestDetailsPopup(entryID)
+        if detailsWindow() then refused = openDetails(entryID) else openQuestDetailsPopup(entryID) end
+    elseif itemID == "showmap" then
+        refused = showOnMap(entryID)
     elseif itemID == "findgroup" then
         self:OnEntryGroupFinder({ id = entryID })
     elseif itemID == "share" then

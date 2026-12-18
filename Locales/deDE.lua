@@ -285,6 +285,8 @@ L["How big the cogwheel, the sort and filter buttons and any buttons other addon
 L["Clicking and Focus"] = "Klicks und Fokus"
 L["Split quest click"] = "Questklick aufteilen"
 L["Click the icon to focus, click the title to open the quest log. Click the title again to close it. A finished quest that can be handed in from the tracker is handed in from its title."] = "Klicke auf das Symbol, um die Quest zu fokussieren, oder auf den Titel, um das Questlog zu öffnen. Ein weiterer Klick auf den Titel schließt es wieder. Eine abgeschlossene Quest, die über den Tracker abgegeben werden kann, wird über ihren Titel abgegeben."
+L["Open quest details in the tracker's window"] = "Questdetails im Fenster des Trackers öffnen"
+L["On WoW Forever, a quest title with Split quest click on, Open in Map & Quest Log and Pop Out Quest Details open the quest's details in a window beside the tracker. Untick it to have them open the map on the quest's zone, and Pop Out the game's own window, as before."] = "In WoW Forever öffnen ein Questtitel bei aktivem „Questklick aufteilen“, „In Karte und Questlog öffnen“ und „Questdetails ausklappen“ die Questdetails in einem Fenster neben dem Tracker. Deaktiviere dieses Kästchen, damit sie wie bisher die Karte des Gebiets der Quest öffnen und „Questdetails ausklappen“ das eigene Fenster des Spiels."
 L["Click a focused quest to unfocus it"] = "Fokus durch Klick auf die fokussierte Quest aufheben"
 L["Click the focused quest again to unfocus it. With Split quest click on, click its icon."] = "Klicke erneut auf die fokussierte Quest, um den Fokus aufzuheben. Ist „Questklick aufteilen“ aktiviert, klicke auf ihr Symbol."
 L["Focus newly accepted quests"] = "Neu angenommene Quests fokussieren"
@@ -788,6 +790,12 @@ L["Delve and Scenario Spells"] = "Tiefen- und Szenariozauber"
 -- UI/Minimize.lua
 L["You cannot expand the tracker in combat while a quest item or spell button is out."] = "Im Kampf kannst du den Tracker nicht ausklappen, solange eine Questgegenstand- oder Zauberschaltfläche angezeigt wird."
 
+-- UI/QuestDetails.lua
+L["%d XP"] = "%d EP"
+L["Choose one:"] = "Wähle eine Option:"
+L["Track Quest"] = "Quest verfolgen"
+L["Show on Map"] = "Auf der Karte zeigen"
+
 -- UI/QuestieCoexist.lua
 L["Questie's own quest tracker is on screen alongside this one.\n\nHide Questie's tracker? You can change this later on the General tab. This only hides the frame, and leaves Questie's settings and tracked quests alone."] = "Der eigene Questie-Questtracker wird zusammen mit diesem Tracker angezeigt.\n\nQuesties Tracker ausblenden? Du kannst dies später auf dem Reiter „Allgemein“ ändern. Dadurch wird nur der Rahmen ausgeblendet; Questies Einstellungen und verfolgte Quests bleiben unverändert."
 L["Hide it"] = "Ausblenden"
@@ -800,8 +808,6 @@ L["+%d ilvl upgrade"] = "+%d Gegenstandsstufen Verbesserung"
 L["%d ilvl lower"] = "%d Gegenstandsstufen niedriger"
 L["Same item level"] = "Gleiche Gegenstandsstufe"
 L["ilvl %d"] = "Gegenstandsstufe %d"
-L["%d XP"] = "%d EP"
-L["Choose one:"] = "Wähle eine Option:"
 L["Time Left: "] = "Verbleibende Zeit: "
 L["Click the icon to focus this quest, or again to clear it."] = "Klicke auf das Symbol, um diese Quest zu fokussieren, oder erneut, um die Fokussierung aufzuheben."
 L["Click the title to open the quest log."] = "Klicke auf den Titel, um das Questlog zu öffnen."
@@ -810,6 +816,8 @@ L["This quest cannot be shared."] = "Diese Quest kann nicht geteilt werden."
 -- UI/Row.lua
 L["Complete"] = "Abgeschlossen"
 L["%d yd"] = "%d m"
+L["Stop the voice-over"] = "Vertonung stoppen"
+L["Play this quest's voice-over"] = "Vertonung dieser Quest abspielen"
 L["Find Group"] = "Gruppe finden"
 L["Open the Premade Group Finder for this quest."] = "Öffnet die Gruppensuche für diese Quest."
 
@@ -822,7 +830,6 @@ L["You cannot open the map from the tracker while in combat."] = "Im Kampf kanns
 L["While the Gamepad UI is on, open the map with your controller."] = "Solange die Gamepad-Oberfläche aktiv ist, öffne die Karte mit deinem Controller."
 L["Pin to tracker"] = "An Tracker anheften"
 L["Unpin from tracker"] = "Vom Tracker lösen"
-L["Track Quest"] = "Quest verfolgen"
 L["Focus"] = "Fokussieren"
 L["Unfocus"] = "Fokus aufheben"
 L["Super-track (follow arrow)"] = "Superverfolgung (Pfeil folgen)"

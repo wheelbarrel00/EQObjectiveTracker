@@ -944,6 +944,13 @@ Options:RegisterTab({
         self:AttachTooltip(splitCheck, L["Split quest click"],
             L["Click the icon to focus, click the title to open the quest log. Click the title again to close it. A finished quest that can be handed in from the tracker is handed in from its title."])
 
+        if ns.IsForever() then
+            clicking:Add(self:CreateCheckbox(content, L["Open quest details in the tracker's window"],
+                function() return DB().questDetailsWindow ~= false end,
+                function(v) DB().questDetailsWindow = v end,
+                L["On WoW Forever, a quest title with Split quest click on, Open in Map & Quest Log and Pop Out Quest Details open the quest's details in a window beside the tracker. Untick it to have them open the map on the quest's zone, and Pop Out the game's own window, as before."]))
+        end
+
         -- Classic already toggles its focus on every click, and its game never focuses a quest on its own.
         if ns.Has.SuperTrack then
             clicking:Add(self:CreateCheckbox(content, L["Click a focused quest to unfocus it"],

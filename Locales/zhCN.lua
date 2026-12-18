@@ -300,6 +300,8 @@ L["How big the cogwheel, the sort and filter buttons and any buttons other addon
 L["Clicking and Focus"] = "点击与超级追踪"
 L["Split quest click"] = "任务点击分离"
 L["Click the icon to focus, click the title to open the quest log. Click the title again to close it. A finished quest that can be handed in from the tracker is handed in from its title."] = "点击图标开启超级追踪，点击标题打开任务日志，再次点击标题即可关闭。可在追踪框中提交的已完成任务，点击标题即可提交。"
+L["Open quest details in the tracker's window"] = "在追踪框窗口中打开任务详情"
+L["On WoW Forever, a quest title with Split quest click on, Open in Map & Quest Log and Pop Out Quest Details open the quest's details in a window beside the tracker. Untick it to have them open the map on the quest's zone, and Pop Out the game's own window, as before."] = "在WoW Forever中，开启“任务点击分离”时的任务标题、“在地图与任务日志打开”和“弹出任务详情窗口”会在追踪框旁的窗口中打开任务详情。取消勾选则恢复原样，打开任务所在区域的地图，“弹出任务详情窗口”打开游戏自带的窗口。"
 L["Click a focused quest to unfocus it"] = "点击正在超级追踪的任务以取消"
 L["Click the focused quest again to unfocus it. With Split quest click on, click its icon."] = "再次点击正在超级追踪的任务即可取消。开启“任务点击分离”时，请点击其图标。"
 L["Focus newly accepted quests"] = "超级追踪新接受的任务"
@@ -803,6 +805,12 @@ L["Delve and Scenario Spells"] = "地下堡和场景战役法术"
 -- UI/Minimize.lua
 L["You cannot expand the tracker in combat while a quest item or spell button is out."] = "显示任务物品或法术按钮时，战斗中无法展开追踪框。"
 
+-- UI/QuestDetails.lua
+L["%d XP"] = "%d 经验"
+L["Choose one:"] = "选择奖励："
+L["Track Quest"] = "追踪任务"
+L["Show on Map"] = "在地图上显示"
+
 -- UI/QuestieCoexist.lua
 L["Questie's own quest tracker is on screen alongside this one.\n\nHide Questie's tracker? You can change this later on the General tab. This only hides the frame, and leaves Questie's settings and tracked quests alone."] = "Questie 自带的任务追踪器正与此追踪器一同显示在屏幕上。\n\n是否隐藏 Questie 的追踪器？之后可在「通用」标签页中更改。此操作仅隐藏框体，不会改动 Questie 的设置或它所追踪的任务。"
 L["Hide it"] = "隐藏它"
@@ -815,8 +823,6 @@ L["+%d ilvl upgrade"] = "+%d 物品等级提升"
 L["%d ilvl lower"] = "物品等级低 %d"
 L["Same item level"] = "相同物品等级"
 L["ilvl %d"] = "物品等级 %d"
-L["%d XP"] = "%d 经验"
-L["Choose one:"] = "选择奖励："
 L["Time Left: "] = "剩余时间："
 L["Click the icon to focus this quest, or again to clear it."] = "点击图标以超级追踪此任务，再次点击则取消。"
 L["Click the title to open the quest log."] = "点击标题打开任务日志。"
@@ -825,6 +831,8 @@ L["This quest cannot be shared."] = "此任务无法共享。"
 -- UI/Row.lua
 L["Complete"] = "已完成"
 L["%d yd"] = "%d码"
+L["Stop the voice-over"] = "停止语音"
+L["Play this quest's voice-over"] = "播放此任务的语音"
 L["Find Group"] = "寻找队伍"
 L["Open the Premade Group Finder for this quest."] = "为该任务打开预创建队伍查找器"
 
@@ -837,7 +845,6 @@ L["You cannot open the map from the tracker while in combat."] = "战斗中无�
 L["While the Gamepad UI is on, open the map with your controller."] = "启用手柄界面时，请用手柄打开地图。"
 L["Pin to tracker"] = "固定到追踪器"
 L["Unpin from tracker"] = "从追踪框取消固定"
-L["Track Quest"] = "追踪任务"
 L["Focus"] = "超级追踪"
 L["Unfocus"] = "取消超级追踪"
 L["Super-track (follow arrow)"] = "超级追踪（跟随导航箭头）"

@@ -9,6 +9,15 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.39.0", date = "2026-12-17",
+        sections = {
+            { head = "New Features", items = {
+                "On WoW Forever, a quest's details open again from the tracker, now in a Quest Details window of the tracker's own beside it. A quest title with Split quest click on, Open in Map & Quest Log, a click shortcut set to it, and Pop Out Quest Details all open it. It shows the quest's objectives text and objectives, its description and its rewards, and pointing at an item reward shows the item. Its buttons show the quest on the map, share it while you are in a group, track or untrack it, and close the window, and a second click on the title closes it too. Show on Map follows the quest and opens the map on its zone. The window opens in a fight as well, but Show on Map does not open the map during a fight or while the Gamepad UI is on, and chat says so. Since 2.32.1 the title and Open in Map & Quest Log opened only the map, as did its click shortcut once 2.36.0 added it, because opening the game's own quest details from an addon on Forever was the likeliest cause of blocked-action errors from the map. With Kerzo's Classic Quest Log installed the quest still goes to Classic Quest Log first, Pop Out included, and the window opens instead during a fight, while the Gamepad UI is on, or when Classic Quest Log is set to Blizzard Default or a world map choice. To keep the map alone, untick the new Open quest details in the tracker's window box on the Tracker tab's Clicking and Focus card, which also gives Pop Out the game's own window again. Retail, Classic Era and TBC Anniversary open quests as before. Requested by Vrgasek. Suggested by Tjuv.",
+                "With Spoken installed on WoW Forever, Classic Era or TBC Anniversary, a quest Spoken has a voice-over for gets a small Play button at the right end of its title, and in the Quest Details window on Forever. Click it to hear the quest, and click it again to stop it, or to cancel it while it waits behind another line. It follows Spoken's own Show Play Button settings, the one for quest trackers on the titles and the one for the quest log in the window, so turning one off there hides that button here too. Suggested by Tjuv.",
+            } },
+        },
+    },
+    {
         version = "2.38.0", date = "2026-12-17",
         sections = {
             { head = "New Features", items = {
@@ -328,14 +337,6 @@ ns.Changelog = {
                 "Abandon Quest is now in the right-click menu on Classic Era and TBC Anniversary too, as it already was on retail and WoW Forever. It asks first with the game's own confirmation, which warns you about any quest items you would lose, and it cannot be used during a fight.",
                 "On retail and WoW Forever, hovering a quest while you are in a group now also lists your party members' progress on it, under the game's own heading, whenever one of them has the quest, as Blizzard's quest log does. Classic Era and TBC Anniversary do not give addons this information, so nothing changes there.",
                 "A new Hide finished objectives box on the Tracker tab, under Simplify Mode, hides the objectives you have already finished and keeps every one still left to do. It is off by default. Simplify Mode, which shows only the first objective left, works as before, and the new box is dimmed while it is on.",
-            } },
-        },
-    },
-    {
-        version = "2.16.0", date = "2026-11-17",
-        sections = {
-            { head = "New Features", items = {
-                "Elite quests and quest types can now show in the tracker on WoW Forever, Classic Era and TBC Anniversary, the way Blizzard's own tracker shows them on WoW Forever. With Show quest level prefix ticked, on the Tracker tab's Quest Row Details card, an elite quest's level reads [21+], and a new box under it, Show quest type tags, adds the quest's type after its title, such as (Elite), (Dungeon), (Raid) or (PvP), in your game's own words. On TBC Anniversary the game calls elite quests group quests, so there they read (Group). Show quest type tags is on by default, because Blizzard's own quest log shows these, so untick it on the Tracker tab if you would rather not see them. Retail's own tracker shows neither for ordinary quests, so the box is not on the Tracker tab there. Requested by jaerb.",
             } },
         },
     },

@@ -116,11 +116,24 @@ tooltips on the Tracker tab.
 
 ### Kerzo's Classic Quest Log
 
-On WoW Forever, Open in Map & Quest Log, a quest title with Split quest click on, and a click
-shortcut set to Open in Map & Quest Log hand the quest to Classic Quest Log, which opens it in its
-own log, through the call it offers other addons. If its Objective Tracker Click setting is Blizzard
-Default or one of its world map choices, the world map opens instead. On retail, Classic Quest Log
-hears the click from the game itself, as it always has.
+On WoW Forever, Open in Map & Quest Log, Pop Out Quest Details, a quest title with Split quest
+click on, and a click shortcut set to Open in Map & Quest Log hand the quest to Classic Quest Log,
+which opens it in its own log, through the call it offers other addons. During a fight, while the
+Gamepad UI is on, or if its Objective Tracker Click setting is Blizzard Default or one of its world
+map choices, the tracker's own Quest Details window opens instead. With Open quest details in the
+tracker's window unticked, Pop Out opens the game's own window, a Blizzard Default or world map
+setting opens the world map, and during a fight or while the Gamepad UI is on nothing opens and chat
+says so, as before. On retail, Classic Quest Log hears the click from the game itself, as it always
+has.
+
+### Spoken
+
+On WoW Forever, Classic Era and TBC Anniversary, a quest Spoken has a voice-over for gets a small
+Play button at the right end of its title, and in the Quest Details window on Forever. Click it to
+hear the quest, and click it again to stop it, or to cancel it while it waits behind another line.
+It follows Spoken's own Show Play Button settings, the quest tracker one on the titles and the quest
+log one in the window, and the tracker talks to Spoken only through the calls Spoken publishes for
+other addons.
 
 ### Everything Quests, the companion addon
 
@@ -407,11 +420,16 @@ to unfocus it makes a click on the quest you are following unfocus it, and turni
 accepted quests stops the game focusing each quest you accept while nothing is focused. With Split
 quest click on, clicking a quest's icon focuses it and clicking its title opens it in the quest log,
 and a second click on the title closes the map, or the quest log on Classic, again. Clicking another
-quest's title while it is open shows that quest instead. On WoW Forever the title and the menu's Open
-in Map item open the map on the quest's zone instead, without its details, and a second click leaves
-the map open. With Kerzo's Classic Quest Log installed they open the quest in that log instead. There,
-in a fight or while the Gamepad UI is on, neither is opened from the tracker, and chat says so. A
-finished quest that is turned in from the tracker rather than at an NPC, such as a Prey hunt,
+quest's title while it is open shows that quest instead. On WoW Forever the title, the menu's Open
+in Map and Pop Out items, and a click shortcut set to Open in Map open the tracker's own Quest Details
+window beside it instead, since opening the game's details from an addon there was the likeliest
+cause of blocked map pins. It holds the quest's objectives text and objectives, its description and
+its rewards, with Show on Map, Share Quest, Track or Untrack Quest and Close at the bottom. A second
+click on the title closes it. It opens in a fight too, while Show on Map does not open the map during
+a fight or while the Gamepad UI is on, and chat says so. With Kerzo's Classic Quest Log installed the
+quest goes to that log first, out of a fight and while the Gamepad UI is off. To go back to the map
+alone, untick Open quest details in the tracker's window on the Tracker tab's Clicking and Focus
+card. A finished quest that is turned in from the tracker rather than at an NPC, such as a Prey hunt,
 shows a click to complete line, and left-clicking it should open the reward window instead. That last part could
 not be tested on a finished hunt before release, so please report anything that looks wrong.
 Shift-click a quest

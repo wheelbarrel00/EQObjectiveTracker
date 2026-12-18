@@ -234,6 +234,7 @@ DB.defaults = {
             buttonsOnMouseover   = false,
             showMinimizeButton   = false,
             splitQuestClick      = false,
+            questDetailsWindow   = true,
             clickToUnfocus       = false,
             clickOpenLog         = "none",
             -- Shift with the left button untracked before shortcuts could be bound.

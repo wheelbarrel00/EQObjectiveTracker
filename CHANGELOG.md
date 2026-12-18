@@ -5,6 +5,13 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.39.0] - 2026-12-17
+
+### New Features
+
+- On WoW Forever, a quest's details open again from the tracker, now in a Quest Details window of the tracker's own beside it. A quest title with Split quest click on, Open in Map & Quest Log, a click shortcut set to it, and Pop Out Quest Details all open it. It shows the quest's objectives text and objectives, its description and its rewards, and pointing at an item reward shows the item. Its buttons show the quest on the map, share it while you are in a group, track or untrack it, and close the window, and a second click on the title closes it too. Show on Map follows the quest and opens the map on its zone. The window opens in a fight as well, but Show on Map does not open the map during a fight or while the Gamepad UI is on, and chat says so. Since 2.32.1 the title and Open in Map & Quest Log opened only the map, as did its click shortcut once 2.36.0 added it, because opening the game's own quest details from an addon on Forever was the likeliest cause of blocked-action errors from the map. With Kerzo's Classic Quest Log installed the quest still goes to Classic Quest Log first, Pop Out included, and the window opens instead during a fight, while the Gamepad UI is on, or when Classic Quest Log is set to Blizzard Default or a world map choice. To keep the map alone, untick the new Open quest details in the tracker's window box on the Tracker tab's Clicking and Focus card, which also gives Pop Out the game's own window again. Retail, Classic Era and TBC Anniversary open quests as before. Requested by Vrgasek. Suggested by Tjuv.
+- With Spoken installed on WoW Forever, Classic Era or TBC Anniversary, a quest Spoken has a voice-over for gets a small Play button at the right end of its title, and in the Quest Details window on Forever. Click it to hear the quest, and click it again to stop it, or to cancel it while it waits behind another line. It follows Spoken's own Show Play Button settings, the one for quest trackers on the titles and the one for the quest log in the window, so turning one off there hides that button here too. Suggested by Tjuv.
+
 ## [2.38.0] - 2026-12-17
 
 ### New Features
