@@ -3013,6 +3013,8 @@ function Tracker:OnEnable()
 
     local Distance = ns:GetModule("Distance")
     if Distance then Distance:OnDirty(function() self:Refresh() end) end
+    local Chain = ns:GetModule("Chain")
+    if Chain then Chain:OnDirty(function() self:Refresh() end) end
 
     -- The level-gap title color (Era and TBC, and any quest without the game's answer) is
     -- player-level relative, so on a ding it is the COMPARISON BASE that moved and no memoized

@@ -9,6 +9,18 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.40.0", date = "2026-12-20",
+        sections = {
+            { head = "New Features", items = {
+                "A quest's place in its chain can now follow its title. Tick the new Show chain progress after quest titles box on the Tracker tab's Quest Row Details card, and a quest that is part of a chain shows where it sits, in gray, such as (2/8). With XP or distance after titles on, the step comes first in the same brackets, as in (2/8, 450 XP, 120 yd). On retail the count follows the game's own storyline for that quest, and a campaign counts within its chapter. On WoW Forever, Classic Era and TBC Anniversary the game keeps no chains, so the count comes from Everything Quests' Chain Guide once an Everything Quests update adds it. There, quests you can do side by side share a step, and the total is the chain's longest path. A quest that is not part of a chain shows nothing. The box is off by default, and the Loaded preset ticks it. /eqot status has a new line for it. Requested by Vrgasek.",
+            } },
+            { head = "Improvements", items = {
+                "WoW Forever TOC update for the upcoming 1.60.2 patch. The WoW Forever .toc now lists 1.60.1 and the upcoming 1.60.2, so EQ Objective Tracker does not show as out of date when that patch arrives.",
+                "For addon authors: new AddChainSource, RemoveChainSource and ChainChanged calls on the public API let an addon that knows quest chains supply each quest's step and the chain's total where the game has none, as Everything Quests will on WoW Forever, Classic Era and TBC Anniversary.",
+            } },
+        },
+    },
+    {
         version = "2.39.0", date = "2026-12-17",
         sections = {
             { head = "New Features", items = {
@@ -326,17 +338,6 @@ ns.Changelog = {
             { head = "New Features", items = {
                 "On Classic Era and TBC Anniversary, the Distance sort order now works with Everything Quests 2.14.0 or later installed. The nearest quest comes first and the list re-sorts as you move, a quest ready to turn in is measured to where you hand it in, and quests on another continent, inside a dungeon or raid, or with no known location go to the bottom. Picking Distance again on the sort button reverses it, as on retail. These versions of the game cannot measure how far away a quest is, so without Everything Quests the order still does nothing there, and its tooltip now says so.",
                 "Other addons can now supply quest distances on versions of the game that have none of their own, through new calls on the public API: AddDistanceSource, which registers a function asked how many yards away a quest is, and DistanceChanged, which asks for a re-sort when those answers move (RemoveDistanceSource takes the function back). /eqot status counts them, and its distance line says where the distances come from.",
-            } },
-        },
-    },
-    {
-        version = "2.17.0", date = "2026-11-19",
-        sections = {
-            { head = "New Features", items = {
-                "Share Quest is now in the right-click menu. While you are in a group, right-click a quest the game lets you share and pick Share Quest to offer it to your party, as the Share button in the quest log does. It works on every version of the game, Classic Era and TBC Anniversary included. It cannot be used during a fight, and says so in chat.",
-                "Abandon Quest is now in the right-click menu on Classic Era and TBC Anniversary too, as it already was on retail and WoW Forever. It asks first with the game's own confirmation, which warns you about any quest items you would lose, and it cannot be used during a fight.",
-                "On retail and WoW Forever, hovering a quest while you are in a group now also lists your party members' progress on it, under the game's own heading, whenever one of them has the quest, as Blizzard's quest log does. Classic Era and TBC Anniversary do not give addons this information, so nothing changes there.",
-                "A new Hide finished objectives box on the Tracker tab, under Simplify Mode, hides the objectives you have already finished and keeps every one still left to do. It is off by default. Simplify Mode, which shows only the first objective left, works as before, and the new box is dimmed while it is on.",
             } },
         },
     },

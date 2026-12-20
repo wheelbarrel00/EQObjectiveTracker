@@ -120,6 +120,8 @@ function Feed:Build()
     if DistanceMod then DistanceMod:Sync(cfg and cfg.sortMode, spaces.quest, showDistance) end
     local Voice = ns:GetModule("Voice")
     local voiceOn = Voice ~= nil and Voice:Shown()
+    local Chain = ns:GetModule("Chain")
+    local chainOn = Chain ~= nil and cfg ~= nil and cfg.showQuestChain == true
     local nVoiced = 0
     -- Assigned on every pass, since entries are pooled.
     for i = 1, nQuestShown do
@@ -127,6 +129,12 @@ function Feed:Build()
         e.distance = (showDistance and DistanceMod and DistanceMod:Yards(e.id)) or nil
         e.voiced = (voiceOn and Voice:Has(e.id)) or nil
         if e.voiced then nVoiced = nVoiced + 1 end
+        -- Only a quest row's title draws it, so world quests are not asked.
+        if chainOn and e.providerID == "quests" then
+            e.chainStep, e.chainTotal = Chain:For(e.id)
+        else
+            e.chainStep, e.chainTotal = nil, nil
+        end
     end
     if Voice then Voice:NoteRows(nVoiced) end
     sortRules.finishedLast = cfg ~= nil and cfg.sortFinishedLast == true

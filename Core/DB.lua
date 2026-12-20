@@ -222,6 +222,7 @@ DB.defaults = {
             showQuestID          = false,
             showQuestXP          = false,
             showQuestDistance    = false,
+            showQuestChain       = false,
             showQuestText        = false,
             showRecentlyAddedTag = true,
             showOptionsIcon      = true,

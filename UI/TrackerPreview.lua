@@ -47,6 +47,7 @@ function Preview:Samples()
         quests = {
             quest(90002, "quests", "Wolves at the Door", {
                 addedAt = time(), zone = "Ashwood Glen", xp = 450, distance = 120,
+                chainStep = 2, chainTotal = 8,
                 repeatTag = DAILY, tags = { daily = DAILY and true or nil },
                 lines = { { text = "4/8 Gray wolves slain", kind = LINE.OBJECTIVE },
                           { text = "Speak with the innkeeper", kind = LINE.OBJECTIVE } },

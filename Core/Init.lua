@@ -2,7 +2,7 @@ local addonName, ns = ...
 
 _G.EQObjectiveTracker = ns
 ns.NAME    = addonName
-ns.VERSION = "2.39.0"
+ns.VERSION = "2.40.0"
 
 ns.modules     = {}
 ns.moduleOrder = {}
@@ -82,7 +82,7 @@ local NEVER_SKIP = {
 -- only notes the quests that left it, LogCount, which only marks its count stale, and the Gamepad UI's
 -- questions and quest item key, which work with Blizzard's tracker. WorldQuestKeep goes too, since the
 -- options never build its box then and a saved tick would keep adding watches nobody can turn off. Pulse
--- draws on EQOT's tracker only, GamepadNav walks it, and QuestDetails and Voice serve its rows.
+-- draws on EQOT's tracker only, GamepadNav walks it, and QuestDetails, Voice and Chain serve its rows.
 -- Tracker is in NEVER_SKIP and stands down in its own OnEnable.
 local STAND_DOWN = {
     Blizzard = true, QuestLogChecks = true, QuestieCoexist = true, EllesmereCoexist = true,
@@ -91,7 +91,7 @@ local STAND_DOWN = {
     SuperTrackPersist = true, WatchPersist = true,
     WorldQuestKeep = true, Pulse = true,
     Minimize = true, GamepadNav = true,
-    QuestDetails = true, Voice = true,
+    QuestDetails = true, Voice = true, Chain = true,
 }
 
 -- Latched by DB:OnInitialize, so it reads false until then and never changes mid-session.

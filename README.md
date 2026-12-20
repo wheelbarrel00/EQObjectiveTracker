@@ -69,6 +69,8 @@ focusing a quest also points a TomTom arrow at it.
   distance after quest titles and for Follow the closest quest, since these clients cannot measure
   how far away a quest is. Without it the Distance order does nothing, no distance shows, and Follow
   the closest quest says it needs Everything Quests.
+- **Chain progress needs Everything Quests** (from an Everything Quests update that adds it), since
+  these clients keep no quest chains. Without it Show chain progress after quest titles shows nothing.
 - Some options still appear that cannot do anything on Classic, for the same reasons.
 
 ### Questie
@@ -141,7 +143,8 @@ Everything Quests adds the other half of the picture, map pins and a TomTom wayp
 among them. It carries the quest database, so it is what turns a focused row into an arrow (on
 retail once you tick its TomTom arrow for the focused quest box), and on WoW Forever it is what counts a zone's quests for the zone progress bar. On Classic Era and
 TBC Anniversary it is what tells the Distance sort order, and the distance after a quest's title,
-how far away each quest is.
+how far away each quest is. On all three, once an Everything Quests update adds it, its Chain Guide
+gives a quest's place in its chain for Show chain progress after quest titles.
 Its Classic support is still growing - check its own page for what it covers today.
 Installing it pulls this tracker in automatically. Without it, this addon is the tracker only.
 
@@ -276,6 +279,11 @@ distances, as the Distance sort does.
   box on the Tracker tab and off by default. The distance follows you as you move and leaves the
   order of your quests alone, and on Classic Era and TBC Anniversary it needs Everything Quests.
   Neither shows on world quests or bonus objectives
+- **A quest's place in its chain after its title**, in gray, such as (2/8), behind Show chain progress
+  after quest titles on the Tracker tab, off by default, and first in the brackets beside the XP and
+  distance. Retail counts along the game's own storyline for the quest, a campaign within its chapter.
+  WoW Forever, Classic Era and TBC Anniversary keep no chains, so there it needs Everything Quests'
+  Chain Guide, where quests done side by side share a step and the total is the chain's longest path
 - **Objective counts where you want them**, picked with Objective Numbers on the Tracker tab: before
   the text as the game writes them (the default), at the end of the line, such as Kobold Vermin
   slain 0/8, or lined up in one column at the right of the quest's text, left of any item button,
@@ -619,8 +627,8 @@ on an annotated `v` tag. A tag whose name carries a prerelease suffix, such as
 
 Another addon can add its own entries to a quest's right-click menu and its own icons to the
 tracker header, follow whichever quest is focused, keep its own frames clear of the quest
-list, count a zone for the zone progress bar, and say how far away each quest is where the game
-cannot, through the global `EQObjectiveTracker`:
+list, count a zone for the zone progress bar, and say how far away each quest is and where it sits in
+its chain where the game cannot, through the global `EQObjectiveTracker`:
 
 ```lua
 local API = EQObjectiveTracker:GetModule("API")
@@ -637,6 +645,8 @@ API:ZoneCountChanged()
 local shown = API:ZoneBarShown()
 API:AddDistanceSource{ id = "mine", distance = function(questID) return yards end }
 API:DistanceChanged()
+API:AddChainSource{ id = "mine", chain = function(questID) return step, total end }
+API:ChainChanged()
 ```
 
 A header icon's tooltip must be a string. Any other value is ignored, and the icon is added
@@ -698,6 +708,22 @@ finite number of 0 or more, counts as nil, and `/eqot status` names the last rai
 `DistanceChanged` from inside `distance`, or the tracker re-reads and redraws without end.
 `RemoveDistanceSource(id)` takes a source back. Everything Quests uses these on Classic Era and TBC
 Anniversary.
+
+`chain` is called with a quest ID and returns the quest's step in its chain and the chain's total, or
+nil when the quest is in no chain it knows, which passes the quest to the next source and, on retail,
+to the game's own storyline. Sources are asked before the game, only while Show chain progress after
+quest titles is on, and only for the quests the tracker shows in its quest sections. A step and a total
+must be whole numbers with the step from 1 to the total, or the answer counts as nil, and a source that
+raises counts as nil too, with `/eqot status` naming the last raise. A total of 1 shows nothing. A nil
+answer is kept like any other, at once where the game keeps no chains and on retail once a few retries
+over about ten seconds have passed while the game's quest lines load, and a game answer is kept at once,
+so a source whose data is not ready when first asked should call `ChainChanged()` once it is. Each
+answer is kept until its quest is turned in or removed, a source is added or removed, the box is
+ticked or unticked, or `ChainChanged()` is called, which drops every kept answer a frame later however many times it
+was called, so call it when a turn-in or a level moves your answers. Never call it from inside `chain`.
+`RemoveChainSource(id)` takes a source back. Everything Quests answers these on WoW Forever, Classic
+Era and TBC Anniversary, where the game keeps no quest chains, from the Everything Quests update that
+adds it.
 
 ## License
 

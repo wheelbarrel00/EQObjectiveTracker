@@ -5,6 +5,17 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.40.0] - 2026-12-20
+
+### New Features
+
+- A quest's place in its chain can now follow its title. Tick the new Show chain progress after quest titles box on the Tracker tab's Quest Row Details card, and a quest that is part of a chain shows where it sits, in gray, such as (2/8). With XP or distance after titles on, the step comes first in the same brackets, as in (2/8, 450 XP, 120 yd). On retail the count follows the game's own storyline for that quest, and a campaign counts within its chapter. On WoW Forever, Classic Era and TBC Anniversary the game keeps no chains, so the count comes from Everything Quests' Chain Guide once an Everything Quests update adds it. There, quests you can do side by side share a step, and the total is the chain's longest path. A quest that is not part of a chain shows nothing. The box is off by default, and the Loaded preset ticks it. `/eqot status` has a new line for it. Requested by Vrgasek.
+
+### Improvements
+
+- WoW Forever TOC update for the upcoming 1.60.2 patch. The WoW Forever `.toc` now lists 1.60.1 and the upcoming 1.60.2, so EQ Objective Tracker does not show as out of date when that patch arrives.
+- For addon authors: new `AddChainSource`, `RemoveChainSource` and `ChainChanged` calls on the public API let an addon that knows quest chains supply each quest's step and the chain's total where the game has none, as Everything Quests will on WoW Forever, Classic Era and TBC Anniversary.
+
 ## [2.39.0] - 2026-12-17
 
 ### New Features

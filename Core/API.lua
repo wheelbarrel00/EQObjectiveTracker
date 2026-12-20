@@ -14,6 +14,7 @@ API.focusListeners  = {}
 API.layoutListeners = {}
 API.zoneCounters    = {}
 API.distanceSources = {}
+API.chainSources    = {}
 
 local function slotFor(list, id)
     for i = 1, #list do
@@ -317,6 +318,62 @@ function API:DistanceChanged()
     C_Timer.After(0, flushDistance)
 end
 
+-- For an addon that knows quest chains the game does not (Everything Quests on WoW Forever, Era and TBC).
+-- chain(questID) answers the quest's step and the chain's total, or nil to pass the quest on.
+function API:AddChainSource(spec)
+    if type(spec) ~= "table" or type(spec.id) ~= "string" then return false end
+    if type(spec.chain) ~= "function" then return false end
+    self.chainSources[slotFor(self.chainSources, spec.id)] = { id = spec.id, chain = spec.chain }
+    self.chainSourceError = nil
+    self:ChainChanged()
+    return true
+end
+
+function API:RemoveChainSource(id)
+    for i = #self.chainSources, 1, -1 do
+        if self.chainSources[i].id == id then table.remove(self.chainSources, i) end
+    end
+    self.chainSourceError = nil
+    self:ChainChanged()
+end
+
+local function wholeNumber(n)
+    return type(n) == "number" and n >= 1 and n < math.huge and n == math.floor(n)
+end
+
+-- In registration order, as DistanceFor walks: a raise or an answer outside 1 <= step <= total passes the quest on.
+function API:ChainFor(questID)
+    local list = self.chainSources
+    for i = 1, #list do
+        local it = list[i]
+        if it then
+            local okCall, step, total = pcall(it.chain, questID)
+            if not okCall then
+                self.chainSourceError = it.id .. " raised: " .. (type(step) == "string" and step or type(step))
+            elseif wholeNumber(step) and wholeNumber(total) and step <= total then
+                return step, total
+            end
+        end
+    end
+    return nil
+end
+
+local chainQueued = false
+
+local function flushChain()
+    chainQueued = false
+    local Chain = ns:GetModule("Chain")
+    if Chain then Chain:Forget() end
+end
+
+-- A source calls this when a chain's answers move, such as on a turn-in. A frame later, however many calls
+-- came, the kept answers drop and the next redraw asks again. Never call it from inside chain.
+function API:ChainChanged()
+    if chainQueued then return end
+    chainQueued = true
+    C_Timer.After(0, flushChain)
+end
+
 -- Two answers on purpose: the mode this session runs in, fixed at login, and the saved choice,
 -- which only a reload applies. A caller reading Blizzard's watch list needs the first.
 function API:UsesBlizzardTracker()
@@ -348,8 +405,8 @@ function API:DebugLine()
     local l, r, t, b = self:GetListBounds()
     local list = l and ("%.0f,%.0f,%.0f,%.0f"):format(l, r, t, b) or "none"
     return ("api: %d header icon(s), %d menu item(s), %d focus listener(s), %d layout listener(s)"
-            .. ", %d zone counter(s), %d distance source(s) | focus %s:%s%s | list %s")
+            .. ", %d zone counter(s), %d distance source(s), %d chain source(s) | focus %s:%s%s | list %s")
         :format(#self.headerIcons, #self.menuItems, #self.focusListeners, #self.layoutListeners,
-                #self.zoneCounters, #self.distanceSources, tostring(providerID), tostring(entryID),
+                #self.zoneCounters, #self.distanceSources, #self.chainSources, tostring(providerID), tostring(entryID),
                 follows and ", follows super-track" or "", list)
 end

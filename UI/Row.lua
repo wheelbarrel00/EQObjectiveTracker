@@ -686,6 +686,11 @@ local extras = {}
 -- The figures a player chose to see after a quest's title, in gray, or "" with none.
 local function titleExtras(entry, cfg)
     local n = 0
+    local total = entry.chainTotal
+    if cfg.showQuestChain == true and type(total) == "number" and total > 1 and type(entry.chainStep) == "number" then
+        n = n + 1
+        extras[n] = ("%d/%d"):format(entry.chainStep, total)
+    end
     if cfg.showQuestXP == true and type(entry.xp) == "number" and entry.xp > 0 then
         n = n + 1
         extras[n] = L["%d XP"]:format(entry.xp)

@@ -791,6 +791,18 @@ Options:RegisterTab({
             and L["Adds how far away each quest is after its title, in gray, such as (120 yd), updated as you move. A quest ready to turn in measures to its turn-in point, and a quest with no known place shows nothing. Off by default."]
             or L["Adds how far away each quest is after its title, in gray, such as (120 yd), updated as you move. A quest ready to turn in measures to its turn-in point, and a quest with no known place shows nothing. Off by default. On this version of the game, distances need Everything Quests installed."])
 
+        local Chain = ns:GetModule("Chain")
+        local getChain, setChain = rowSetting("showQuestChain")
+        local chainCheck = self:CreateCheckbox(content, L["Show chain progress after quest titles"], getChain, function(v)
+            -- Dropped first, so the redraw that follows asks again.
+            if Chain then Chain:Forget() end
+            setChain(v)
+        end)
+        questRows:Add(chainCheck)
+        self:AttachTooltip(chainCheck, L["Show chain progress after quest titles"], (Chain and Chain:FromGame())
+            and L["Adds a quest's place in its quest chain after its title, in gray, such as (2/8), counted along the game's own storyline. A quest that is not part of a chain shows nothing. Off by default."]
+            or L["Adds a quest's step in its quest chain after its title, in gray, such as (2/8). Quests you can do side by side share a step. A quest that is not part of a chain shows nothing. Off by default. On this version of the game, chain progress needs Everything Quests installed."])
+
         local getItems, setItems = rowSetting("showItemButtons", true)
         local itemBtnCheck = self:CreateCheckbox(content, L["Show usable quest item buttons"], getItems, function(v)
             setItems(v)

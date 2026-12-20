@@ -261,6 +261,9 @@ L["Adds the XP each quest gives after its title, in gray, such as (450 XP). A qu
 L["Show distance after quest titles"] = true
 L["Adds how far away each quest is after its title, in gray, such as (120 yd), updated as you move. A quest ready to turn in measures to its turn-in point, and a quest with no known place shows nothing. Off by default."] = true
 L["Adds how far away each quest is after its title, in gray, such as (120 yd), updated as you move. A quest ready to turn in measures to its turn-in point, and a quest with no known place shows nothing. Off by default. On this version of the game, distances need Everything Quests installed."] = true
+L["Show chain progress after quest titles"] = true
+L["Adds a quest's place in its quest chain after its title, in gray, such as (2/8), counted along the game's own storyline. A quest that is not part of a chain shows nothing. Off by default."] = true
+L["Adds a quest's step in its quest chain after its title, in gray, such as (2/8). Quests you can do side by side share a step. A quest that is not part of a chain shows nothing. Off by default. On this version of the game, chain progress needs Everything Quests installed."] = true
 L["Show usable quest item buttons"] = true
 L["Puts a button on the tracker row of any quest that carries a usable item, so you can use it without opening your bags."] = true
 L["Show quest item buttons only on mouseover"] = true
