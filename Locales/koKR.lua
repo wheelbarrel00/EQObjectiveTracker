@@ -209,6 +209,7 @@ L["Quests the game's own tracker lists first, such as meta quests, sort above th
 L["Filters"] = "필터"
 L["Show or hide this category of entry in the tracker."] = "이 분류의 항목을 추적기에 표시할지 정합니다."
 L["Show only quests in current zone"] = "현재 지역의 퀘스트만 표시"
+L["Only show quests your quest log lists under your current zone. With Everything Quests installed, quests with something left to do in your zone and finished quests you turn in there show too. While To-Do Mode is on, its picked count decides this instead."] = "퀘스트 일지의 현재 지역 머리글 아래에 있는 퀘스트만 표시합니다. Everything Quests가 설치되어 있으면 현재 지역에서 할 일이 남은 퀘스트와 현재 지역에서 반납하는 완료 퀘스트도 표시합니다. '할 일 모드'가 켜져 있으면 대신 선택한 개수가 이를 정합니다."
 L["Only show entries with an objective on your current map. Entries whose provider cannot tell are always shown. While To-Do Mode is on, its picked count decides this instead."] = "현재 지도에 목표가 있는 항목만 표시합니다. 제공자가 판별할 수 없는 항목은 항상 표시됩니다. '할 일 모드'가 켜져 있으면 대신 선택한 개수가 이를 정합니다."
 L["Always show campaign quests"] = "대장정 퀘스트 항상 표시"
 L["Campaign quests from every zone stay on the tracker, even while Show only quests in current zone is on. In To-Do Mode they also show, and count, in the views for your zone."] = "현재 지역의 퀘스트만 표시가 켜져 있어도 모든 지역의 대장정 퀘스트가 추적기에 남아 있습니다. '할 일 모드'에서도 이 지역 보기에 표시되고 개수에 포함됩니다."

@@ -1104,6 +1104,7 @@ function Quests:Enable(notifyDirty)
     Events:On("UNIT_LEVEL", function(_, unit) if unit == "player" then markDynamic() end end)
     Events:On("SUPER_TRACKING_CHANGED",   markDynamic)
     Events:On("ZONE_CHANGED_NEW_AREA",    markZone)
+    Events:On("PLAYER_REGEN_ENABLED",     function() if QuestItems:Release() then markDynamic() end end)
 
     -- Blizzard fires nothing when a quest item arrives by any route other than looting, so
     -- withdrawing 5 of 8 from the bank leaves the row reading 3/8 until an unrelated quest event

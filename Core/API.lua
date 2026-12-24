@@ -15,6 +15,7 @@ API.layoutListeners = {}
 API.zoneCounters    = {}
 API.distanceSources = {}
 API.chainSources    = {}
+API.zoneSources     = {}
 
 local function slotFor(list, id)
     for i = 1, #list do
@@ -374,6 +375,62 @@ function API:ChainChanged()
     C_Timer.After(0, flushChain)
 end
 
+-- For an addon that knows where quests are on a client whose map does not (Everything Quests on Classic Era and
+-- TBC). inZone(questID, mapID) answers true when the quest's next step is on that map, false when it is
+-- elsewhere, or nil to pass the quest on. A quest under your zone's heading counts whatever this answers.
+function API:AddZoneSource(spec)
+    if type(spec) ~= "table" or type(spec.id) ~= "string" then return false end
+    if type(spec.inZone) ~= "function" then return false end
+    self.zoneSources[slotFor(self.zoneSources, spec.id)] = { id = spec.id, inZone = spec.inZone }
+    self.zoneSourceError = nil
+    self:ZonesChanged()
+    return true
+end
+
+function API:RemoveZoneSource(id)
+    for i = #self.zoneSources, 1, -1 do
+        if self.zoneSources[i].id == id then table.remove(self.zoneSources, i) end
+    end
+    self.zoneSourceError = nil
+    self:ZonesChanged()
+end
+
+-- In registration order, the first true or false wins. Asked with the player's own map, and never without one.
+function API:InZone(questID)
+    local list = self.zoneSources
+    if #list == 0 or not (C_Map and C_Map.GetBestMapForUnit) then return nil end
+    local mapID = C_Map.GetBestMapForUnit("player")
+    if not mapID or mapID <= 0 then return nil end
+    for i = 1, #list do
+        local it = list[i]
+        if it then
+            local okCall, here = pcall(it.inZone, questID, mapID)
+            if not okCall then
+                self.zoneSourceError = it.id .. " raised: " .. (type(here) == "string" and here or type(here))
+            elseif type(here) == "boolean" then
+                return here
+            end
+        end
+    end
+    return nil
+end
+
+local zonesQueued = false
+
+local function flushZones()
+    zonesQueued = false
+    local Tracker = ns:GetModule("Tracker")
+    if Tracker and Tracker.Refresh then Tracker:Refresh() end
+end
+
+-- A source calls this when its answers move. No answer is kept, so a redraw a frame later asks again. Never call
+-- it from inside inZone, or the tracker redraws without end.
+function API:ZonesChanged()
+    if zonesQueued then return end
+    zonesQueued = true
+    C_Timer.After(0, flushZones)
+end
+
 -- Two answers on purpose: the mode this session runs in, fixed at login, and the saved choice,
 -- which only a reload applies. A caller reading Blizzard's watch list needs the first.
 function API:UsesBlizzardTracker()
@@ -405,8 +462,11 @@ function API:DebugLine()
     local l, r, t, b = self:GetListBounds()
     local list = l and ("%.0f,%.0f,%.0f,%.0f"):format(l, r, t, b) or "none"
     return ("api: %d header icon(s), %d menu item(s), %d focus listener(s), %d layout listener(s)"
-            .. ", %d zone counter(s), %d distance source(s), %d chain source(s) | focus %s:%s%s | list %s")
+            .. ", %d zone counter(s), %d distance source(s), %d chain source(s), %d zone source(s)%s"
+            .. " | focus %s:%s%s | list %s")
         :format(#self.headerIcons, #self.menuItems, #self.focusListeners, #self.layoutListeners,
-                #self.zoneCounters, #self.distanceSources, #self.chainSources, tostring(providerID), tostring(entryID),
+                #self.zoneCounters, #self.distanceSources, #self.chainSources, #self.zoneSources,
+                self.zoneSourceError and (" (" .. self.zoneSourceError .. ")") or "",
+                tostring(providerID), tostring(entryID),
                 follows and ", follows super-track" or "", list)
 end

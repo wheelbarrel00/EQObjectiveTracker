@@ -452,7 +452,9 @@ Options:RegisterTab({
         local zoneOnly = self:CreateCheckbox(content, L["Show only quests in current zone"],
             function() return DB().filters.onlyCurrentZone end,
             function(v) DB().filters.onlyCurrentZone = v; render() end,
-            L["Only show entries with an objective on your current map. Entries whose provider cannot tell are always shown. While To-Do Mode is on, its picked count decides this instead."])
+            ns:GetModule("TrackedSet")
+                and L["Only show quests your quest log lists under your current zone. With Everything Quests installed, quests with something left to do in your zone and finished quests you turn in there show too. While To-Do Mode is on, its picked count decides this instead."]
+                or L["Only show entries with an objective on your current map. Entries whose provider cannot tell are always shown. While To-Do Mode is on, its picked count decides this instead."])
         filters:Add(zoneOnly)
 
         -- Gated like the category run above. Classic has no campaigns, so it could never act.

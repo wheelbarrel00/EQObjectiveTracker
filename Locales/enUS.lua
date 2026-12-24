@@ -208,6 +208,7 @@ L["Quests the game's own tracker lists first, such as meta quests, sort above th
 L["Filters"] = true
 L["Show or hide this category of entry in the tracker."] = true
 L["Show only quests in current zone"] = true
+L["Only show quests your quest log lists under your current zone. With Everything Quests installed, quests with something left to do in your zone and finished quests you turn in there show too. While To-Do Mode is on, its picked count decides this instead."] = true
 L["Only show entries with an objective on your current map. Entries whose provider cannot tell are always shown. While To-Do Mode is on, its picked count decides this instead."] = true
 L["Always show campaign quests"] = true
 L["Campaign quests from every zone stay on the tracker, even while Show only quests in current zone is on. In To-Do Mode they also show, and count, in the views for your zone."] = true

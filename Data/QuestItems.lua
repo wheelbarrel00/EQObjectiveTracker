@@ -36,17 +36,64 @@ function QuestItems:Get(questID)
     return link, icon, charges, idx
 end
 
+-- Classic has no IsComplete. Its flag is the title call's sixth value: 1 finished, -1 failed.
+local function flagged(done)
+    return (done and done ~= 0 and done ~= -1) and true or false
+end
+
+local function finished(questID, idx)
+    if ns.Has.QuestIsComplete then return C_QuestLog.IsComplete(questID) == true end
+    if type(GetQuestLogTitle) ~= "function" then return false end
+    local _, _, _, _, _, done = GetQuestLogTitle(idx)
+    return flagged(done)
+end
+
+-- Blizzard's rule: a finished quest drops its item unless the fourth value keeps it.
+local function keepsItem(idx)
+    local _, _, _, keep = GetQuestLogSpecialItemInfo(idx)
+    return keep
+end
+
+-- The item's link while the quest needs it, else nil. Notes nothing, so asking cannot end Has's hold.
+function QuestItems:Needed(questID)
+    local link, _, _, idx = self:Get(questID)
+    if link and (not finished(questID, idx) or keepsItem(idx)) then return link end
+    return nil
+end
+
+local showing, held = {}, false
+
+-- Whether the quest gets an item button. One that finishes in a fight keeps it until the fight ends, since the
+-- button cannot be hidden before then and the title would run under it.
 function QuestItems:Has(questID)
-    local link = self:Get(questID)
-    return link and true or false
+    local shows = self:Needed(questID) ~= nil
+    if not shows and showing[questID] and InCombatLockdown() and self:Get(questID) then
+        shows, held = true, true
+    end
+    showing[questID] = shows or nil
+    return shows
+end
+
+-- True once after a fight that held a finished quest's item, so the provider reads its quests again.
+function QuestItems:Release()
+    local was = held
+    held = false
+    return was
 end
 
 -- Diagnostic for /eqot status. Counts every quest in the log that has a usable item,
 -- whatever the tracker is currently showing, so a zero tells "no quest has one" apart from
--- "the one that does is filtered out". The loop index IS the log index the API wants.
+-- "the one that does is filtered out". The loop index IS the log index the API wants. The second answer
+-- counts the finished ones that no longer need theirs.
 function QuestItems:CountInLog()
-    if not ns.Has.QuestSpecialItem then return 0 end
-    local n = 0
+    if not ns.Has.QuestSpecialItem then return 0, 0 end
+    local n, done = 0, 0
+    local function count(i, isDone)
+        local link, icon = GetQuestLogSpecialItemInfo(i)
+        if not (link and icon) then return end
+        n = n + 1
+        if isDone and not keepsItem(i) then done = done + 1 end
+    end
     if ns.Has.QuestLog then
         for i = 1, C_QuestLog.GetNumQuestLogEntries() do
             local info = C_QuestLog.GetInfo(i)
@@ -54,21 +101,17 @@ function QuestItems:CountInLog()
             -- so counting them would read as a filter problem rather than correct behavior.
             if info and not info.isHeader and not info.isHidden
                and not (C_QuestLog.IsWorldQuest and C_QuestLog.IsWorldQuest(info.questID)) then
-                local link, icon = GetQuestLogSpecialItemInfo(i)
-                if link and icon then n = n + 1 end
+                count(i, finished(info.questID, i))
             end
         end
     elseif type(GetQuestLogTitle) == "function" then
         for i = 1, MAX_LOG_INDEX do
-            local title, _, _, isHeader = GetQuestLogTitle(i)
+            local title, _, _, isHeader, _, isComplete = GetQuestLogTitle(i)
             if not title then break end
-            if not isHeader then
-                local link, icon = GetQuestLogSpecialItemInfo(i)
-                if link and icon then n = n + 1 end
-            end
+            if not isHeader then count(i, flagged(isComplete)) end
         end
     end
-    return n
+    return n, done
 end
 
 function QuestItems:Cooldown(questID)

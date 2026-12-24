@@ -69,8 +69,10 @@ focusing a quest also points a TomTom arrow at it.
   distance after quest titles and for Follow the closest quest, since these clients cannot measure
   how far away a quest is. Without it the Distance order does nothing, no distance shows, and Follow
   the closest quest says it needs Everything Quests.
-- **Chain progress needs Everything Quests** (from an Everything Quests update that adds it), since
-  these clients keep no quest chains. Without it Show chain progress after quest titles shows nothing.
+- **Chain progress needs Everything Quests** (2.38.0 or later), since these clients keep no quest
+  chains. Without it Show chain progress after quest titles shows nothing.
+- **The current-zone filter goes by the quest log's headings alone** without Everything Quests
+  (2.39.0 or later), since these clients cannot say where a quest is done.
 - Some options still appear that cannot do anything on Classic, for the same reasons.
 
 ### Questie
@@ -141,10 +143,12 @@ other addons.
 
 Everything Quests adds the other half of the picture, map pins and a TomTom waypoint arrow
 among them. It carries the quest database, so it is what turns a focused row into an arrow (on
-retail once you tick its TomTom arrow for the focused quest box), and on WoW Forever it is what counts a zone's quests for the zone progress bar. On Classic Era and
-TBC Anniversary it is what tells the Distance sort order, and the distance after a quest's title,
-how far away each quest is. On all three, once an Everything Quests update adds it, its Chain Guide
-gives a quest's place in its chain for Show chain progress after quest titles.
+retail once you tick its Arrow for the focused quest box), and on WoW Forever it is what counts a
+zone's quests for the zone progress bar. On Classic Era and TBC Anniversary it is what tells the
+Distance sort order, and the distance after a quest's title, how far away each quest is, and from
+2.39.0 it tells Show only quests in current zone which quests belong to the zone you are in. On all
+three, from 2.38.0, its Chain Guide gives a quest's place in its chain for Show chain progress after
+quest titles.
 Its Classic support is still growing - check its own page for what it covers today.
 Installing it pulls this tracker in automatically. Without it, this addon is the tracker only.
 
@@ -200,7 +204,8 @@ While the Gamepad UI is on, addon key bindings may not reach controller buttons,
 the Gamepad UI's action bars instead, placed with Blizzard's own action bar editor:
 
 - `/click EQOTQuestItem` uses the item of the quest you follow, in combat too. Follow another quest
-  during a fight and it keeps the old item until the fight ends.
+  during a fight and it keeps the old item until the fight ends. A quest ready to turn in gives it
+  no item, unless the game says the item is still needed.
 - `/eqot next` and `/eqot prev` follow the next or previous quest, in the order this tracker shows
   them, or through your tracked quests while the game's tracker is in use or this one is hidden.
 - `/eqot pad` moves the cursor into this tracker, as LB+RB and D-pad Up do.
@@ -265,7 +270,10 @@ distances, as the Distance sort does.
   the default tracker draws them with the objective's own text on the line above the bar. Quest
   rows and scenario criteria each have their own switch, and the bar's texture, fill color,
   background, border and height are all yours to set
-- **Quest items**, as a button at the right end of the row of any quest that carries one
+- **Quest items**, as a button at the right end of the row of any quest that carries one. A quest
+  that is ready to turn in drops the button, as the game's own tracker does on retail and WoW
+  Forever, unless the game says its item is still needed. One that finishes during a fight keeps it
+  until the fight ends
 - **Quest types after the title** in the game's own words, such as (Dungeon), (Raid), (Delve) or
   (PvP), with Daily or Weekly joined in the same brackets, as (Dungeon, Daily). On WoW Forever,
   Classic Era and TBC Anniversary it is on, as WoW Forever's own tracker shows it, with (Elite) there
@@ -505,8 +513,12 @@ If that map lists none of its own, such as a building interior, a covenant sanct
 dungeon, it asks the zone around it instead, so you still get that zone's quests rather
 than an empty tracker. On Classic Era and TBC Anniversary, where quest log headings are zone
 names, it shows the quests under your zone's heading, and on WoW Forever a quest under that
-heading counts as well. On retail, an option keeps your campaign quests on screen from every
-zone while that filter is on.
+heading counts as well. With Everything Quests 2.39.0 or later installed on Classic Era and TBC
+Anniversary, it also shows quests with something left to do in your zone and finished quests you
+turn in there, whatever heading they are under. A dungeon quest counts in the zone its entrance is
+in, and a quest Everything Quests cannot place shows only under its own heading. To-Do Mode's zone
+counts and the Current zone first zone order follow the same rule. On retail, an option keeps your
+campaign quests on screen from every zone while that filter is on.
 
 To-Do Mode, off by default and switched on from its own card on the Tracker tab, turns the
 Quests header, and the Campaign header on retail, into four counts: your unfinished quests in the
@@ -627,8 +639,9 @@ on an annotated `v` tag. A tag whose name carries a prerelease suffix, such as
 
 Another addon can add its own entries to a quest's right-click menu and its own icons to the
 tracker header, follow whichever quest is focused, keep its own frames clear of the quest
-list, count a zone for the zone progress bar, and say how far away each quest is and where it sits in
-its chain where the game cannot, through the global `EQObjectiveTracker`:
+list, count a zone for the zone progress bar, and say how far away each quest is, whether it has
+something to do in the player's zone and where it sits in its chain where the game cannot, through
+the global `EQObjectiveTracker`:
 
 ```lua
 local API = EQObjectiveTracker:GetModule("API")
@@ -645,6 +658,8 @@ API:ZoneCountChanged()
 local shown = API:ZoneBarShown()
 API:AddDistanceSource{ id = "mine", distance = function(questID) return yards end }
 API:DistanceChanged()
+API:AddZoneSource{ id = "mine", inZone = function(questID, mapID) return here end }
+API:ZonesChanged()
 API:AddChainSource{ id = "mine", chain = function(questID) return step, total end }
 API:ChainChanged()
 ```
@@ -709,6 +724,18 @@ finite number of 0 or more, counts as nil, and `/eqot status` names the last rai
 `RemoveDistanceSource(id)` takes a source back. Everything Quests uses these on Classic Era and TBC
 Anniversary.
 
+`inZone` is called with a quest ID and the uiMapID of the map the player is on, and returns true when
+the quest's next step is there (an unfinished objective, or where it is handed in once none is left), false
+when it is not, or nil when it does not know the quest, which passes the quest to the next source.
+Sources are asked only on Classic Era and TBC Anniversary, where the quest log names one zone for each
+quest, and only about a quest that is not under the heading of the zone the player is in, since that
+heading always counts. The first true or false in registration order wins. A source that raises, or
+answers anything else, counts as nil, and `/eqot status` names the last raise. Nothing is kept: a quest
+can be asked about more than once in a redraw, so keep your own answers and return them quickly. Call
+`ZonesChanged()` when an answer moves with no change in the quest log, and the tracker redraws a frame
+later however many times it was called. Never call it from inside `inZone`. `RemoveZoneSource(id)`
+takes a source back. Everything Quests uses these on Classic Era and TBC Anniversary.
+
 `chain` is called with a quest ID and returns the quest's step in its chain and the chain's total, or
 nil when the quest is in no chain it knows, which passes the quest to the next source and, on retail,
 to the game's own storyline. Sources are asked before the game, only while Show chain progress after
@@ -721,9 +748,8 @@ so a source whose data is not ready when first asked should call `ChainChanged()
 answer is kept until its quest is turned in or removed, a source is added or removed, the box is
 ticked or unticked, or `ChainChanged()` is called, which drops every kept answer a frame later however many times it
 was called, so call it when a turn-in or a level moves your answers. Never call it from inside `chain`.
-`RemoveChainSource(id)` takes a source back. Everything Quests answers these on WoW Forever, Classic
-Era and TBC Anniversary, where the game keeps no quest chains, from the Everything Quests update that
-adds it.
+`RemoveChainSource(id)` takes a source back. Everything Quests 2.38.0 or later answers these on WoW
+Forever, Classic Era and TBC Anniversary, where the game keeps no quest chains.
 
 ## License
 

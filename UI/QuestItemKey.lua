@@ -23,7 +23,7 @@ local function apply()
     end
     local _, id = ns:GetModule("Focus"):Get()
     questID = id
-    link = id and ns:GetModule("QuestItems"):Get(id) or nil
+    link = ns:GetModule("QuestItems"):Needed(id)
     button:SetAttribute("item", link)
 end
 

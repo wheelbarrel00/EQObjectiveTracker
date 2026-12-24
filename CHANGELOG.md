@@ -5,6 +5,17 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.41.0] - 2026-12-24
+
+### New Features
+
+- On Classic Era and TBC Anniversary, Show only quests in current zone now knows where a quest is really done. Until now it could only go by the zone your quest log lists a quest under, so a quest from Westfall disappeared in Stormwind even when Stormwind is where you turn it in. With Everything Quests 2.39.0 or later installed, quests with something left to do in the zone you are in show there, and so do finished quests you turn in there. A quest listed under your zone still shows as before, so the filter only ever shows more. A quest Everything Quests cannot place shows only under its own zone. A quest you can work on in several zones shows in each of them, and a dungeon quest shows in the zone its entrance is in. To-Do Mode's zone counts and the Current zone first zone order follow the same rule. Without Everything Quests nothing changes, and retail and WoW Forever already ask the game.
+
+### Improvements
+
+- A quest that is ready to turn in no longer keeps its quest item button, on every version of the game. This matches the game's own tracker on retail and WoW Forever, and the button stays for the few quests where the game says the item is still needed. A quest that finishes during a fight keeps its button until the fight ends, and the button comes back if the quest stops being finished. A `/click EQOTQuestItem` macro and the quest item key follow the same rule.
+- For addon authors: new `AddZoneSource`, `RemoveZoneSource` and `ZonesChanged` calls on the public API let an addon that knows where quests are done say whether a quest has something to do on the player's map, on Classic Era and TBC Anniversary.
+
 ## [2.40.0] - 2026-12-20
 
 ### New Features

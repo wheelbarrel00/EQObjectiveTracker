@@ -9,6 +9,18 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.41.0", date = "2026-12-24",
+        sections = {
+            { head = "New Features", items = {
+                "On Classic Era and TBC Anniversary, Show only quests in current zone now knows where a quest is really done. Until now it could only go by the zone your quest log lists a quest under, so a quest from Westfall disappeared in Stormwind even when Stormwind is where you turn it in. With Everything Quests 2.39.0 or later installed, quests with something left to do in the zone you are in show there, and so do finished quests you turn in there. A quest listed under your zone still shows as before, so the filter only ever shows more. A quest Everything Quests cannot place shows only under its own zone. A quest you can work on in several zones shows in each of them, and a dungeon quest shows in the zone its entrance is in. To-Do Mode's zone counts and the Current zone first zone order follow the same rule. Without Everything Quests nothing changes, and retail and WoW Forever already ask the game.",
+            } },
+            { head = "Improvements", items = {
+                "A quest that is ready to turn in no longer keeps its quest item button, on every version of the game. This matches the game's own tracker on retail and WoW Forever, and the button stays for the few quests where the game says the item is still needed. A quest that finishes during a fight keeps its button until the fight ends, and the button comes back if the quest stops being finished. A /click EQOTQuestItem macro and the quest item key follow the same rule.",
+                "For addon authors: new AddZoneSource, RemoveZoneSource and ZonesChanged calls on the public API let an addon that knows where quests are done say whether a quest has something to do on the player's map, on Classic Era and TBC Anniversary.",
+            } },
+        },
+    },
+    {
         version = "2.40.0", date = "2026-12-20",
         sections = {
             { head = "New Features", items = {
@@ -329,15 +341,6 @@ ns.Changelog = {
             } },
             { head = "Bug Fixes", items = {
                 "With Show zone headers on and Zone Order set to Current zone first, the heading for the zone you are standing in now comes first. A quest from a neighboring zone whose map marker sits in your zone also counts as being here, and when that happened the two headings kept quest log order, so on WoW Forever Hillsbrad Foothills could sit above Silverpine Forest while you stood in Silverpine. The Dungeons header still goes to the top while one of its quests is in your zone, unless Keep Dungeons at the bottom is ticked.",
-            } },
-        },
-    },
-    {
-        version = "2.18.0", date = "2026-11-19",
-        sections = {
-            { head = "New Features", items = {
-                "On Classic Era and TBC Anniversary, the Distance sort order now works with Everything Quests 2.14.0 or later installed. The nearest quest comes first and the list re-sorts as you move, a quest ready to turn in is measured to where you hand it in, and quests on another continent, inside a dungeon or raid, or with no known location go to the bottom. Picking Distance again on the sort button reverses it, as on retail. These versions of the game cannot measure how far away a quest is, so without Everything Quests the order still does nothing there, and its tooltip now says so.",
-                "Other addons can now supply quest distances on versions of the game that have none of their own, through new calls on the public API: AddDistanceSource, which registers a function asked how many yards away a quest is, and DistanceChanged, which asks for a re-sort when those answers move (RemoveDistanceSource takes the function back). /eqot status counts them, and its distance line says where the distances come from.",
             } },
         },
     },

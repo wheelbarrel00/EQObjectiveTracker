@@ -301,9 +301,10 @@ function ItemButtons:DebugLine()
     end
     local nWanted = 0
     for _ in pairs(wanted) do nWanted = nWanted + 1 end
-    return ("item buttons: %s | in log %d, wanted %d, live %d/%d, pooled %d | secure %s | container %s | shown %.2f, lit %s")
+    local inLog, done = ns:GetModule("QuestItems"):CountInLog()
+    return ("item buttons: %s | in log %d (%d no longer needed), wanted %d, live %d/%d, pooled %d | secure %s | container %s | shown %.2f, lit %s")
         :format(enabled(ns:GetModule("DB"):Tracker()) and "on" or "off",
-                ns:GetModule("QuestItems"):CountInLog(),
+                inLog, done,
                 nWanted, shown, total, #pool,
                 tostring(armed), container and "built" or "none",
                 reveal, litQuest == nil and "none" or tostring(litQuest))

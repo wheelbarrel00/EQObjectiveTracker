@@ -211,6 +211,7 @@ L["Quests the game's own tracker lists first, such as meta quests, sort above th
 L["Filters"] = "过滤器"
 L["Show or hide this category of entry in the tracker."] = "在追踪框内显示/隐藏该分类条目。"
 L["Show only quests in current zone"] = "仅显示当前区域任务"
+L["Only show quests your quest log lists under your current zone. With Everything Quests installed, quests with something left to do in your zone and finished quests you turn in there show too. While To-Do Mode is on, its picked count decides this instead."] = "仅显示任务日志中列在当前区域下的任务。安装 Everything Quests 后，在当前区域还有事要做的任务，以及要在当前区域提交的已完成任务，也会显示。开启“待办模式”时，改由所选计数决定。"
 L["Only show entries with an objective on your current map. Entries whose provider cannot tell are always shown. While To-Do Mode is on, its picked count decides this instead."] = "仅显示在当前地图有目标的任务；无法判定位置的任务会始终显示。开启“待办模式”时，改由所选计数决定。"
 L["Always show campaign quests"] = "始终显示战役任务"
 L["Campaign quests from every zone stay on the tracker, even while Show only quests in current zone is on. In To-Do Mode they also show, and count, in the views for your zone."] = "即使开启“仅显示当前区域任务”，所有区域的战役任务仍保留在追踪器中。在“待办模式”中，它们也会显示在本区域的视图里并计入计数。"

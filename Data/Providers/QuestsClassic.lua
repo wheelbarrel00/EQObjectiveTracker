@@ -340,12 +340,15 @@ local function fillType(e, id, questTag)
 end
 
 -- Quest-log headers ARE zone names on Classic, unlike retail where they are campaign
--- groupings, so comparing the header to the player's zone is correct here.
+-- groupings, so comparing the header to the player's zone is correct here. A quest filed elsewhere counts
+-- too when another addon's zone source places its next step on the player's map.
 function Quests:IsCurrentZone(entry)
     if type(GetZoneText) ~= "function" then return nil end
     local zone = GetZoneText()
     if not zone or zone == "" then return nil end
-    return entry.zone == zone
+    if entry.zone == zone then return true end
+    local API = ns:GetModule("API")
+    return (API and API:InZone(entry.id)) == true
 end
 
 local function fullRebuild()
@@ -869,6 +872,7 @@ function Quests:Enable(notify)
     Events:On("UNIT_QUEST_LOG_CHANGED",  markDynamic)
     Events:On("QUEST_WATCH_UPDATE",      markDynamic)
     Events:On("ZONE_CHANGED_NEW_AREA",   markAll)
+    Events:On("PLAYER_REGEN_ENABLED",    function() if QuestItems:Release() then markDynamic() end end)
     -- Reward XP is stored per player level, so a ding needs a pass. UNIT_LEVEL as well, in case
     -- UnitLevel has not moved yet when the PLAYER_LEVEL_UP pass runs.
     Events:On("PLAYER_LEVEL_UP",         markDynamic)
