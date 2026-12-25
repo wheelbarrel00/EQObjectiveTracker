@@ -14,7 +14,9 @@ ZoneGroups.DUNGEONS = DUNGEONS
 -- Per group: what Note saw this pass, and the run tables Build reuses.
 local state = {}
 
-local sortAlpha, currentFirst, dungeonsLast = false, false, false
+-- The Zone Order in use this pass, nil with zone headers off.
+local order
+local dungeonsLast = false
 local hereZone
 -- What Begin was handed, so Note keys each quest the way Build will.
 local noteZones, noteDungeons = false, false
@@ -44,24 +46,42 @@ function ZoneGroups:Grouping(cfg)
     return cfg ~= nil and (cfg.zoneHeaders == true or cfg.dungeonHeader == true)
 end
 
+local ORDERS = { current = "current zone first", currentLast = "current zone last",
+                 alpha = "alphabetical", alphaReverse = "reverse alphabetical" }
+
+function ZoneGroups:Order(cfg)
+    local v = cfg and cfg.zoneHeaderOrder
+    return ORDERS[v] and v or "current"
+end
+
 local function before(a, b)
-    -- The dungeon run goes last, unless Current zone first finds one of its quests in your zone
-    -- and Keep Dungeons at the bottom is off.
+    local last = order == "currentLast"
+    -- Quests under no heading draw no header, so below a zone they would read as that zone's.
+    if (last or order == "alphaReverse") and (a.zone == "") ~= (b.zone == "") then return a.zone == "" end
+    -- The dungeon run goes last, unless Keep Dungeons at the bottom is off and the current zone rule
+    -- lifts it to the top or puts your zone below it.
     if a.dungeon ~= b.dungeon then
-        local d = a.dungeon and a or b
-        local lead = currentFirst and not dungeonsLast and d.current
+        local d, o = a, b
+        if b.dungeon then d, o = b, a end
+        local lead = false
+        if not dungeonsLast then
+            if order == "current" then lead = d.current end
+            if last then lead = o.current end
+        end
         if a.dungeon then return lead end
         return not lead
     end
-    if sortAlpha then
+    if order == "alpha" or order == "alphaReverse" then
+        if order == "alphaReverse" then a, b = b, a end
         -- Blizzard's compare for translated names, so an accented letter sorts where its lists put it.
         local c = strcmputf8i and strcmputf8i(a.zone, b.zone) or 0
         if c ~= 0 then return c < 0 end
         return a.zone < b.zone
     end
-    if a.current ~= b.current then return a.current end
-    -- Two headings can both hold a quest on your map. The one named after the zone you stand in leads.
-    if a.current and a.named ~= b.named then return a.named end
+    if a.current ~= b.current then return a.current ~= last end
+    -- Two headings can both hold a quest on your map. The one named after the zone you stand in
+    -- takes the outer end.
+    if a.current and a.named ~= b.named then return a.named ~= last end
     return a.rank < b.rank
 end
 
@@ -142,9 +162,9 @@ end
 function ZoneGroups:Build(byGroup, cfg)
     local zones    = cfg ~= nil and cfg.zoneHeaders == true
     local dungeons = cfg ~= nil and cfg.dungeonHeader == true
-    sortAlpha    = zones and cfg.zoneHeaderOrder == "alpha"
-    currentFirst = zones and not sortAlpha
-    hereZone     = currentFirst and type(GetZoneText) == "function" and GetZoneText() or nil
+    order = zones and self:Order(cfg) or nil
+    local byCurrent = order == "current" or order == "currentLast"
+    hereZone     = byCurrent and type(GetZoneText) == "function" and GetZoneText() or nil
     dungeonsLast = cfg ~= nil and cfg.dungeonHeaderLast == true
     local Registry = ns:GetModule("Registry")
     for id, g in pairs(byGroup) do
@@ -185,8 +205,7 @@ function ZoneGroups:DebugLine()
     end
     local head = "zone headers: off"
     if zones then
-        head = ("zone headers: on, order %s"):format(
-            cfg.zoneHeaderOrder == "alpha" and "alphabetical" or "current zone first")
+        head = ("zone headers: on, order %s"):format(ORDERS[self:Order(cfg)])
     end
     if dungeons then
         head = head .. (cfg.dungeonHeaderLast == true and ", dungeon header on, kept at the bottom" or ", dungeon header on")

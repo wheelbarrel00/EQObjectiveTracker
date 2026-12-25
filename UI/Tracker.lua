@@ -569,7 +569,7 @@ function Tracker:PaintTab(b, active, cfg)
     local size, outline = tabSize(cfg, "tabTextSize"), cfg.fontOutline or ""
     if file and (b._font ~= file or b._fontSize ~= size or b._outline ~= outline) then
         b._font, b._fontSize, b._outline = file, size, outline
-        b.text:SetFont(file, size, outline)
+        Media:SetFont(b.text, file, size, outline)
     end
 end
 

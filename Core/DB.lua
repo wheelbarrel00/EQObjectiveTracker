@@ -395,7 +395,7 @@ DB.defaults = {
 }
 
 local APPEARANCE_KEYS = {
-    "font", "fontSize", "fontOutline", "titleSizeDelta",
+    "font", "titleFont", "headerFont", "zoneHeaderFont", "fontSize", "fontOutline", "titleSizeDelta",
     "textShadow", "textShadowColor", "textShadowStrength",
     "scenarioBanner", "scenarioTextShadow", "scenarioTextShadowColor", "scenarioTextShadowStrength",
     "scenarioTextAlign", "scenarioTextSizeDelta", "scenarioFontSize",

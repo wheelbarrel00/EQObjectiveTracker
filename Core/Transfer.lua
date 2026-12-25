@@ -28,6 +28,9 @@ Transfer.FORCED = { tracker = { positionInScreenUnits = true } }
 -- on a setting read through the names it lists that is neither a default, on this list nor left out.
 Transfer.NO_DEFAULT = {
     tracker = {
+        titleFont              = "string",
+        headerFont             = "string",
+        zoneHeaderFont         = "string",
         titleColorMode         = "string",
         titleColorOverride     = "color",
         finishedObjectiveColor = "color",

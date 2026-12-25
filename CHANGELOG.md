@@ -5,6 +5,17 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.42.0] - 2026-12-25
+
+### Bug Fixes
+
+- Picking a font whose file your version of the game does not have no longer stops the tracker from drawing. Other addons can put such a font in the list, AR HeiUHK BD on Classic Era for one, and picking it raised an error on every redraw, left the tracker nearly empty after a reload and could keep the Appearance tab from opening, so the font could not be changed back there. A Font like that now draws as the game's own font, and any other text set to one draws in the tracker's Font.
+
+### New Features
+
+- Titles, section headers and zone headers can each have a font of their own. Title Font and Header Font are on the Appearance tab's Text card, and Zone Header Font is on the Zone Headers card. Title Font covers the titles of quests, world quests, achievements and the other rows in the list. Header Font covers the section names and their counts, To-Do Mode's included. Zone Header Font covers the zone headers and the Dungeons header. Each starts on Same as tracker font, so nothing changes until you pick one, and the Font at the top of the Text card still covers the objectives and everything else. Font Outline and the text shadow apply to all of them, and applying a preset sets them back.
+- Zone Order on the Zone Headers card has two new choices. Current zone last puts the zones with a quest on the map you are in at the bottom, with the zone you are standing in last of all, which suits a tracker that sits low on the screen or grows upward. Reverse alphabetical lists every zone from Z to A. Under Current zone last your zone goes below the Dungeons header too, unless Keep Dungeons at the bottom is ticked.
+
 ## [2.41.0] - 2026-12-24
 
 ### New Features

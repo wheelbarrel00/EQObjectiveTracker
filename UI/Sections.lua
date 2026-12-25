@@ -343,9 +343,9 @@ function Sections:ApplyStyle(header)
     self:ApplyBar(header, cfg)
 
     local delta = cfg.headerSizeDelta or 4
-    Media:ApplyFont(header.text, delta)
-    Media:ApplyFont(header.count, delta - 4 - 2)
-    Media:ApplyFont(header.collapse, delta)
+    Media:ApplyFont(header.text, delta, cfg.headerFont)
+    Media:ApplyFont(header.count, delta - 4 - 2, cfg.headerFont)
+    Media:ApplyFont(header.collapse, delta, cfg.headerFont)
 
     -- Derived from the live font instead of fixed. Header Size Offset reaches 36pt inside
     -- what was a 26px button, and past about 28 the text crossed its own hairline and drew

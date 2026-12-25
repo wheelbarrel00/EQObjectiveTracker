@@ -334,6 +334,21 @@ function Media:ApplyTextShadow(fs)
     setShadow(fs, cfg.textShadow, Util.Color(cfg.textShadowColor), cfg.textShadowStrength)
 end
 
+local function trySetFont(fs, file, size, flags)
+    local ok, set = pcall(fs.SetFont, fs, file, size, flags)
+    return ok and set ~= false and fs:GetFont() ~= nil
+end
+
+-- LibSharedMedia can list a font whose file this client does not have. SetFont raises on one, and an
+-- error there stops the whole render and the options page that would pick another.
+function Media:SetFont(fs, file, size, flags)
+    if trySetFont(fs, file, size, flags) then return end
+    local cfg = ns:GetModule("DB"):Tracker()
+    local main = self:GetFontFile(cfg and cfg.font)
+    if main ~= file and trySetFont(fs, main, size, flags) then return end
+    fs:SetFont(STANDARD_TEXT_FONT, size, flags)
+end
+
 -- fontName overrides the tracker's own font for callers that offer their own picker. It
 -- takes a NAME rather than a file so a profile survives the font moving on disk.
 function Media:ApplyFont(fs, sizeDelta, fontName)
@@ -342,15 +357,15 @@ function Media:ApplyFont(fs, sizeDelta, fontName)
     if not cfg then return end
     local file = self:GetFontFile(fontName or cfg.font)
     if file then
-        fs:SetFont(file, math.max(8, (cfg.fontSize or 12) + (sizeDelta or 0)),
-                   cfg.fontOutline or "")
+        self:SetFont(fs, file, math.max(8, (cfg.fontSize or 12) + (sizeDelta or 0)),
+                     cfg.fontOutline or "")
     end
     setShadow(fs, cfg.textShadow, Util.Color(cfg.textShadowColor), cfg.textShadowStrength)
 end
 
 function Media:ApplyTitleFont(fs, fontName)
     local cfg = ns:GetModule("DB"):Tracker()
-    self:ApplyFont(fs, cfg and cfg.titleSizeDelta or 0, fontName)
+    self:ApplyFont(fs, cfg and cfg.titleSizeDelta or 0, fontName or cfg and cfg.titleFont)
 end
 
 function Media:ApplyScenarioShadow(fs)
@@ -376,7 +391,7 @@ function Media:ApplyScenarioCriteriaFont(fs)
     if not cfg then return end
     local file = self:GetFontFile(cfg.font)
     if file then
-        fs:SetFont(file, math.max(8, cfg.scenarioFontSize or 13), cfg.fontOutline or "")
+        self:SetFont(fs, file, math.max(8, cfg.scenarioFontSize or 13), cfg.fontOutline or "")
     end
 end
 

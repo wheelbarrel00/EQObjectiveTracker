@@ -498,8 +498,9 @@ there.
 
 Almost everything is configurable: fonts (42 bundled, plus anything from LibSharedMedia, each
 shown in its own typeface in the picker; a Russian game client offers the 25 with Russian letters,
-and a Korean or Chinese client none, so the game's own fonts stay in use there), sizes, spacing, colors, opacity (back to full under
-the mouse, and in combat if you like, held there as long as you set after the mouse leaves or
+and a Korean or Chinese client none, so the game's own fonts stay in use there), a separate font for
+titles, section headers and zone headers if you like, sizes, spacing, colors, opacity (back to
+full under the mouse, and in combat if you like, held there as long as you set after the mouse leaves or
 the fight ends, and fading as quickly or slowly as you like, with the quest you are following
 kept solid), a background that fades in while the mouse is over the tracker, at an opacity you
 pick, a pulse on the tracker's edge when a quest it shows or one of its objectives finishes,
@@ -517,7 +518,7 @@ heading counts as well. With Everything Quests 2.39.0 or later installed on Clas
 Anniversary, it also shows quests with something left to do in your zone and finished quests you
 turn in there, whatever heading they are under. A dungeon quest counts in the zone its entrance is
 in, and a quest Everything Quests cannot place shows only under its own heading. To-Do Mode's zone
-counts and the Current zone first zone order follow the same rule. On retail, an option keeps your
+counts and the Current zone first and Current zone last zone orders follow the same rule. On retail, an option keeps your
 campaign quests on screen from every zone while that filter is on.
 
 To-Do Mode, off by default and switched on from its own card on the Tracker tab, turns the
@@ -568,10 +569,10 @@ you are scrolled into stays just under them, so you can always see where you are
 Zone headers, off by default and switched on from the Appearance tab, group the quests in the
 Quests and Campaign sections under the quest log heading each one sits under, which is its zone for
 most quests. Each zone shows a count and collapses on its own. The zones with a quest on the map
-you are in can come first, with the rest in quest log order, or every zone can be listed in
-alphabetical order, and quests inside a zone still follow the sort order. The headers have a look
-of their own: a size, a color or your class color, an optional bar and divider line, and how far
-the quests under them are moved in. On Classic Era and TBC Anniversary they group the Quests
+you are in can come first or last, with the rest in quest log order, or every zone can be listed in
+alphabetical or reverse alphabetical order, and quests inside a zone still follow the sort order.
+The headers have a look of their own: a font, a size, a color or your class color, an optional bar
+and divider line, and how far the quests under them are moved in. On Classic Era and TBC Anniversary they group the Quests
 section.
 
 A Dungeons header, also off by default and on the Appearance tab's Zone Headers card, gathers every
@@ -579,8 +580,8 @@ quest the game marks as a dungeon quest, heroic ones included, under one header 
 zone headers off, your other quests stay as they are and the Dungeons header comes after them.
 With zone headers on, dungeon quests leave their zones for it, and under the current-zone-first
 order it moves to the top while one of its quests is on the map you are in, unless Keep Dungeons at
-the bottom is ticked. A quest under it keeps its zone label, if you show zone labels, so you can
-tell which dungeon it is for. Zone Label Color on the same card colors that label wherever it shows,
+the bottom is ticked. Under current zone last, your zone goes below it, with the same exception. A
+quest under it keeps its zone label, if you show zone labels, so you can tell which dungeon it is for. Zone Label Color on the same card colors that label wherever it shows,
 light blue until you pick one.
 
 Settings live in profiles, so you can keep separate setups and switch between them.

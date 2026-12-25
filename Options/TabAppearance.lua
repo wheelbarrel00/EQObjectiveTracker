@@ -45,8 +45,12 @@ local TITLE_MODES = {
 local ZONE_ORDERS = {
     { value = "current", label = L["Current zone first"],
       tip = L["Zones with a quest on the map you are in come first, then the rest in the order your quest log lists them."] },
+    { value = "currentLast", label = L["Current zone last"],
+      tip = L["Zones with a quest on the map you are in come last, below the Dungeons header too unless Keep Dungeons at the bottom is ticked. The rest keep the order your quest log lists them in."] },
     { value = "alpha",   label = L["Alphabetical"],
       tip = L["Every zone in alphabetical order."] },
+    { value = "alphaReverse", label = L["Reverse alphabetical"],
+      tip = L["Every zone in reverse alphabetical order."] },
 }
 
 local SCENARIO_ALIGN = {
@@ -72,7 +76,7 @@ end
 
 local function DB() return ns:GetModule("DB"):Tracker() end
 
--- Empty is the zone bar's "same as tracker" sentinel, which has no file of its own and so
+-- Empty is the "Same as tracker font" row, which has no file of its own and so
 -- correctly falls back to the interface font in the list.
 local function fontPreview(name)
     if not name or name == "" then return nil end
@@ -108,6 +112,16 @@ local function bannerRestyle(key, v)
 end
 
 local SAME_FONT = L["Same as tracker font"]
+
+local function partFont(ui, content, label, key, apply, tip)
+    return ui:CreateDropdown(content, label,
+        function()
+            return mediaOptions(ns:GetModule("Media"):GetFontList(), { value = "", label = SAME_FONT })
+        end,
+        function() return DB()[key] or "" end,
+        function(v) apply(key, v ~= "" and v or nil) end,
+        tip, nil, nil, fontPreview)
+end
 
 local function zbState()
     local t = DB()
@@ -261,11 +275,17 @@ Options:RegisterTab({
             L["Sizes quest and achievement titles separately from the objective text. This value is added to the Font Size above: 0 keeps titles the same size as the base font, positive makes them larger, negative smaller."])
         look:Add(titleSizeSlider)
 
+        look:Add(partFont(self, content, L["Title Font"], "titleFont", restyle,
+            L["Font for the titles of quests, achievements and the other rows in the list. The objectives under them keep the Font above."]))
+
         local headerSizeSlider = self:CreateSlider(content, L["Header Size Offset"], -8, 12, 0.5,
             function() return DB().headerSizeDelta or 5 end,
             function(v) relayout("headerSizeDelta", v) end,
             L["Sizes the section headers (Quests, Campaign, and so on) independently of the quest text. Added on top of the Font Size above: the default is 5, lower shrinks them (handy on a low UI scale), higher enlarges them."])
         headerSize = look:Add(headerSizeSlider)
+
+        look:Add(partFont(self, content, L["Header Font"], "headerFont", relayout,
+            L["Font for the section headers (Quests, Campaign, and so on) and their counts, the To-Do counts included. Zone headers have their own on the Zone Headers card."]))
 
         look:Add(self:CreateDropdown(content, L["Font Outline"],
             OUTLINES,
@@ -663,7 +683,7 @@ Options:RegisterTab({
 
         w.zoneOrder = self:CreateRadioGroup(content, L["Zone Order"],
             ZONE_ORDERS,
-            function() return DB().zoneHeaderOrder == "alpha" and "alpha" or "current" end,
+            function() return ns:GetModule("ZoneGroups"):Order(DB()) end,
             function(v) relayout("zoneHeaderOrder", v) end,
             nil, nil,
             L["Zone Order"],
@@ -679,7 +699,7 @@ Options:RegisterTab({
         w.dungeonLast = self:CreateCheckbox(content, L["Keep Dungeons at the bottom"],
             function() return DB().dungeonHeaderLast == true end,
             function(v) relayout("dungeonHeaderLast", v) end,
-            L["Keeps the Dungeons header last in its section. Without this, Current zone first brings it to the top while the game shows one of its quests on the map you are in. Off by default."])
+            L["Keeps the Dungeons header last in its section. Without this, Current zone first brings it to the top while the game shows one of its quests on the map you are in, and Current zone last puts your zone below it. Off by default."])
         zoneHeads:Add(w.dungeonLast, DEPENDENT)
 
         w.zoneSize = self:CreateSlider(content, L["Zone Header Size Offset"], -8, 12, 0.5,
@@ -687,6 +707,10 @@ Options:RegisterTab({
             function(v) relayout("zoneHeaderSizeDelta", v) end,
             L["Sizes the zone headers, added on top of the Font Size on the Text card. The default 2 sits between the quest titles and the section headers."])
         zoneHeads:Add(w.zoneSize)
+
+        w.zoneFont = partFont(self, content, L["Zone Header Font"], "zoneHeaderFont", relayout,
+            L["Font for the zone headers, the Dungeons header and their counts."])
+        zoneHeads:Add(w.zoneFont)
 
         w.zoneClass = self:CreateCheckbox(content, L["Use class color for zone headers"],
             function() return DB().zoneHeaderColorUseClass end,
@@ -1223,7 +1247,7 @@ Options:RegisterTab({
             end,
             function() local st = zbState(); return (st and st.font) or "" end,
             function(v) zbSet("font", v ~= "" and v or nil) end,
-            L["Font for the floating bar's zone name, count and percentage. The docked section uses the tracker font."],
+            L["Font for the floating bar's zone name, count and percentage. The docked section uses the Text card's fonts."],
             nil, nil, fontPreview)
         zone:Add(w.zbFontDD, DEPENDENT)
 
@@ -1298,6 +1322,7 @@ Options:RegisterTab({
             dim(w.zoneOrder,      zh)
             dim(w.dungeonLast,    cfg.dungeonHeader)
             dim(w.zoneSize,       headed)
+            dim(w.zoneFont,       headed)
             dim(w.zoneClass,      headed)
             dim(w.zoneColor,      headed and not cfg.zoneHeaderColorUseClass)
             dim(w.zoneBarCheck,   headed)

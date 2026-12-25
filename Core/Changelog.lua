@@ -9,6 +9,18 @@ local _, ns = ...
 -- edit CHANGELOG.md and re-run the generator.
 ns.Changelog = {
     {
+        version = "2.42.0", date = "2026-12-25",
+        sections = {
+            { head = "Bug Fixes", items = {
+                "Picking a font whose file your version of the game does not have no longer stops the tracker from drawing. Other addons can put such a font in the list, AR HeiUHK BD on Classic Era for one, and picking it raised an error on every redraw, left the tracker nearly empty after a reload and could keep the Appearance tab from opening, so the font could not be changed back there. A Font like that now draws as the game's own font, and any other text set to one draws in the tracker's Font.",
+            } },
+            { head = "New Features", items = {
+                "Titles, section headers and zone headers can each have a font of their own. Title Font and Header Font are on the Appearance tab's Text card, and Zone Header Font is on the Zone Headers card. Title Font covers the titles of quests, world quests, achievements and the other rows in the list. Header Font covers the section names and their counts, To-Do Mode's included. Zone Header Font covers the zone headers and the Dungeons header. Each starts on Same as tracker font, so nothing changes until you pick one, and the Font at the top of the Text card still covers the objectives and everything else. Font Outline and the text shadow apply to all of them, and applying a preset sets them back.",
+                "Zone Order on the Zone Headers card has two new choices. Current zone last puts the zones with a quest on the map you are in at the bottom, with the zone you are standing in last of all, which suits a tracker that sits low on the screen or grows upward. Reverse alphabetical lists every zone from Z to A. Under Current zone last your zone goes below the Dungeons header too, unless Keep Dungeons at the bottom is ticked.",
+            } },
+        },
+    },
+    {
         version = "2.41.0", date = "2026-12-24",
         sections = {
             { head = "New Features", items = {
@@ -330,17 +342,6 @@ ns.Changelog = {
                 "A new Sound Channel choice at the top of the Sounds card picks which of the game's volume sliders every EQ Objective Tracker sound follows: Master Volume, which they have always used, Effects, Music, Ambience or Dialog. Picking one plays your quest sound on it. Every sound list now also offers the sounds other addons share through LibSharedMedia, after EQ Objective Tracker's own.",
                 "A new Show the quest log count on the tracker box, on the Tracker tab's Headers and Buttons card, shows how many quests are in your quest log and how many it can hold, such as 14/25, at the left end of the tracker's button bar. It turns red when your log is full and hides with the buttons while Show the buttons only on mouseover is on. On retail and WoW Forever it is the game's own count of your quests. It is off by default, and /eqot status has a new line for it.",
                 "A ninth sort order, Progress, puts the quests furthest along first, by how much of each objective is done, with finished quests at the top and failed ones at the bottom. It is in the Sort Order list and on the sort button, and picking it again on the sort button reverses it, as with the other orders. Achievements and the other sections sort by their own progress too.",
-            } },
-        },
-    },
-    {
-        version = "2.19.0", date = "2026-11-20",
-        sections = {
-            { head = "New Features", items = {
-                "You can now fold a quest down to its title. Right-click a quest and pick Minimize Quest to hide its objectives, and Maximize Quest to bring them back. A folded quest shows a + at the end of its title line, and clicking the + opens it again. Tick Show a +/- on each quest, on the Tracker tab's Quest Row Details card, to put a - on every quest you can fold. Shift-click a zone or section header to fold every quest under it, and Shift-click it again to open them all. A new Auto minimize finished quests box, on the On-Screen Tracker card, folds every finished quest to its title and (Complete): a quest you open stays open, and one you can hand in by clicking it stays open so its line saying so still shows. Both boxes are off by default. Folds are saved for each character and forgotten once a quest is handed in or abandoned, so a daily you folded comes back open.",
-            } },
-            { head = "Bug Fixes", items = {
-                "With Show zone headers on and Zone Order set to Current zone first, the heading for the zone you are standing in now comes first. A quest from a neighboring zone whose map marker sits in your zone also counts as being here, and when that happened the two headings kept quest log order, so on WoW Forever Hillsbrad Foothills could sit above Silverpine Forest while you stood in Silverpine. The Dungeons header still goes to the top while one of its quests is in your zone, unless Keep Dungeons at the bottom is ticked.",
             } },
         },
     },

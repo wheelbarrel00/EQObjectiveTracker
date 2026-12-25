@@ -279,9 +279,11 @@ function ZoneBar:Update()
     else       f.count:SetTextColor(COUNT_COLOR[1], COUNT_COLOR[2], COUNT_COLOR[3]) end
 
     -- The bar's own font applies to the floating frame only, as it does in EQ. Docked, the
-    -- header is a section header and the label follows the tracker font.
+    -- header is a section header and the label follows the tracker font. The title names a font
+    -- either way, or Title Font would reach it.
     local Media = ns:GetModule("Media")
-    Media:ApplyTitleFont(f.title, st.font)
+    local t = cfg()
+    Media:ApplyTitleFont(f.title, st.font or t and t.font)
     Media:ApplyFont(f.count, -2, st.font)
     Media:ApplyFont(f.bar.label, -2, st.font)
     applyBarFill(f.bar)

@@ -10,6 +10,7 @@ local UNSET = Presets.UNSET
 -- The look a player sets by hand. Saving any of these marks a profile as customized for 2.27.0's split.
 Presets.STYLE_LIST = {
     "font", "fontSize", "fontOutline", "titleSizeDelta", "textShadow", "textShadowColor", "textShadowStrength",
+    "titleFont", "headerFont", "zoneHeaderFont",
     "titleColorMode", "colorByDifficulty", "titleColorUseClass", "titleColorOverride", "overrideCompleteGreen",
     "difficultyFinishedColor", "finishedQuestColor", "dailyQuestColor", "weeklyQuestColor", "pvpQuestColor",
     "newTagColor", "objectiveColor", "countColorNone",
@@ -87,6 +88,9 @@ Presets.CHANGED = {
 -- The default look before 2.27.0, frozen here so no later default change moves a preset.
 Presets.BASE = {
     ["font"] = "GothamXNarrow Black",
+    ["titleFont"] = UNSET,
+    ["headerFont"] = UNSET,
+    ["zoneHeaderFont"] = UNSET,
     ["fontSize"] = 15,
     ["fontOutline"] = "OUTLINE",
     ["titleSizeDelta"] = 0,

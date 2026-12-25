@@ -100,9 +100,9 @@ end
 function ZoneHeaders:ApplyStyle(h, cfg)
     local Media = ns:GetModule("Media")
     local delta = cfg.zoneHeaderSizeDelta or 2
-    Media:ApplyFont(h.text, delta)
-    Media:ApplyFont(h.count, delta - 4)
-    Media:ApplyFont(h.collapse, delta)
+    Media:ApplyFont(h.text, delta, cfg.zoneHeaderFont)
+    Media:ApplyFont(h.count, delta - 4, cfg.zoneHeaderFont)
+    Media:ApplyFont(h.collapse, delta, cfg.zoneHeaderFont)
 
     local textH  = h.text:GetStringHeight() or 0
     local height = (textH > 0) and math.max(MIN_H, math.ceil(textH + 4)) or MIN_H

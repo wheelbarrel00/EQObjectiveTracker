@@ -167,7 +167,7 @@ function TodoCounts:Style(header, cfg)
     local Media = ns:GetModule("Media")
     local delta = (tonumber(cfg.headerSizeDelta) or 4) - 6 + (tonumber(cfg.todoCountSizeDelta) or 0)
     for i, b in ipairs(t.counts) do
-        Media:ApplyFont(b.text, delta)
+        Media:ApplyFont(b.text, delta, cfg.headerFont)
         local c, d = Util.Color(cfg[COLOR_KEYS[i]]) or {}, DEFAULTS[i]
         local r, g, bl = c.r or d.r, c.g or d.g, c.b or d.b
         b.text:SetTextColor(r, g, bl)
@@ -175,7 +175,7 @@ function TodoCounts:Style(header, cfg)
     end
     local r, g, b = header.count:GetTextColor()
     for _, s in ipairs(t.seps) do
-        Media:ApplyFont(s, delta)
+        Media:ApplyFont(s, delta, cfg.headerFont)
         s:SetTextColor(r, g, b)
     end
     if header._todoGroup then layout(header, t, t.left) end
