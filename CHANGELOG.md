@@ -5,6 +5,12 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.43.0] - 2026-12-27
+
+### New Features
+
+- A new Show quest tooltips box, on the Tracker tab under Quest Row Details, turns off the tooltip that opens when you point at a quest or any other row in the tracker's list. The tracker's own buttons keep their tooltips. While the box is unticked, Show the quest text in its tooltip is dimmed, and so is Let other addons add to quest tooltips on retail and WoW Forever, since both add to that tooltip. On by default, so nothing changes until you untick it. Requested by user_rvhiag3w839e9f3j.
+
 ## [2.42.0] - 2026-12-25
 
 ### Bug Fixes

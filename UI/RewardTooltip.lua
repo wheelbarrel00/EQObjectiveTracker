@@ -267,9 +267,10 @@ function RT:HooksAvailable()
 end
 
 function RT:HooksLine()
-    if not self:HooksAvailable() then return "tooltip hooks: not on this client" end
     local DB = ns:GetModule("DB")
     local cfg = DB and DB:Tracker()
+    if cfg and cfg.showQuestTooltips == false then return "quest tooltips: off" end
+    if not self:HooksAvailable() then return "tooltip hooks: not on this client" end
     if cfg and cfg.otherAddonTooltipLines == false then return "tooltip hooks: off" end
     return ("tooltip hooks: on, ran %d, last quest %s"):format(self.hooksRan or 0, tostring(self.hookQuest))
 end

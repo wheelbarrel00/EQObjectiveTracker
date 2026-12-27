@@ -925,6 +925,13 @@ local function paintTooltip(row)
     local Registry = ns:GetModule("Registry")
     local provider = row._providerID and Registry:Get(row._providerID)
     if not provider then return end
+    local DB = ns:GetModule("DB")
+    local cfg = DB and DB:Tracker()
+    if cfg and cfg.showQuestTooltips == false then
+        -- A button hidden under the cursor may never get its OnLeave, and no row tooltip replaces its own here.
+        ns.Util.Tooltip():Hide()
+        return
+    end
     -- A provider whose ids ARE quest ids gets EQ's rich tooltip. It is drawn here rather
     -- than by the provider because it needs coin textures, item quality colors and the
     -- ilvl comparison, none of which Data/ may build.
@@ -935,9 +942,8 @@ local function paintTooltip(row)
     end
     if not provider.OnEntryTooltip then
         -- One line per text can cut a title, and these rows have no tooltip of their own to show it whole.
-        local DB = ns:GetModule("DB")
         local title = row._entry and row._entry.title
-        if compactOn(DB and DB:Tracker(), "compactOneLine") and type(title) == "string" and title ~= "" then
+        if compactOn(cfg, "compactOneLine") and type(title) == "string" and title ~= "" then
             local tip = ns.Util.Tooltip()
             tip:SetOwner(row, "ANCHOR_RIGHT")
             tip:AddLine(title, 1, 0.82, 0, true)

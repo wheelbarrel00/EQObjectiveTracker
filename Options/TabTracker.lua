@@ -195,7 +195,7 @@ local COMPACT_PARTS = {
     { key = "compactFinished", label = L["Short finished line"],
       tip = L["A finished quest shows Ready for turn-in under its title in place of where to hand it in or its objectives, minimized or not."] },
     { key = "compactOneLine", label = L["One line per text"],
-      tip = L["Long quest titles and objectives stay on one line and end in ... instead of wrapping. Hover a quest to read its whole title."] },
+      tip = L["Long quest titles and objectives stay on one line and end in ... instead of wrapping. While Show quest tooltips is on, hover a quest to read its whole title."] },
 }
 
 -- Its own function for the same reason as the To-Do card's. Wrapping is in no gate field, so every
@@ -838,6 +838,15 @@ Options:RegisterTab({
         self:AttachTooltip(newTagCheck, L["Show NEW tag on recently accepted quests"],
             L["For about an hour after accepting."])
 
+        local function getTips() return DB().showQuestTooltips ~= false end
+        local tipsCheck = self:CreateCheckbox(content, L["Show quest tooltips"], getTips, function(v)
+            DB().showQuestTooltips = v
+            content._syncTips()
+        end)
+        questRows:Add(tipsCheck)
+        self:AttachTooltip(tipsCheck, L["Show quest tooltips"],
+            L["Shows a tooltip when you point at a quest or any other row in the tracker's list. The tracker's buttons keep their own tooltips when this is off. On by default."])
+
         local textCheck = self:CreateCheckbox(content, L["Show the quest text in its tooltip"],
             trackerSetting("showQuestText"))
         questRows:Add(textCheck)
@@ -845,14 +854,20 @@ Options:RegisterTab({
             L["When you point at a quest, its tooltip also shows the quest log's own text: first the short paragraph saying what to do and who to go back to, then the quest's story in gray. Off by default."])
 
         local rewardTip = ns:GetModule("RewardTooltip")
+        local hooksCheck
         if rewardTip and rewardTip:HooksAvailable() then
-            local hooksCheck = self:CreateCheckbox(content, L["Let other addons add to quest tooltips"],
+            hooksCheck = self:CreateCheckbox(content, L["Let other addons add to quest tooltips"],
                 function() return DB().otherAddonTooltipLines ~= false end,
                 function(v) DB().otherAddonTooltipLines = v end)
             questRows:Add(hooksCheck)
             self:AttachTooltip(hooksCheck, L["Let other addons add to quest tooltips"],
                 L["Addons that add lines to quest tooltips can add them at the bottom of a quest's tooltip here too. Turn this off if another addon's lines cause trouble. On by default."])
         end
+        content._syncTips = function()
+            self:SetDependent(textCheck, getTips())
+            if hooksCheck then self:SetDependent(hooksCheck, getTips()) end
+        end
+        content._syncTips()
 
         local headers = self:CreateGroup(content, L["Headers and Buttons"])
         headers:SetPoint("TOPLEFT", questRows, "BOTTOMLEFT", 0, -gap)
@@ -1178,6 +1193,7 @@ Options:RegisterTab({
         if content._syncHideFinished then content._syncHideFinished() end
         if content._syncCountsLast then content._syncCountsLast() end
         if content._syncItemFade then content._syncItemFade() end
+        if content._syncTips then content._syncTips() end
         if content._syncDelveRows then content._syncDelveRows() end
         if content._renderOrderRows then content._renderOrderRows() end
     end,

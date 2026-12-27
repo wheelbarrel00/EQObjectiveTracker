@@ -181,7 +181,7 @@ While WoW Forever's Gamepad UI is on, press LB+RB and D-pad Up, its Quest Tracke
 the controller's cursor into this tracker. The cursor lands on the quest you follow, or the first
 quest if you follow none. Up and down on the D-pad walk your quests in the order the tracker shows
 them, right moves to a quest's item button and left moves back, and the list scrolls to keep the
-cursor in view while each quest shows its tooltip. A follows the quest, A on an item button uses the
+cursor in view while each quest shows its tooltip, unless Show quest tooltips is off. A follows the quest, A on an item button uses the
 item, and B leaves the tracker. A faded tracker comes up to full while the cursor is in it, item
 buttons shown only on mouseover included. Quests in a collapsed section or zone are skipped, and the
 right-click menu and its actions, such as Open in Map, stay with the mouse. The cursor leaves the
@@ -298,16 +298,17 @@ distances, as the Distance sort does.
   with the text wrapping to their left. Retail and WoW Forever only, since Classic Era and TBC
   Anniversary already write the count last
 - **Quest popups** for newly discovered quests and ones ready to hand in remotely
-- **Hover any quest** for its objectives and full rewards, including item level
-  comparisons against what you have equipped. World quests and timed quests also show their
-  faction and how long is left. With Show the faction on world quests ticked (retail, off by
-  default), a world quest also names its faction under its title, gray once that reputation no
-  longer rewards you. With Show the quest text in its tooltip on, a quest's tooltip also
+- **Hover any quest** for its objectives and full rewards, including item level comparisons against
+  what you have equipped. World quests and timed quests also show their faction and how long is
+  left. With Show the faction on world quests ticked (retail, off by default), a world quest also
+  names its faction under its title, gray once that reputation no longer rewards you. Untick Show
+  quest tooltips on the Tracker tab to show nothing when you point at a row, while the tracker's
+  buttons keep their tooltips. With Show the quest text in its tooltip on, a quest's tooltip also
   shows the quest log's own text: the short paragraph saying what to do and who to go back to, and
   the quest's story. On retail and WoW Forever, addons that add lines to quest tooltips add them at
   the bottom of the tracker's too, unless you untick Let other addons add to quest tooltips on the
-  Tracker tab. Some addons only add lines to tooltips they know by name, and those need an update
-  on their side.
+  Tracker tab. Some addons only add lines to tooltips they know by name, and those need an update on
+  their side.
 
 Also included: a zone progress bar, five optional sounds (when you accept a quest, when one of its
 objectives moves forward, when one of them is finished, when its last objective falls, and when you
@@ -462,7 +463,7 @@ open the quest log, pop out the details,
 find a group, share it with your group, link it in chat, look the quest up on Wowhead or YouTube, or abandon it - the
 Classic menu is shorter, since those clients have no group finder for quests and no pop-out details window. Share Quest
 shows while you are in a group, on a quest the game lets you share (on retail and WoW Forever a quest the game will not
-let you share says so in its tooltip), and Abandon Quest asks first
+let you share says so in its tooltip while Show quest tooltips is on), and Abandon Quest asks first
 with the game's own confirmation. Neither works from the tracker during a fight, and each says so in
 chat. On retail and WoW Forever, hovering a quest while you are in a group also lists your party
 members' progress on it, as Blizzard's quest log does. A pinned quest stays
@@ -551,7 +552,7 @@ keeps the title's color. Short finished line shows Ready for turn-in under a
 finished quest in place of where to hand it in or its objectives, even with Show hand-in text on
 finished quests off, minimized or not, so a minimized finished quest shows that line instead of
 (Complete) in its title. One line per text keeps long titles and objectives on one line, ending in
-"...", and hovering a row shows its whole title. Nothing changes while the switch is off.
+"...", and hovering a row shows its whole title while Show quest tooltips is on. Nothing changes while the switch is off.
 
 Quest titles can be colored by difficulty, all in gold, in your class color, in a color you pick,
 or in Original Style, the way the game's own tracker colors them on your version of the game. The

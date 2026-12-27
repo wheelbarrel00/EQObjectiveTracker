@@ -172,7 +172,7 @@ L["Shows a quest's level and type as one short tag in front of its title, such a
 L["Short finished line"] = true
 L["A finished quest shows Ready for turn-in under its title in place of where to hand it in or its objectives, minimized or not."] = true
 L["One line per text"] = true
-L["Long quest titles and objectives stay on one line and end in ... instead of wrapping. Hover a quest to read its whole title."] = true
+L["Long quest titles and objectives stay on one line and end in ... instead of wrapping. While Show quest tooltips is on, hover a quest to read its whole title."] = true
 L["Compact Mode"] = true
 L["Turn on Compact Mode"] = true
 L["Makes the tracker take less room: a short tag in front of quest titles, a short line for finished quests and one line for each title and objective. Choose which below. Nothing changes while this is off."] = true
@@ -273,6 +273,8 @@ L["Show a +/- on each quest"] = true
 L["Puts a - at the end of each quest's title line. Click it to fold the quest to its title, and click the + to open it again. Shift-click a zone or section header to fold or open every quest under it. Turn it off to open every quest you folded, and they fold again when you turn it back on."] = true
 L["Show NEW tag on recently accepted quests"] = true
 L["For about an hour after accepting."] = true
+L["Show quest tooltips"] = true
+L["Shows a tooltip when you point at a quest or any other row in the tracker's list. The tracker's buttons keep their own tooltips when this is off. On by default."] = true
 L["Show the quest text in its tooltip"] = true
 L["When you point at a quest, its tooltip also shows the quest log's own text: first the short paragraph saying what to do and who to go back to, then the quest's story in gray. Off by default."] = true
 L["Let other addons add to quest tooltips"] = true
