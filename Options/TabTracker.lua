@@ -847,6 +847,14 @@ Options:RegisterTab({
         self:AttachTooltip(tipsCheck, L["Show quest tooltips"],
             L["Shows a tooltip when you point at a quest or any other row in the tracker's list. The tracker's buttons keep their own tooltips when this is off. On by default."])
 
+        local tipSpot = self:CreateDropdown(content, L["Tooltip Position"], {
+            { value = "row",     label = L["Beside the tracker"] },
+            { value = "default", label = L["Same place as other tooltips"] },
+        }, function() return DB().tooltipPosition == "default" and "default" or "row" end,
+           function(v) DB().tooltipPosition = v end,
+           L["Where the tooltip of a quest or any other row in the list opens. Same place as other tooltips puts it where the game shows its own, or where an addon such as TipTac, TinyTooltip, ElvUI or EllesmereUI moves them, at the cursor included."])
+        questRows:Add(tipSpot)
+
         local textCheck = self:CreateCheckbox(content, L["Show the quest text in its tooltip"],
             trackerSetting("showQuestText"))
         questRows:Add(textCheck)
@@ -864,6 +872,7 @@ Options:RegisterTab({
                 L["Addons that add lines to quest tooltips can add them at the bottom of a quest's tooltip here too. Turn this off if another addon's lines cause trouble. On by default."])
         end
         content._syncTips = function()
+            self:SetDependent(tipSpot, getTips())
             self:SetDependent(textCheck, getTips())
             if hooksCheck then self:SetDependent(hooksCheck, getTips()) end
         end

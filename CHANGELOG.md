@@ -5,6 +5,13 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.44.0] - 2026-12-31
+
+### New Features
+
+- With TipTac or TinyTooltip installed, the tracker's tooltips now take that addon's colors, border, background and scale, as the game's own tooltips do. This covers the tooltips of the tracker's buttons too, and there is nothing to turn on. Suggested by user_rvhiag3w839e9f3j.
+- A new Tooltip Position dropdown, on the Tracker tab under Show quest tooltips, picks where the tooltip of a quest or any other row in the list opens. Beside the tracker is how it has always been. Same place as other tooltips puts it where the game shows its own, or where TipTac, TinyTooltip, ElvUI or EllesmereUI moves them, at the cursor included. If TinyTooltip or ElvUI is set to hide tooltips during a fight, this one stays hidden then too. The tooltips of the tracker's buttons stay beside the button. Beside the tracker is the default, so nothing moves until you change it. Suggested by user_rvhiag3w839e9f3j.
+
 ## [2.43.0] - 2026-12-27
 
 ### New Features

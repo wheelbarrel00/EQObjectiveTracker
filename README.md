@@ -118,6 +118,14 @@ tooltips, as it does to the game's. Older versions add them to the game's toolti
 it. To keep other addons' lines out of the tracker's tooltips, untick Let other addons add to quest
 tooltips on the Tracker tab.
 
+### TipTac and TinyTooltip
+
+With either one installed, the tracker's tooltips take its colors, border, background and scale. To
+open a quest's tooltip where that addon puts the others, at the cursor included, set Tooltip Position
+on the Tracker tab to Same place as other tooltips. That choice also follows ElvUI and EllesmereUI,
+or the game's own spot with none of them. With it chosen, the tracker's row tooltips also stay hidden
+in a fight if TinyTooltip or ElvUI is set to hide tooltips then.
+
 ### Kerzo's Classic Quest Log
 
 On WoW Forever, Open in Map & Quest Log, Pop Out Quest Details, a quest title with Split quest
@@ -303,12 +311,13 @@ distances, as the Distance sort does.
   left. With Show the faction on world quests ticked (retail, off by default), a world quest also
   names its faction under its title, gray once that reputation no longer rewards you. Untick Show
   quest tooltips on the Tracker tab to show nothing when you point at a row, while the tracker's
-  buttons keep their tooltips. With Show the quest text in its tooltip on, a quest's tooltip also
-  shows the quest log's own text: the short paragraph saying what to do and who to go back to, and
-  the quest's story. On retail and WoW Forever, addons that add lines to quest tooltips add them at
-  the bottom of the tracker's too, unless you untick Let other addons add to quest tooltips on the
-  Tracker tab. Some addons only add lines to tooltips they know by name, and those need an update on
-  their side.
+  buttons keep their tooltips. Tooltip Position, under that box, opens the row tooltips beside the
+  tracker or in the same place as your other tooltips. With Show the quest text in its tooltip on, a
+  quest's tooltip also shows the quest log's own text: the short paragraph saying what to do and who
+  to go back to, and the quest's story. On retail and WoW Forever, addons that add lines to quest
+  tooltips add them at the bottom of the tracker's too, unless you untick Let other addons add to
+  quest tooltips on the Tracker tab. Some addons only add lines to tooltips they know by name, and
+  those need an update on their side.
 
 Also included: a zone progress bar, five optional sounds (when you accept a quest, when one of its
 objectives moves forward, when one of them is finished, when its last objective falls, and when you

@@ -270,11 +270,13 @@ local _tooltip
 function Util.Tooltip()
     if not _tooltip then
         _tooltip = CreateFrame("GameTooltip", "EQOTTooltip", UIParent, "GameTooltipTemplate")
-        -- Nothing skins a private tooltip and the inherited fill reads through to the panel.
+        -- The inherited fill reads through to the panel.
         _tooltip.eqotBG = _tooltip:CreateTexture(nil, "BACKGROUND", nil, -8)
         _tooltip.eqotBG:SetAllPoints()
         _tooltip.eqotBG:SetColorTexture(0, 0, 0, 0.94)
     end
+    local dress = Util.DressTooltip
+    if dress then dress(_tooltip) end
     return _tooltip
 end
 

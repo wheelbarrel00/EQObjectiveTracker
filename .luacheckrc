@@ -23,7 +23,7 @@ read_globals = {
     "date", "time", "bit",
 
     -- Core UI
-    "CreateFrame", "UIParent", "GameTooltip", "GameFontNormal", "GameFontNormalLarge",
+    "CreateFrame", "UIParent", "GameTooltip", "GameTooltip_SetDefaultAnchor", "GameFontNormal", "GameFontNormalLarge",
     "GameFontNormalSmall", "GameFontHighlight", "GameFontHighlightSmall", "ObjectiveTrackerHeaderFont",
     "InCombatLockdown", "IsModifiedClick", "GetCursorPosition", "GetTime", "hooksecurefunc",
     -- UISpecialFrames is deliberately NOT here. Putting a frame name in that list taints

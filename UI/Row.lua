@@ -945,14 +945,14 @@ local function paintTooltip(row)
         local title = row._entry and row._entry.title
         if compactOn(cfg, "compactOneLine") and type(title) == "string" and title ~= "" then
             local tip = ns.Util.Tooltip()
-            tip:SetOwner(row, "ANCHOR_RIGHT")
+            if not ns:GetModule("TooltipStyle"):Place(tip, row, "ANCHOR_RIGHT") then return end
             tip:AddLine(title, 1, 0.82, 0, true)
             tip:Show()
         end
         return
     end
     local tip = ns.Util.Tooltip()
-    tip:SetOwner(row, "ANCHOR_RIGHT")
+    if not ns:GetModule("TooltipStyle"):Place(tip, row, "ANCHOR_RIGHT") then return end
     provider:OnEntryTooltip(row._entry, tip)
     tip:Show()
 end

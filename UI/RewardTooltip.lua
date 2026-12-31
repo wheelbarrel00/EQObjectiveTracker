@@ -178,7 +178,7 @@ function RT:_DrawEntry(owner, questID, title, expiresAt, clickHint)
     -- Only world quests and timed quests carry an expiry, the field Row's own countdown reads,
     -- and it gates both of these lines, which EQ drew for world quests alone.
     local tip = Util.Tooltip()
-    tip:SetOwner(owner, pickAnchor(owner))
+    if not ns:GetModule("TooltipStyle"):Place(tip, owner, pickAnchor(owner)) then return end
     tip:SetText(QR:Title(questID) or title or "", 1.0, 0.82, 0.0, 1, true)
 
     if expiresAt then

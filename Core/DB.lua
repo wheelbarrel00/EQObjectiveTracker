@@ -224,6 +224,7 @@ DB.defaults = {
             showQuestDistance    = false,
             showQuestChain       = false,
             showQuestTooltips    = true,
+            tooltipPosition      = "row",
             showQuestText        = false,
             showRecentlyAddedTag = true,
             showOptionsIcon      = true,

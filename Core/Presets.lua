@@ -62,7 +62,7 @@ Presets.KEPT_KEYS = {
     "tabLineColor", "tabLineSize", "tabInactiveLineColor", "tabActiveColor", "tabInactiveColor",
     "tabActiveTextColor", "tabInactiveTextColor", "tabTextSize", "tabHeight", "zoneHeaderOrder", "splitQuestClick",
     "questDetailsWindow",
-    "showQuestTooltips",
+    "showQuestTooltips", "tooltipPosition",
     "clickToUnfocus", "clickOpenLog", "clickUntrack", "clickShare", "clickLink", "clickPin", "clickFold",
     "focusAcceptedQuests", "showItemButtons", "showQuestPopups", "showTrackerWidgets",
     "showMythicPlusTimer", "showDelveLives", "showNemesisGroups", "buttonBarBottom", "scenarioBanner",
