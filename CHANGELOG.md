@@ -5,6 +5,12 @@ All notable changes to EQ Objective Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.44.1] - 2027-01-01
+
+### Bug Fixes
+
+- On WoW Forever, the Quest Details window could open with its lines drawn on top of each other the first time you opened it after starting the game, and looked right once you selected the quest again. It now waits for its text to be ready and lays it out properly the first time.
+
 ## [2.44.0] - 2026-12-31
 
 ### New Features

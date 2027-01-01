@@ -17,13 +17,22 @@ local CHECK_GAP  = 4
 local VOICE_SIZE = 14
 -- The scroll area's left and right insets plus the library scroll bar's room (6 wide, 2 each side).
 local CONTENT_INSET = PAD + 4 + 10
+local FONT_WAIT = 2
+local RECHECK   = 1
+local RELAYS    = 3
+-- Drawn rather than hidden, in case the client loads a font only for text it draws.
+local FAINT     = 0.01
 
 local started = false
 local ui, win, area, content, footer
 local buttons = {}
 local voice
 local shown = {}
-local stats = { opens = 0, gone = 0 }
+local stats = { opens = 0, gone = 0, relaid = 0, gaveUp = 0 }
+local armed, rechecking = false, false
+local gaveUp, blank = false, false
+local waitUntil
+local relays = 0
 local menuEntry = {}
 local offered = {}
 local metaParts = {}
@@ -69,6 +78,12 @@ local function times()
     return (RT and RT.TIMES) or "x"
 end
 
+-- Its height, and whether it holds text that reads 0 high.
+local function measure(fs)
+    local h = math.ceil(fs:GetStringHeight() or 0)
+    return h, h <= 0 and (fs:GetText() or "") ~= ""
+end
+
 local function placeText(style, s, r, g, b, x, y, w)
     used.text = used.text + 1
     local fs = pools.text[used.text]
@@ -91,7 +106,10 @@ local function placeText(style, s, r, g, b, x, y, w)
     fs:ClearAllPoints()
     fs:SetPoint("TOPLEFT", content, "TOPLEFT", x, -y)
     fs:Show()
-    return math.ceil(fs:GetStringHeight() or 0), fs
+    local h, unread = measure(fs)
+    fs._laidH = h
+    if unread then blank = true end
+    return h, fs
 end
 
 local function placeCheck(fs)
@@ -251,6 +269,57 @@ local function layoutFooter()
     return need
 end
 
+local function resetSettle()
+    waitUntil, gaveUp, relays = nil, false, 0
+end
+
+local arm
+
+local function recheck()
+    rechecking = false
+    QD:Refresh()
+end
+
+-- Seen on WoW Forever: on the first open of a session every line in one font was laid out as if 0 high. The
+-- heights are read again each frame until they hold, and once a second after giving up.
+local function settle()
+    armed = false
+    if not (win:IsShown() and shown.id) then return end
+    local unread, moved = false, false
+    for i = 1, used.text do
+        local h, none = measure(pools.text[i])
+        if none then unread = true end
+        if h ~= pools.text[i]._laidH then moved = true end
+    end
+    if unread and gaveUp then
+        if rechecking then return end
+        rechecking = true
+        C_Timer.After(RECHECK, recheck)
+    elseif unread then
+        waitUntil = waitUntil or GetTime() + FONT_WAIT
+        if GetTime() < waitUntil then return arm() end
+        gaveUp = true
+        stats.gaveUp = stats.gaveUp + 1
+        QD:Refresh()
+    elseif moved then
+        if relays >= RELAYS then
+            content:SetAlpha(1)
+            return
+        end
+        relays = relays + 1
+        blank = true
+        QD:Refresh()
+    else
+        resetSettle()
+    end
+end
+
+function arm()
+    if armed then return end
+    armed = true
+    C_Timer.After(0, settle)
+end
+
 function QD:Refresh()
     if not (win and win:IsShown() and shown.id) then return end
     local QR = ns:GetModule("QuestRewards")
@@ -262,6 +331,8 @@ function QD:Refresh()
     snapshot()
     win:SetWidth(math.max(WIDTH, layoutFooter()))
     used.text, used.check, used.item = 0, 0, 0
+    local waited = blank
+    blank = false
     local w = contentWidth()
     local Voice = ns:GetModule("Voice")
     local voiced = Voice ~= nil and Voice:Shown("quest-log") and Voice:Has(shown.id)
@@ -306,6 +377,9 @@ function QD:Refresh()
     y = rewardLines(lines, y, w)
     hideUnused()
     area:SetContentSize(w, y + PAD)
+    if waited and not blank then stats.relaid = stats.relaid + 1 end
+    content:SetAlpha((blank and not gaveUp) and FAINT or 1)
+    arm()
 end
 
 local function act(item)
@@ -369,6 +443,7 @@ local function build()
         if f:IsShown() then return end
         shown.id, shown.providerID = nil, nil
         voice._questID = nil
+        resetSettle()
     end)
     win:HookScript("OnShow", function() QD:Refresh() end)
     return true
@@ -378,6 +453,7 @@ function QD:Open(providerID, id)
     if not (started and providerID and type(id) == "number") then return false end
     if not build() then return false end
     local fresh = shown.id ~= id or shown.providerID ~= providerID
+    if fresh then relays, blank = 0, false end
     shown.providerID, shown.id = providerID, id
     shown.title, shown.level, shown.typeTag, shown.difficulty, shown.canGroup = nil, nil, nil, nil, nil
     shown.elite, shown.repeatTag = nil, nil
@@ -433,7 +509,8 @@ function QD:DebugLine()
     if ns.IsForever() then
         state = (cfg and cfg.questDetailsWindow == false) and "box unticked, map only" or "on (Forever)"
     end
-    return ("quest details: %s | showing %s | %d opens, %d closed by the quest leaving")
+    return ("quest details: %s | showing %s | %d opens, %d closed by the quest leaving | laid out again %d, gave up %d")
         :format(state,
-            (win and win:IsShown() and shown.id) and tostring(shown.id) or "none", stats.opens, stats.gone)
+            (win and win:IsShown() and shown.id) and tostring(shown.id) or "none", stats.opens, stats.gone,
+            stats.relaid, stats.gaveUp)
 end

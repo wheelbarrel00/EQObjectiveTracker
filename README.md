@@ -88,11 +88,11 @@ here.
 
 ### Shortest Path Forever
 
-On WoW Forever, Shortest Path Forever 1.22.35 or later puts its journey column right under the
-tracker's quests, or above or beside the tracker when there is no room below, and moves it as the
+On WoW Forever, Shortest Path Forever 1.62.8 or later puts its journey column right under the
+tracker's quests, or to the left of the tracker when there is no room below, and moves it as the
 list grows and shrinks. With Background or Border on, move mode's outline showing, or the button
-bar at the bottom of the tracker, it keeps clear of the whole tracker box. An older version draws
-the column over the quests, so update it.
+bar at the bottom of the tracker, it keeps clear of the whole tracker box. An older version can
+draw the column over the quests, so update it.
 
 ### EllesmereUI
 
